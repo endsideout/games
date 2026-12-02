@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<!-- © 2026 EndsideOut, Inc. All rights reserved. Part of First Paycheck, a 3D Wellness program. -->
+<meta charset="utf-8">
+<title>First Paycheck</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* Layout: one winding town road down the page; each world is a building on the road, in the order students play them. */
+:root{
+  --sky:#CFEFFF; --sky2:#FFF6DC; --grass:#86CF6A; --grass2:#5FAF4A; --road:#3B3F4C; --line:#FFD54A;
+  --card:#FFFFFF; --ink:#1B1E2B; --muted:#5A6075; --edge:#E3E6EF; --accent:#7C5CFF; --gold:#F2A900;
+  --pos:#1E8A4C; --lock:#9AA0B4;
+  --display:"Bowlby One","Arial Black",system-ui,sans-serif; --head:"Space Grotesk",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--sky)}
+body{margin:0;font-family:var(--body);color:var(--ink);background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 360px,var(--grass) 360px,var(--grass2) 100%);min-height:100%}
+body.easy{--body:"Lexend",system-ui,sans-serif;--head:"Lexend",system-ui,sans-serif;letter-spacing:.01em}
+#app{max-width:720px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+#app[data-size="l"]{zoom:1.12}#app[data-size="xl"]{zoom:1.25}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .brand{font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#2A3A66}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);display:grid;place-items:center;color:var(--accent);box-shadow:0 3px 10px rgba(30,40,80,.15)}
+.ib svg{width:22px;height:22px}
+.settings{position:relative}.settings summary{list-style:none}.settings summary::-webkit-details-marker{display:none}
+.setpanel{position:absolute;right:0;top:52px;z-index:20;width:min(320px,calc(100vw - 32px));background:var(--card);border-radius:18px;padding:14px;box-shadow:0 12px 36px rgba(20,30,60,.25);display:flex;flex-direction:column;gap:12px}
+.setrow{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:40px;border-radius:12px;border:2px solid var(--edge);background:#fff;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.danger{min-height:40px;border-radius:12px;border:2px solid #E8B4AE;background:#FFF4F2;color:#B3261E;font-weight:700}
+.note{font-size:12.5px;color:var(--muted);font-weight:500;margin:0}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:6px}
+.hero .small{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.18em;color:#2A3A66}
+.hero h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(44px,13vw,72px);line-height:.95;color:#fff;-webkit-text-stroke:2px #1B1E2B;text-shadow:0 5px 0 #1B1E2B;letter-spacing:.01em;text-wrap:balance}
+.hero p{margin:4px 0 0;max-width:46ch;font-size:15.5px;line-height:1.5;color:#2A3150}
+.skyline{display:block;width:100%;height:auto;max-width:100%;margin-top:-4px}
+.host{display:flex;align-items:flex-end;gap:10px}
+.host .face{width:64px;height:72px;flex:none}
+.host.talk .mouth{animation:talk .18s infinite alternate}
+@keyframes talk{to{ry:1.5}}
+.bubble{position:relative;flex:1;min-width:0;background:var(--card);border-radius:18px 18px 18px 4px;padding:10px 44px 10px 14px;box-shadow:0 4px 14px rgba(20,30,60,.14);font-weight:600;font-size:15.5px;line-height:1.4}
+.bubble .who{display:block;font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.bubble .rep{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:16px;border:0;background:#F1EEFF;color:var(--accent);display:grid;place-items:center}
+.bubble .rep svg{width:18px;height:18px}
+.tally{display:flex;gap:10px;flex-wrap:wrap}
+.tally div{flex:1 1 140px;background:rgba(255,255,255,.92);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 10px rgba(20,40,20,.12)}
+.tally span{font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tally b{font-family:var(--head);font-size:24px;font-variant-numeric:tabular-nums}
+/* road */
+.road{position:relative;display:flex;flex-direction:column;gap:22px;padding-left:46px}
+.road::before{content:"";position:absolute;left:12px;top:-6px;bottom:-6px;width:22px;border-radius:11px;background:var(--road);box-shadow:inset 0 0 0 3px #2A2D37}
+.road::after{content:"";position:absolute;left:21px;top:6px;bottom:6px;width:4px;background:repeating-linear-gradient(180deg,var(--line) 0 14px,transparent 14px 26px)}
+.stop{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:20px;padding:14px 16px 16px;box-shadow:0 6px 0 var(--wc),0 12px 24px rgba(20,40,20,.18);border:3px solid var(--wc)}
+.stop::before{content:"";position:absolute;left:-41px;top:26px;width:20px;height:20px;border-radius:50%;background:var(--wc);border:4px solid #fff;box-shadow:0 0 0 3px var(--road)}
+.stop.locked{--wc:var(--lock);opacity:.86}
+.stop.next{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.shead{display:flex;align-items:center;gap:12px}
+.sign{flex:none;width:58px;height:58px;border-radius:14px;background:var(--wc);display:grid;place-items:center}
+.sign svg{width:44px;height:44px}
+.stitle{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.stitle .wn{font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stitle h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05;text-wrap:balance}
+.stitle .std{font-size:13px;color:var(--muted);line-height:1.35}
+.chip{flex:none;font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:#F0F1F6;color:var(--muted);white-space:nowrap}
+.chip.go{background:#FFF1C2;color:#7A5200}.chip.done{background:#E2F6EA;color:var(--pos)}.chip.prog{background:#EEE9FF;color:#4B33C9}
+.learn{margin:0;font-size:14.5px;line-height:1.5;color:#353A50}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tier{display:flex;flex-direction:column;gap:4px}
+.tier span{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:#ECEEF4;overflow:hidden}.bar i{display:block;height:100%;background:var(--wc);border-radius:4px}
+.sfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stars{font-family:var(--head);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.stars b{color:var(--gold)}
+.play{margin-left:auto;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--ink);color:#fff;font-family:var(--head);font-weight:700;font-size:16px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.play.lockbtn{background:#ECEEF4;color:var(--muted);cursor:not-allowed}
+.why{background:rgba(255,255,255,.94);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 10px rgba(20,40,20,.12)}
+.why b{font-family:var(--head);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--pos)}
+.why p{margin:0;font-size:14.5px;line-height:1.5}
+.confirm{display:flex;flex-direction:column;gap:8px;background:#FFF4F2;border-radius:12px;padding:10px}
+.confirm div{display:flex;gap:8px}.confirm button{flex:1;min-height:38px;border-radius:10px;border:0;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"><div id="root"></div></div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+/* ---------- the six worlds (each is its own page in this app) ---------- */
+const WORLDS=[
+  {n:1,file:'world1.html',name:'The Real Price',place:'Game show studio',std:'Standard 1 · Make informed decisions',learn:'Sales tax, unit prices, percent off, trade-offs and subscriptions.',color:'#7C5CFF',key:'fp-w1-progress',tiered:true,icon:'show'},
+  {n:2,file:'world2.html',name:'Hustle Tycoon',place:'Job board',std:'Standard 2 · Careers, education and income',learn:'Hourly vs. flat pay, real hourly pay, profit, training and take-home pay.',color:'#FF8A1F',key:'fp-w2-progress',tiered:true,icon:'stand'},
+  {n:3,file:'world3.html',name:'Budget Blocks',place:'Town hall',std:'Standard 3 · Plan and manage money',learn:'Budgets, paying yourself first, bank accounts, taxes and contracts.',color:'#3D6BFF',key:'fp-w3-progress',tiered:true,icon:'blocks'},
+  {n:4,file:'world4.html',name:'Debt Monster',place:'The arcade',std:'Standard 4 · Manage credit and debt',learn:'Interest, minimum payments, compound interest, fast cash and credit scores.',color:'#E0329E',key:'fp-w4-progress',tiered:true,icon:'monster'},
+  {n:5,file:'world5.html',name:'Money Garden',place:'The garden',std:'Standard 5 · Create and build wealth',learn:'Savings goals, insured accounts, the Rule of 72, starting early and investing.',color:'#3FA34D',key:'fp-w5-progress',tiered:true,icon:'sprout'},
+  {n:6,file:'world6.html',name:'Troll Town',place:'Safety office',std:'Standard 6 · Manage risks and protect wealth',learn:'Scam popups, fake links, gift-card tricks, privacy and insurance.',color:'#E5484D',key:'fp-w6-progress',tiered:false,icon:'shield'}];
+const LEVEL_IDS=['l1','l2','l3','l4','l5','boss'];
+const ICONS={
+  show:'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="14" width="32" height="22" rx="4" fill="#fff"/><path d="M6 18h32" stroke="#1B1E2B" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="#FFD54A"/><circle cx="22" cy="8" r="3" fill="#FFD54A"/><circle cx="32" cy="10" r="3" fill="#FFD54A"/><text x="22" y="32" text-anchor="middle" font-family="Bowlby One,Arial Black,sans-serif" font-size="12" fill="#7C5CFF">$?</text></svg>',
+  stand:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 16 10 8h24l4 8z" fill="#fff"/><path d="M10 8l-4 8h8zM18 8l-2 8h6l-1-8zM26 8l2 8h6l-4-8z" fill="#FFD54A"/><rect x="9" y="16" width="26" height="20" rx="2" fill="#fff"/><rect x="14" y="22" width="16" height="8" rx="2" fill="#FF8A1F"/></svg>',
+  blocks:'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="26" width="14" height="10" rx="2" fill="#fff"/><rect x="22" y="26" width="16" height="10" rx="2" fill="#FFD54A"/><rect x="6" y="14" width="22" height="10" rx="2" fill="#FFD54A"/><rect x="30" y="14" width="8" height="10" rx="2" fill="#fff"/><rect x="14" y="4" width="12" height="8" rx="2" fill="#fff"/></svg>',
+  monster:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 36c-2-14 4-26 14-26s16 12 14 26c-3-3-5-3-7 0-2-3-5-3-7 0-2-3-5-3-7 0-2-3-4-3-7 0z" fill="#39FF88"/><circle cx="22" cy="20" r="6" fill="#fff"/><circle cx="23" cy="21" r="3" fill="#1B1E2B"/><path d="M17 29c3 2 7 2 10 0" stroke="#1B1E2B" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  sprout:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 38V18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M22 22c-10 0-14-6-14-12 8 0 14 4 14 12zM22 18c0-8 6-12 14-12 0 6-4 12-14 12z" fill="#fff"/><rect x="10" y="34" width="24" height="6" rx="3" fill="#8A5A36"/><circle cx="34" cy="30" r="4" fill="#FFD54A"/></svg>',
+  shield:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4 36 9v11c0 9-6 16-14 20C14 36 8 29 8 20V9z" fill="#fff"/><path d="M15 21l5 5 9-10" stroke="#E5484D" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const ICON={
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'};
+const HOST_NAME='Rico Price';
+const HOST_SVG=`<svg class="face" viewBox="0 0 72 80" aria-hidden="true"><circle cx="36" cy="34" r="24" fill="#8B5A3C"/><path d="M12 30c0-18 12-26 24-26s26 8 24 26c-4-8-10-12-24-12S16 22 12 30z" fill="#1E1433"/><circle cx="27" cy="34" r="3.2" fill="#140E3A"/><circle cx="45" cy="34" r="3.2" fill="#140E3A"/><path d="M22 27c3-2 7-2 9 0M41 27c3-2 7-2 9 0" stroke="#140E3A" stroke-width="2" stroke-linecap="round" fill="none"/><ellipse class="mouth" cx="36" cy="47" rx="7" ry="4.5" fill="#5A1E2C"/><path d="M14 80c2-12 10-18 22-18s20 6 22 18z" fill="#7C5CFF"/><path d="M28 64l8 6 8-6-8-2z" fill="#FFC23D"/><rect x="54" y="52" width="7" height="22" rx="3" fill="#BDB4EE" transform="rotate(-20 57 63)"/><circle cx="60" cy="50" r="6" fill="#3A2F82"/></svg>`;
+
+/* ---------- storage (shared by every world page) ---------- */
+const PKEY='fp-prefs', TKEY='fp-town';
+const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch(e){ return d; } };
+const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+let PREFS={size:'m',easy:false,sound:true,voice:false,...read(PKEY,{})};
+let TOWN={all:false,...read(TKEY,{})};
+let confirmReset=false;
+
+function worldStats(W){ const p=read(W.key,{})||{};
+  if(!W.tiered){ const stars=LEVEL_IDS.reduce((a,id)=>a+(p[id]?.stars||0),0), done=LEVEL_IDS.filter(id=>p[id]).length;
+    return {stars,max:18,tiers:[[done,6]],bossDone:!!p.boss,started:done>0,complete:done===6}; }
+  const t=['r','p','e'].map(k=>[LEVEL_IDS.filter(id=>p[id]?.[k]!=null).length,6]);
+  const stars=LEVEL_IDS.reduce((a,id)=>a+['r','p','e'].reduce((b,k)=>b+(p[id]?.[k]||0),0),0);
+  return {stars,max:54,tiers:t,bossDone:p.boss?.r!=null,started:t[0][0]>0,complete:t[2][0]===6}; }
+const isOpen=(i,S)=>TOWN.all||i===0||S[i-1].bossDone;
+
+/* ---------- host ---------- */
+const LINES={
+  first:['Welcome to MONEY TOWN! I’m Rico Price. Six worlds, one big question: can you beat the fine print?'],
+  back:['Welcome back to Money Town! Your next world is waiting.','Back in town! Let’s keep that streak of smart choices going.'],
+  done:['You beat every world in Money Town! Try the Expert rounds for the hardest traps.']};
+let hostLine='';
+function pickLine(S){ const any=S.some(s=>s.started); const all=S.every(s=>s.bossDone); const g=all?'done':any?'back':'first'; const L=LINES[g]; hostLine=L[Math.floor(Math.random()*L.length)]; }
+function voice(){ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(hostLine); u.rate=1.08; u.pitch=1.15;
+  const vs=speechSynthesis.getVoices(); const v=vs.find(x=>/en-US/.test(x.lang)&&/(Male|Guy|David|Daniel|Alex|Fred|Google US)/i.test(x.name))||vs.find(x=>/^en/.test(x.lang)); if(v) u.voice=v;
+  u.onstart=()=>document.querySelector('.host')?.classList.add('talk'); u.onend=()=>document.querySelector('.host')?.classList.remove('talk'); speechSynthesis.speak(u); }
+
+/* ---------- render ---------- */
+function setHTML(){ const seg=(lbl,act,opts,cur)=>`<div class="setrow">${lbl}<div class="seg">${opts.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div></div>`;
+  return seg('Text size','size',[['m','A'],['l','A+'],['xl','A++']],PREFS.size)+seg('Font','easy',[['0','Standard'],['1','Easy to read']],PREFS.easy?1:0)+seg('Host voice','voiceset',[['0','Off'],['1','On']],PREFS.voice?1:0)+seg('Sound effects','sound',[['0','Off'],['1','On']],PREFS.sound?1:0)
+   +seg('Teacher: open all worlds','all',[['0','In order'],['1','All open']],TOWN.all?1:0)
+   +`<p class="note">These settings apply in every world. Progress is saved only in this browser.</p>`
+   +(confirmReset?`<div class="confirm"><b style="font-size:14px">Erase all stars in all six worlds?</b><div><button data-act="resetno" style="background:#fff">Keep them</button><button data-act="resetyes" style="background:#B3261E;color:#fff">Erase</button></div></div>`:`<button class="danger" data-act="reset">Start over (erase progress)</button>`); }
+function stopHTML(W,i,S){ const s=S[i], open=isOpen(i,S), next=open&&!s.bossDone&&S.findIndex((x,j)=>isOpen(j,S)&&!x.bossDone)===i;
+  const chip=!open?['Locked',''] : s.complete?['All tiers done','done'] : s.bossDone?['Boss beaten','done'] : next?['Next up','go'] : s.started?['In progress','prog'] : ['Open',''];
+  const tierNames=W.tiered?['Rookie','Pro','Expert']:['Levels'];
+  return `<article class="stop ${open?'':'locked'} ${next?'next':''}" style="--wc:${W.color}">
+    <div class="shead"><span class="sign">${ICONS[W.icon]}</span><div class="stitle"><span class="wn">World ${W.n} · ${W.place}</span><h2>${W.name}</h2><span class="std">Maryland ${W.std}</span></div></div>
+    <p class="learn">${W.learn}</p>
+    <div class="tiers" style="${W.tiered?'':'grid-template-columns:1fr'}">${s.tiers.map(([d,m],k)=>`<div class="tier"><span><span>${tierNames[k]}</span><span>${d} / ${m}</span></span><div class="bar"><i style="width:${Math.round(d/m*100)}%"></i></div></div>`).join('')}</div>
+    <div class="sfoot"><span class="chip ${chip[1]}">${chip[0]}</span><span class="stars"><b>★</b> ${s.stars} / ${s.max} stars</span>
+      ${open?`<a class="play" href="${W.file}" data-world="${W.n}">${s.started?'Keep playing':'Play'} <span aria-hidden="true">→</span></a>`:`<span class="play lockbtn">${ICON.lock} Beat World ${W.n-1}’s boss</span>`}</div>
+  </article>`; }
+function render(){
+  const S=WORLDS.map(worldStats);
+  if(!hostLine) pickLine(S);
+  document.getElementById('app').dataset.size=PREFS.size; document.body.classList.toggle('easy',!!PREFS.easy);
+  const total=S.reduce((a,s)=>a+s.stars,0), max=S.reduce((a,s)=>a+s.max,0), bosses=S.filter(s=>s.bossDone).length;
+  const openSet=document.querySelector('.settings')?.open;
+  document.getElementById('root').innerHTML=`
+  <div class="top"><span class="brand">First Paycheck</span><details class="settings"><summary class="ib" aria-label="Settings">${ICON.gear}</summary><div class="setpanel">${setHTML()}</div></details></div>
+  <section class="hero"><span class="small">A FIRST PAYCHECK MONEY GAME</span><h1>MONEY TOWN</h1><p>Six worlds. Each one teaches a Maryland money standard with real math, and every round hides a trap in the fine print. Read carefully.</p></section>
+  <div class="host">${HOST_SVG}<div class="bubble" aria-live="polite"><span class="who">${HOST_NAME}</span><span>${hostLine}</span>${'speechSynthesis' in window?`<button class="rep" data-act="speak" aria-label="Hear ${HOST_NAME}">${ICON.speak}</button>`:''}</div></div>
+  <div class="tally"><div><span>Stars</span><b>${total} / ${max}</b></div><div><span>Bosses beaten</span><b>${bosses} / 6</b></div></div>
+  <section class="road" aria-label="Worlds in Money Town">${WORLDS.map((W,i)=>stopHTML(W,i,S)).join('')}</section>
+  <section class="why"><b>Why it matters</b><p>Every world ends with a boss that mixes everything you learned. Rookie rounds teach the idea. Pro and Expert rounds unlock after, with harder math and no hints.</p></section>`;
+  if(openSet){ const d=document.querySelector('.settings'); if(d) d.open=true; }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+  if(a==='size'){ PREFS.size=b.dataset.v; write(PKEY,PREFS); return render(); }
+  if(a==='easy'){ PREFS.easy=b.dataset.v==='1'; write(PKEY,PREFS); return render(); }
+  if(a==='sound'){ PREFS.sound=b.dataset.v==='1'; write(PKEY,PREFS); return render(); }
+  if(a==='voiceset'){ PREFS.voice=b.dataset.v==='1'; write(PKEY,PREFS); if(PREFS.voice) voice(); return render(); }
+  if(a==='all'){ TOWN.all=b.dataset.v==='1'; write(TKEY,TOWN); return render(); }
+  if(a==='speak'){ voice(); return; }
+  if(a==='reset'){ confirmReset=true; return render(); }
+  if(a==='resetno'){ confirmReset=false; return render(); }
+  if(a==='resetyes'){ WORLDS.forEach(W=>{ try{ localStorage.removeItem(W.key); localStorage.removeItem(W.key.replace('progress','rotation')); }catch(err){} }); confirmReset=false; hostLine=''; render(); document.getElementById('live').textContent='Progress erased.'; return; }
+});
+window.addEventListener('pageshow',()=>render());
+render();
+if(PREFS.voice) setTimeout(voice,400);
+</script>
+
+<footer class="sitefoot" style="display:block;width:fit-content;max-width:calc(100% - 24px);margin:18px auto 14px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.88);color:#25333a;font:500 12px/1.4 Inter,system-ui,sans-serif;text-align:center">© 2026 EndsideOut, Inc. All rights reserved. · <a href="../THIRD-PARTY-NOTICES.txt" style="color:inherit">Third-party notices</a></footer>
+</body></html>

@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<!-- © 2026 EndsideOut, Inc. All rights reserved. Part of First Paycheck, a 3D Wellness program. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money Garden · First Paycheck</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* "Money Garden". Sunny, soft and growing: warm sky, rounded shapes, soil beds, plants that grow with money over time.
+   Seed packets are the level cards, flowers are the stars, and the math is written on a wooden garden sign. */
+:root{
+  --sky1:#BFE8FF; --sky2:#FFF4D6; --grass:#7ACB5E; --grass2:#5AAE45; --soil:#8A5A36; --soil2:#6E4528; --wood:#C99560; --wood2:#A9743F;
+  --card:#FFFFFF; --card2:#F4F8EE; --ink:#1F2A1A; --muted:#5B6853; --line:#DCE6D2;
+  --leaf:#3FA34D; --leaf-ink:#0F3D17; --sun:#FFC83D; --petal:#FF7BA6; --violet:#8C6BFF; --blue:#3E8EF7;
+  --pos:#1E8A4C; --neg:#C8372B; --posbg:#E2F6EA; --negbg:#FDE8E5;
+  --display:"Fredoka","Space Grotesk",system-ui,sans-serif; --head:"Space Grotesk",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --sky1:#132238; --sky2:#1E2A3E; --grass:#2D5E2A; --grass2:#234A21;
+  --card:#1B2618; --card2:#24321F; --ink:#EAF2E4; --muted:#A9B8A0; --line:#33452D; --pos:#5DD493; --neg:#FF8A7D; --posbg:#123222; --negbg:#3C1A1F; color-scheme:dark }}
+:root[data-theme="dark"]{ --sky1:#132238; --sky2:#1E2A3E; --grass:#2D5E2A; --grass2:#234A21;
+  --card:#1B2618; --card2:#24321F; --ink:#EAF2E4; --muted:#A9B8A0; --line:#33452D; --pos:#5DD493; --neg:#FF8A7D; --posbg:#123222; --negbg:#3C1A1F; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:linear-gradient(180deg,var(--sky1),var(--sky2) 380px,var(--grass) 380px,var(--grass2));background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+body.easy,body.easy button,body.easy h1,body.easy h2,body.easy h3,body.easy .bubble{font-family:"Atkinson Hyperlegible",Verdana,sans-serif!important}
+.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.app[data-size="l"]{zoom:1.15}.app[data-size="xl"]{zoom:1.3}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);display:grid;place-items:center;color:var(--leaf);flex:none;box-shadow:0 3px 10px rgba(30,60,20,.15)}
+.ib svg{width:20px;height:20px}.ib.on{background:var(--sun);color:#4A3500}.ib:disabled{opacity:.45}
+.crumb{flex:1;text-align:center;font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#3F5A33}
+:root[data-theme="dark"] .crumb{color:var(--muted)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .crumb{color:var(--muted)}}
+.settings{position:relative}.settings>summary{list-style:none}.settings>summary::-webkit-details-marker{display:none}
+.setpanel{position:absolute;right:0;top:54px;z-index:20;width:min(290px,calc(100vw - 32px));background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.setrow{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+
+/* title */
+.title{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.title .small{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.24em;color:#3F5A33}
+.title h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,11vw,54px);line-height:1;color:var(--leaf);text-shadow:0 3px 0 #fff,0 6px 0 rgba(63,163,77,.25)}
+.title .std{font-size:12px;font-weight:700;background:rgba(255,255,255,.8);color:#3F5A33;border-radius:99px;padding:3px 10px}
+:root[data-theme="dark"] .title .small,:root[data-theme="dark"] .title .std{color:var(--ink);background:var(--card)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .title .small,:root:not([data-theme="light"]) .title .std{color:var(--ink);background:var(--card)}}
+
+/* garden bed */
+.bed{position:relative;height:200px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#D9F2FF,#FFF6DC 62%,var(--grass) 62%)}
+:root[data-theme="dark"] .bed{background:linear-gradient(180deg,#1A2C48,#2A3550 62%,#2D5E2A 62%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bed{background:linear-gradient(180deg,#1A2C48,#2A3550 62%,#2D5E2A 62%)}}
+.bed .sunball{position:absolute;right:20px;top:16px;width:46px;height:46px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 8px rgba(255,200,61,.25),0 0 30px rgba(255,200,61,.6)}
+.bed .soil{position:absolute;left:12px;right:12px;bottom:12px;height:36px;border-radius:14px;background:repeating-linear-gradient(90deg,var(--soil) 0 18px,var(--soil2) 18px 20px)}
+.plants{position:absolute;left:12px;right:12px;bottom:40px;top:48px;display:flex;align-items:flex-end;justify-content:space-around;gap:6px}
+.plant{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;flex:1;min-width:0;height:100%}
+.plant .stem{width:100%;max-width:90px;display:flex;align-items:flex-end;justify-content:center;transition:height 1s cubic-bezier(.3,1.2,.5,1)}
+.plant .stem svg{width:100%;height:100%}
+.plant .lab{font-family:var(--mono);font-size:12.5px;font-weight:700;background:rgba(255,255,255,.9);color:#1F2A1A;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.plant .nm{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+.yearchip{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.9);color:#1F2A1A;border-radius:12px;padding:4px 10px;font-weight:700;font-size:13px}
+
+/* host */
+.host{display:flex;align-items:flex-end;gap:10px}
+.host .face{flex:none;width:72px;height:84px}
+.bubble{position:relative;flex:1;background:var(--card);border-radius:20px 20px 20px 6px;padding:12px 44px 12px 14px;font-weight:600;font-size:16.5px;line-height:1.4;min-height:52px;box-shadow:0 6px 18px rgba(30,60,20,.15)}
+.bubble .who{display:block;font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
+.bubble .rep{position:absolute;right:8px;top:6px;width:32px;height:32px;border-radius:16px;border:0;background:var(--card2);color:var(--leaf);display:grid;place-items:center}
+.bubble .rep svg{width:16px;height:16px}
+.host.talk .mouth{animation:talk .18s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scaleY(.35)}}
+.mouth{transform-origin:36px 56px}
+
+/* seed packets */
+.packets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pk{position:relative;height:134px;border:0;border-radius:10px 10px 14px 14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:8px 6px 10px;box-shadow:0 6px 14px rgba(30,60,20,.18);overflow:hidden;text-align:center}
+.pk::before{content:"";position:absolute;left:0;right:0;top:0;height:58px;background:var(--pc,#FF7BA6)}
+.pk::after{content:"";position:absolute;left:0;right:0;top:56px;height:6px;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.12) 6px 8px)}
+.pk .ico{position:absolute;top:10px;left:50%;margin-left:-20px;width:40px;height:40px}
+.pk b{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.05;color:var(--ink)}
+.pk small{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.2}
+.pk .st{font-size:14px;letter-spacing:1px}
+.pk.next{outline:4px solid var(--sun);outline-offset:2px;animation:sway 2s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-2deg)}}
+.pk:disabled{filter:grayscale(.9);opacity:.55;animation:none}
+.pk svg.lk{width:16px;height:16px}
+.pk.boss{grid-column:span 3;height:90px;flex-direction:row;justify-content:center;gap:12px;align-items:center;background:linear-gradient(90deg,#FFF3C4,#FFE08A)}
+.pk.boss::before,.pk.boss::after{display:none}
+.pk.boss b{color:#5A3E00;font-size:24px}
+.stats{display:flex;justify-content:space-between;align-items:center;padding:4px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* buttons */
+.go{width:100%;min-height:60px;border:0;border-radius:30px;background:var(--leaf);color:#fff;font-family:var(--display);font-weight:600;font-size:21px;box-shadow:0 5px 0 #2B7A36,0 10px 22px rgba(30,60,20,.2);transition:transform .08s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #2B7A36}
+.go:disabled{background:#B9C7B0;box-shadow:none}
+.ghost{width:100%;min-height:56px;border:0;border-radius:30px;background:var(--card);color:var(--leaf);font-family:var(--head);font-weight:700;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+/* hud */
+.hud{display:flex;gap:10px}
+.hb{flex:1;background:var(--card);border-radius:16px;padding:6px 12px;display:flex;flex-direction:column;box-shadow:0 3px 10px rgba(30,60,20,.12)}
+.hb span{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hb b{font-family:var(--mono);font-weight:700;font-size:22px;color:var(--leaf)}
+.pips{display:flex;gap:5px;justify-content:center}.pips i{width:30px;height:7px;border-radius:4px;background:rgba(255,255,255,.6)}.pips i.on{background:var(--sun)}
+
+/* scene */
+.scene{height:150px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 90% at 50% 100%,#E8F7D8,#FFF8E6)}
+:root[data-theme="dark"] .scene{background:radial-gradient(70% 90% at 50% 100%,#24321F,#1B2618)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .scene{background:radial-gradient(70% 90% at 50% 100%,#24321F,#1B2618)}}
+.scene .art{width:150px;height:120px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.card{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 22px rgba(30,60,20,.14)}
+.from{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.av{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#E3F4DA;color:var(--leaf);font-size:11px;font-weight:800}
+.card h2{font-family:var(--head);font-size:22px;line-height:1.2}
+.facts{display:flex;flex-wrap:wrap;gap:6px}.fact{font-size:13.5px;font-weight:700;background:var(--card2);border-radius:8px;padding:4px 8px}
+.pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.tag{font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--leaf)}
+.card h3{font-family:var(--head);font-size:21px;line-height:1.25}
+.guessbox{align-self:center;background:var(--card2);border-radius:16px;padding:2px 18px}
+.guessbox b{font-family:var(--mono);font-weight:700;font-size:40px;color:var(--leaf)}
+input[type=range]{width:100%;height:44px;accent-color:var(--leaf)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:-6px}
+
+/* choices */
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;text-align:left;border:0;border-radius:20px;padding:12px 14px;font-weight:600;font-size:17px;background:var(--card);box-shadow:0 4px 0 var(--c),0 8px 18px rgba(30,60,20,.12);transition:transform .08s}
+.opt:active{transform:translateY(3px)}
+.opt .k{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--display);font-weight:700;font-size:19px}
+.opt .l{flex:1;line-height:1.3}.opt .p{flex:none;font-family:var(--mono);font-weight:700;font-size:14px;background:var(--card2);padding:4px 8px;border-radius:8px}
+.opt.a{--c:#3FA34D}.opt.b{--c:#3E8EF7}.opt.c{--c:#FF7BA6}
+
+/* sorting (level 5) */
+.sort{display:flex;flex-direction:column;gap:10px}
+.goal{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 12px rgba(30,60,20,.12)}
+.goal .gt{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.goal .gt span{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.goal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.goal .pair button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font-weight:700;font-size:15px}
+.goal .pair button[aria-pressed="true"].jar{background:#E0EEFF;border-color:var(--blue);color:#1E5CB8}
+.goal .pair button[aria-pressed="true"].gdn{background:#E3F4DA;border-color:var(--leaf);color:#1E6B2A}
+:root[data-theme="dark"] .goal .pair button[aria-pressed="true"]{color:var(--ink)!important;background:var(--card2)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .goal .pair button[aria-pressed="true"]{color:var(--ink)!important;background:var(--card2)!important}}
+
+/* hints */
+.hints{display:flex;flex-direction:column;gap:8px}
+.hintbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;background:var(--sun);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;color:#4A3500;box-shadow:0 3px 0 #C99A00}
+.hintbtn.glow{animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 3px 0 #C99A00,0 0 0 6px rgba(255,200,61,.5)}}
+.hint{background:#FFF3C4;color:#3D2E00;border-radius:14px;padding:10px 12px;font-size:15px;display:flex;gap:8px}
+.hint b{flex:none}
+
+/* wooden sign */
+.sign{position:relative;background:linear-gradient(180deg,var(--wood),var(--wood2));border-radius:14px;padding:16px;color:#2B1A0A;display:flex;flex-direction:column;gap:8px;font-family:var(--mono);box-shadow:0 6px 0 #7A5028,0 12px 22px rgba(0,0,0,.2);
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 22px),linear-gradient(180deg,var(--wood),var(--wood2))}
+.sign .tag{color:#4A2C10}
+.sl{display:flex;flex-direction:column;opacity:0;animation:grow .45s ease-out forwards}
+@keyframes grow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sl .r{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}
+.sl .note{font-size:12.5px;color:#5A3A1A}
+.sl .minus{color:#9E1F14}.sl .save{color:#0F5A23;font-weight:700}
+.sl.total{border-top:2px dashed rgba(43,26,10,.4);padding-top:8px}.sl.total .r{font-size:20px;font-weight:700}
+.banner{display:flex;align-items:center;gap:10px;border-radius:18px;padding:14px;font-family:var(--head);font-weight:700;font-size:18px}
+.banner svg{width:26px;height:26px;flex:none}
+.banner.bad{background:var(--neg);color:#fff}.banner.good{background:var(--leaf);color:#fff}.banner.ok{background:var(--card);color:var(--ink)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vbox{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
+.vbox span{font-size:12px;font-weight:700;color:var(--muted)}.vbox b{font-family:var(--mono);font-size:22px}
+.vbox.hit{box-shadow:inset 0 0 0 3px var(--pos)}.vbox.hit b{color:var(--pos)}
+.learn{display:flex;flex-direction:column;gap:6px}
+.learn dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}.learn dt{font-weight:700}.learn dd{margin:0;color:var(--muted)}
+.why{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+.why .tag{color:#C27700}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .why .tag{color:var(--sun)}}
+:root[data-theme="dark"] .why .tag{color:var(--sun)}
+.flowers{display:flex;justify-content:center;gap:12px}
+.flowers .big{width:56px;height:56px}
+.flowers .big.got{animation:bloom .6s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes bloom{from{transform:scale(0) rotate(-120deg)}to{transform:none}}
+.slist{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.slist div{display:flex;gap:8px;align-items:center}.slist .s{color:var(--line);font-size:16px}.slist .got .s{color:var(--petal)}
+.slist .m{margin-left:auto;font-weight:600;color:var(--muted);font-size:13.5px}.slist .got .m{color:var(--pos)}
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.petals i{position:absolute;top:-20px;width:14px;height:10px;border-radius:50% 0;animation:drift linear forwards}
+@keyframes drift{to{transform:translate(40px,110vh) rotate(540deg)}}
+.retry{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.retry .track{width:100%;height:10px;border-radius:5px;background:rgba(0,0,0,.2);overflow:hidden}
+.retry .track i{display:block;height:100%;width:0;background:var(--sun);animation:fill 3s linear forwards}
+@keyframes fill{to{width:100%}}
+
+/* boss planner */
+.planner{display:flex;flex-direction:column;gap:10px}
+.bucket{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 4px 12px rgba(30,60,20,.12)}
+.bucket .dot{flex:none;width:14px;height:40px;border-radius:7px}
+.bucket .t{flex:1;display:flex;flex-direction:column;line-height:1.3}.bucket .t b{font-size:16px}.bucket .t span{font-size:13px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:14px;border:0;background:var(--card2);font-size:22px;font-weight:700;color:var(--leaf)}
+.stepper button:disabled{opacity:.35}
+.stepper output{min-width:48px;text-align:center;font-family:var(--mono);font-weight:700;font-size:16px}
+.remain{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px;font-weight:700}
+.remain b{font-family:var(--mono)}
+.remain.ok b{color:var(--pos)}.remain.no b{color:var(--neg)}
+.timeline{display:flex;flex-direction:column;gap:6px}
+.timeline div{display:flex;justify-content:space-between;gap:10px;font-size:14px;background:var(--card);border-radius:12px;padding:8px 12px}
+.timeline .ev{font-weight:700}
+.up{color:var(--pos)}.down{color:var(--neg)}
+.tierbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tchip{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 12px;border-radius:99px;border:0;background:var(--card);color:var(--ink);font-family:var(--head);font-weight:700;font-size:13px;box-shadow:0 3px 8px rgba(30,60,20,.15)}
+.tchip svg{width:13px;height:13px}.tchip span{color:var(--petal);letter-spacing:1px}
+.tchip.on{background:var(--leaf);color:#fff}.tchip.on span{color:#FFE2EC}
+.tchip:disabled{opacity:.5}
+.pk .tiers{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:#D94F80;letter-spacing:.5px;line-height:1.25}
+.pk .tiers .lk{color:var(--muted)}
+.pk.boss .tiers{flex-direction:row;gap:8px}
+.numrow{display:flex;align-items:center;justify-content:center;gap:8px;align-self:center;background:var(--card2);border:3px solid var(--leaf);border-radius:16px;padding:4px 14px}
+.numrow .unit{font-family:var(--mono);font-weight:700;font-size:22px;color:var(--leaf)}
+.numin{width:7ch;background:transparent;border:0;border-bottom:3px dashed rgba(63,163,77,.5);color:var(--leaf);font-family:var(--mono);font-weight:700;font-size:36px;text-align:center;padding:2px 4px;outline:none}
+.numin:focus{border-bottom-color:var(--leaf)}
+.nohint{font-size:14px;font-weight:700;color:var(--muted);margin:0;text-align:center}
+.opt.d{--c:#8C6BFF}
+.go.up{background:var(--violet);box-shadow:0 5px 0 #5B3FC9,0 10px 22px rgba(30,60,20,.2)}
+.fine{align-self:flex-start;background:none;border:0;padding:2px 0;min-height:32px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
+.fine.open{color:#4A3500;text-decoration:none;font-weight:700;background:#FFF0BF;border-radius:10px;padding:6px 10px}
+.fine.glow{animation:fglow 1.1s ease-in-out infinite}
+@keyframes fglow{50%{color:#D94F80;text-shadow:0 0 10px rgba(255,123,166,.6)}}
+.flash{position:fixed;inset:0;background:rgba(200,55,43,.25);pointer-events:none;z-index:50;animation:flashA .7s ease-out forwards}
+@keyframes flashA{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.sl{opacity:1}}
+</style>
+
+<div class="app" id="app">
+  <div id="root"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================================
+   FIRST PAYCHECK · WORLD 5 · "MONEY GARDEN"  (Maryland Standard 5)
+   Same engine as Worlds 1–4. CONTENT holds pools; build(k) makes one round.
+   Investing appears only as a general "growth garden" (long-term, can go up
+   and down). No stocks are named, picked or traded. Growth rates for the
+   garden are examples and are labeled as such.
+   ========================================================================= */
+const $=s=>document.querySelector(s);
+const r2=n=>Math.round(n*100)/100;
+const m2=n=>(n<0?'−$':'$')+Math.abs(r2(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const m0=n=>(n<0?'−$':'$')+(Number.isInteger(r2(n))?Math.abs(r2(n)).toLocaleString('en-US'):Math.abs(r2(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const pick=(arr,k,off=0)=>arr[(k+off)%arr.length];
+const wk=n=>`${n} week${n===1?'':'s'}`;
+const yr=n=>`${n} year${n===1?'':'s'}`;
+
+const HOST_NAME='Rico Price';
+const HOST={
+  hello:['Welcome to the MONEY GARDEN! Plant your money and watch it grow!','Grab your watering can! Time to grow some money!','Back in the garden! Remember: time is the best fertilizer.'],
+  intro:['A new seed packet! Let’s see what grows.','Hmm, where should we plant this?','Patience, gardener. Let’s think it through.'],
+  predict:['Make a guess, then lock it in!','Quick math! A close guess grows a flower!','What do you think? Guess and lock it!'],
+  choose:['Locked in! Now choose where to plant.','Three choices. Which one grows best?','Choose wisely, gardener!'],
+  trap:['Oh no, that one wilted. Let’s try again!','Hmm, not quite. Replant it!'],
+  win:['Look at it grow! Beautiful!','Bloom! Great choice!','That’s a green thumb!'],
+  ok:['It grew a little! There was a sunnier spot.','Not bad! A better patch is out there.'],
+  hint:['Here’s a gardening tip!','Psst, try this.'],
+  boss:['THE TEN-YEAR GARDEN! Plan for the laptop AND college!','Final round: ten years of planting. Let’s grow!'],
+  grow:['Watch the years go by…','Time-lapse! Here come the seasons!'],
+  plan2:['Laptop time is over. Now plan for the long haul!','Seven more years to grow. Where should it go?']
+};
+const AUDIO={ /* 'w5_hello_0':'/_blob/…' */ };
+
+/* ---------- art ---------- */
+function plantSVG(kind,level){ /* level 0..1 */
+  const h=Math.max(.08,Math.min(1,level)), cols={jar:['#3E8EF7','#9CC8FF'],save:['#3FA34D','#FFC83D'],gdn:['#2E8B3D','#FF7BA6'],a:['#3FA34D','#FF7BA6'],b:['#3FA34D','#FFC83D'],c:['#3FA34D','#8C6BFF']}[kind]||['#3FA34D','#FF7BA6'];
+  if(kind==='jar'){ const fill=Math.round(70*h); return `<svg viewBox="0 0 60 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="10" y="18" width="40" height="80" rx="10" fill="rgba(255,255,255,.7)" stroke="#1E5CB8" stroke-width="3"/><rect x="13" y="${95-fill}" width="34" height="${fill}" rx="6" fill="#FFC83D"/><rect x="14" y="10" width="32" height="10" rx="3" fill="#1E5CB8"/></svg>`; }
+  const stem=Math.round(20+70*h), flower=h>.25;
+  return `<svg viewBox="0 0 60 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M30 100V${100-stem}" stroke="${cols[0]}" stroke-width="5"/><path d="M30 ${100-stem*.45}c-14-6-18-16-16-22 10 2 16 10 16 22zM30 ${100-stem*.6}c14-6 18-16 16-22-10 2-16 10-16 22z" fill="${cols[0]}"/>${flower?`<g transform="translate(30 ${100-stem})"><circle r="${6+10*h}" fill="${cols[1]}"/><circle r="${3+4*h}" fill="#FFC83D"/></g>`:`<circle cx="30" cy="${100-stem}" r="5" fill="${cols[0]}"/>`}</svg>`; }
+const ART={
+  helmet:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><path d="M30 80c0-34 22-54 50-54s50 20 50 54z" fill="#3E8EF7"/><path d="M30 80h100v10H30z" fill="#1E5CB8"/><path d="M58 34l8 20M80 28v24M102 34l-8 20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="130" cy="104" r="12" fill="#FFC83D"/><path d="M118 104h-20" stroke="#FFC83D" stroke-width="4"/></svg>',
+  ticket:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><g transform="rotate(-8 80 65)"><path d="M18 40h124v20a10 10 0 0 0 0 20v20H18V80a10 10 0 0 0 0-20z" fill="#FF7BA6"/><path d="M98 42v56" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><text x="58" y="77" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#fff">SHOW</text></g></svg>',
+  gift:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><rect x="36" y="52" width="88" height="62" rx="6" fill="#8C6BFF"/><rect x="30" y="38" width="100" height="20" rx="6" fill="#A98FFF"/><rect x="72" y="38" width="16" height="76" fill="#FFC83D"/><path d="M80 38c-14-22-34-10-22 0M80 38c14-22 34-10 22 0" fill="none" stroke="#FFC83D" stroke-width="5"/></svg>',
+  shoebox:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><rect x="22" y="56" width="74" height="50" rx="4" fill="#C99560"/><rect x="18" y="46" width="82" height="14" rx="3" fill="#A9743F"/><path d="M100 30l16-14 16 14v76h-32z" fill="#3FA34D"/><rect x="104" y="44" width="24" height="10" rx="2" fill="#fff"/><path d="M106 70h20M106 80h20M106 90h20" stroke="#fff" stroke-width="3"/><text x="116" y="122" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#1E6B2A">INSURED</text></svg>',
+  seeds:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><rect x="20" y="96" width="120" height="20" rx="8" fill="#8A5A36"/><path d="M40 96V80M80 96V56M120 96V30" stroke="#3FA34D" stroke-width="5"/><circle cx="40" cy="78" r="6" fill="#9CC8FF"/><circle cx="80" cy="52" r="10" fill="#FFC83D"/><circle cx="120" cy="26" r="15" fill="#FF7BA6"/><text x="40" y="126" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="10" fill="#1F2A1A">low %</text><text x="120" y="126" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="10" fill="#1F2A1A">high %</text></svg>',
+  tree:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><rect x="72" y="70" width="16" height="50" rx="4" fill="#8A5A36"/><circle cx="80" cy="54" r="34" fill="#3FA34D"/><circle cx="60" cy="66" r="20" fill="#5AAE45"/><circle cx="100" cy="66" r="20" fill="#5AAE45"/><circle cx="70" cy="44" r="6" fill="#FFC83D"/><circle cx="96" cy="50" r="6" fill="#FFC83D"/><circle cx="82" cy="70" r="6" fill="#FFC83D"/></svg>',
+  jargarden:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><rect x="20" y="40" width="44" height="76" rx="12" fill="#E0EEFF" stroke="#1E5CB8" stroke-width="4"/><rect x="24" y="80" width="36" height="32" rx="8" fill="#FFC83D"/><rect x="24" y="30" width="36" height="12" rx="3" fill="#1E5CB8"/><path d="M110 116V50" stroke="#3FA34D" stroke-width="6"/><path d="M110 80c-20-8-24-22-20-30 14 4 20 16 20 30zM110 64c20-8 24-22 20-30-14 4-20 16-20 30z" fill="#3FA34D"/><circle cx="110" cy="44" r="14" fill="#FF7BA6"/><circle cx="110" cy="44" r="6" fill="#FFC83D"/></svg>',
+  garden10:'<svg class="art" viewBox="0 0 160 130" aria-hidden="true"><rect x="10" y="100" width="140" height="18" rx="8" fill="#8A5A36"/><path d="M30 100V70M60 100V50M90 100V40M120 100V20" stroke="#3FA34D" stroke-width="5"/><circle cx="30" cy="66" r="8" fill="#9CC8FF"/><circle cx="60" cy="46" r="10" fill="#FFC83D"/><circle cx="90" cy="36" r="12" fill="#FF7BA6"/><circle cx="120" cy="16" r="14" fill="#8C6BFF"/><text x="80" y="128" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#1F2A1A">10 YEARS</text></svg>'
+};
+const HOST_SVG=`<svg class="face" viewBox="0 0 72 84" aria-hidden="true"><circle cx="36" cy="44" r="24" fill="#8B5A3C"/><ellipse cx="36" cy="26" rx="34" ry="7" fill="#F2D27A"/><path d="M18 26c0-14 8-20 18-20s18 6 18 20z" fill="#F7DF9A"/><rect x="18" y="20" width="36" height="5" fill="#FF7BA6"/><circle cx="27" cy="44" r="3.2" fill="#1F2A1A"/><circle cx="45" cy="44" r="3.2" fill="#1F2A1A"/><ellipse class="mouth" cx="36" cy="58" rx="6.5" ry="4.2" fill="#5A1E2C"/><path d="M14 84c2-12 10-18 22-18s20 6 22 18z" fill="#3FA34D"/><path d="M28 70l8 8 8-8" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
+const FLOWER=(got,d)=>`<svg class="big ${got?'got':''}" style="animation-delay:${d}s" viewBox="0 0 24 24" aria-hidden="true">${[0,72,144,216,288].map(a=>`<ellipse cx="12" cy="6" rx="3.6" ry="5" fill="${got?'#FF7BA6':'rgba(0,0,0,.08)'}" transform="rotate(${a} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="3.6" fill="${got?'#FFC83D':'rgba(0,0,0,.12)'}"/></svg>`;
+const ICON={
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  lock:'<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>',
+  good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  bulb:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>'
+};
+
+/* =========================== TIERS ===========================
+   ROOKIE, then PRO, then EXPERT for every packet. Pro and Expert are two-step
+   problems with typed answers and fewer tips. Every tier hides a TRAP on the
+   obvious choice, with the rule in the fine print.                        */
+const TIERS={ r:{name:'Rookie',hints:2,typed:false}, p:{name:'Pro',hints:1,typed:true}, e:{name:'Expert',hints:0,typed:true} };
+const TORDER=['r','p','e'];
+HOST.unlock=['A new tier sprouted! Ready for it?','Ooh, you’re ready for a harder patch!'];
+HOST.expert=['Expert patch: no tips, exact answers. Read every detail!','Experts grow it themselves. Let’s see it!'];
+HOST.gotcha=['Uh oh! That seed had a hidden catch. Read the fine print and try again!','Wilted! The fine print got you. Replant it!'];
+const shuffleBy=(arr,k)=>{ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=(k*7+i*5+3)%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const grow=(A,r,n)=>{ let b=A; for(let i=0;i<n;i++) b=r2(b*(1+r)); return b; };
+const growM=(A,r,months)=>{ let b=A; for(let i=0;i<months;i++) b=r2(b+r2(b*r/12)); return b; };
+
+/* =========================== CONTENT =========================== */
+const WORLD={n:5,title:'Grow Your Money',std:'Maryland Standard 5 · Create and build wealth'};
+const CONTENT=[
+/* ---- Level 1: savings goal ---- */
+{ id:'l1', tiny:'Plant a Goal', title:'Plant a Goal', short:'Savings plan', pc:'#3E8EF7',
+  pools:{ goal:[{n:'a bike helmet and lights',art:'helmet',amt:120,wks:8,opts:[10,15,20],why:'before biking season'},{n:'a concert ticket',art:'ticket',amt:90,wks:6,opts:[10,15,20],why:'before the show'},{n:'a birthday gift for your mom',art:'gift',amt:60,wks:5,opts:[8,12,15],why:'before her birthday'}],
+    pro:[{n:'a bike',art:'helmet',amt:240,wks:10,have:40,gift:[50,6],opts:[12,15,20]},{n:'a keyboard',art:'gift',amt:180,wks:8,have:30,gift:[25,4],opts:[14,16,20]},{n:'a phone',art:'gift',amt:300,wks:12,have:60,gift:[40,8],opts:[15,17,20]}],
+    ex:[{n:'headphones',art:'gift',price:150,ship:9,have:24,wks:8,opts:[16,18,22]},{n:'a tablet',art:'gift',price:220,ship:12,have:45.2,wks:10,opts:[18,20,25]},{n:'running shoes',art:'gift',price:95,ship:7.3,have:12,wks:6,opts:[14,16,20]}]},
+  build(k,T){
+    const app=(w,need,wks,extra)=>({l:`SaveBoost app: $${w}/week + a 10% boost!`, p:'boost*', total:'Late', trap:`The boost is paid after 6 months, and the app charges $2 a week. You really save $${w-2} a week, so you’d miss the deadline.`, lines:[['Saved each week',w],['App fee',-2,'Every week (fine print*)','minus'],['10% boost',0,'Paid after 6 months (fine print*)'],['By the deadline',r2((w-2)*wks+(extra||0)),`You needed ${m2(need)}`]], tl:'Ready in'});
+    if(T==='r'){ const G=pick(this.pools.goal,k), need=r2(G.amt/G.wks);
+      const ch=G.opts.map(w=>{ const t=Math.ceil(G.amt/w); return {w,t,ok:t<=G.wks}; });
+      const minOk=Math.min(...ch.filter(x=>x.ok).map(x=>x.w)), aw=Math.ceil(G.amt/G.wks/1.1);
+      return { walletLbl:'Weeks to goal',
+        scene:{art:G.art, av:'GO', from:'Your goal', head:`Save $${G.amt} for ${G.n}`, body:`You need it in ${wk(G.wks)}, ${G.why}. You earn about $25 a week from chores and babysitting. Or let the SaveBoost app help: “+10% boost!”*`, facts:[`Goal: $${G.amt}`,`Deadline: ${wk(G.wks)}`], fine:'*SaveBoost: the 10% boost is paid after 6 months. The app charges $2 every week.'},
+        predict:{q:'How much do you need to save EACH week to make it on time?', min:0, max:30, step:0.5, start:5, answer:need, tol:1, unit:'$'},
+        hints:['Divide the goal by the number of weeks.',`$${G.amt} ÷ ${G.wks} weeks = ?`],
+        choices:[...ch.map(c=>({l:`Save $${c.w} a week`, p:wk(c.t), best:c.ok&&c.w===minOk, bad:!c.ok,
+          banner:c.ok?(c.t<G.wks?`Ready early, in ${wk(c.t)}! Less fun money each week, though.`:`Right on time: ${wk(c.t)}!`):`Not ready until week ${c.t}. Too late!`,
+          lines:[['Goal',G.amt],['Each week',c.w],['Weeks needed',null,`$${G.amt} ÷ $${c.w} = ${Math.round(G.amt/c.w*10)/10} → ${wk(c.t)}`],['Deadline',null,`${wk(G.wks)} ${c.ok?'✓':'✗'}`]], total:`${c.t} wks`, tl:'Ready in'})), app(aw,G.amt,G.wks)]
+      }; }
+    if(T==='p'){ const G=pick(this.pools.pro,k), left=G.amt-G.have-G.gift[0], need=r2(left/G.wks);
+      const readyAt=w=>{ for(let t=1;t<=60;t++){ if(G.have+w*t+(t>=G.gift[1]?G.gift[0]:0)>=G.amt) return t; } return 99; };
+      const ch=G.opts.map(w=>({w,t:readyAt(w)})).map(c=>({...c,ok:c.t<=G.wks}));
+      const minOk=Math.min(...ch.filter(x=>x.ok).map(x=>x.w));
+      return { walletLbl:'Weeks to goal',
+        scene:{art:G.art, av:'GO', from:'Your goal', head:`$${G.amt} for ${G.n} in ${wk(G.wks)}`, body:`You already have $${G.have}. In week ${G.gift[1]}, you’ll get $${G.gift[0]} for your birthday. Save the SMALLEST weekly amount that still makes it. Or try SaveBoost.*`, facts:[`Goal $${G.amt}`,`Have $${G.have}`,`+$${G.gift[0]} in week ${G.gift[1]}`], fine:'*SaveBoost: the 10% boost is paid after 6 months. The app charges $2 every week.'},
+        predict:{q:'How much do you need to save each week to make it exactly on time?', answer:need, tol:0.5, unit:'$'},
+        hints:[`Goal − what you have − the gift = what’s left. Then ÷ ${G.wks} weeks.`],
+        choices:[...ch.map(c=>({l:`Save $${c.w} a week`, p:'?', best:c.ok&&c.w===minOk, bad:!c.ok, banner:c.ok?(c.w===minOk?`Made it in ${wk(c.t)}, with the most fun money left!`:`Made it in ${wk(c.t)}, but you could have saved less each week.`):`Not ready until week ${c.t}. Too late!`,
+          lines:[['Already have',G.have],[`Saved: $${c.w} × ${Math.min(c.t,G.wks)} weeks`,c.w*Math.min(c.t,G.wks)],[`Birthday money (week ${G.gift[1]})`,G.gift[0],null,'save'],['Ready in',null,c.t>60?'Not this year':wk(c.t)]], total:`${c.t} wks`, tl:'Ready in'})), app(G.opts[0],G.amt,G.wks,G.have+G.gift[0])]
+      }; }
+    const G=pick(this.pools.ex,k), tax=r2(G.price*0.06), tot=r2(G.price+tax+G.ship), need=r2((tot-G.have)/G.wks);
+    const ch=G.opts.map(w=>{ const t=Math.ceil((tot-G.have)/w-1e-9); return {w,t,ok:t<=G.wks}; }), minOk=Math.min(...ch.filter(x=>x.ok).map(x=>x.w));
+    return { walletLbl:'Weeks to goal',
+      scene:{art:G.art, av:'GO', from:'Your goal', head:`${G.n[0].toUpperCase()+G.n.slice(1)}: $${G.price}, in ${wk(G.wks)}`, body:`Don’t forget the extras: 6% Maryland sales tax and ${m2(G.ship)} shipping. You already have ${m2(G.have)}. Pick the smallest weekly amount that makes it. Or try SaveBoost.*`, facts:[`$${G.price} + 6% tax`,`+ ${m2(G.ship)} shipping`,`Have ${m2(G.have)}`], fine:'*SaveBoost: the 10% boost is paid after 6 months. The app charges $2 every week.'},
+      predict:{q:'Counting tax and shipping, how much must you save each week?', answer:need, tol:0.5, unit:'$'},
+      hints:[], choices:[...ch.map(c=>({l:`Save $${c.w} a week`, p:'?', best:c.ok&&c.w===minOk, bad:!c.ok, banner:c.ok?(c.w===minOk?`Right on time, with the most fun money left!`:`Made it, but you could have saved less each week.`):`Only ${m2(G.have+c.w*G.wks)} by the deadline. You needed ${m2(tot)}.`,
+        lines:[['Price',G.price],['6% sales tax',tax,null,'minus'],['Shipping',G.ship,null,'minus'],['Already have',-G.have,null,'save'],['Weeks needed',null,`${m2(r2(tot-G.have))} ÷ $${c.w} = ${Math.round((tot-G.have)/c.w*10)/10} → ${wk(c.t)}`]], total:`${c.t} wks`, tl:'Ready in'})), app(G.opts[0],tot,G.wks,G.have)] };
+  },
+  lesson:{title:'A goal = the REAL amount + a deadline + a weekly plan.', words:[['Savings goal','Money you set aside for something specific'],['Real price','Price + tax + shipping'],['Short-term goal','Something you want soon, in weeks or months']]},
+  why:'A goal without a plan is just a wish. Breaking the real price into weekly steps makes it real.'},
+
+/* ---- Level 2: banked vs unbanked ---- */
+{ id:'l2', tiny:'Safe Spot', title:'Where Will It Grow?', short:'Keep it safe', pc:'#FFC83D',
+  pools:{ amt:[500,300,800], oops:['A pipe burst in the closet and soaked the shoebox.','Moving day: the shoebox got mixed up with old stuff.','Over the year, you kept “borrowing” from the box for snacks.'],
+    pay:[{pay:250,cc:2,mo:[3,1.5],pre:[5,2.5,2],big:12},{pay:300,cc:2.5,mo:[4,1.25],pre:[7,3,2],big:15},{pay:200,cc:3,mo:[3,2],pre:[5.95,2,3],big:10}],
+    ex:[{amt:1500,need:300},{amt:2000,need:500},{amt:1000,need:200}]},
+  build(k,T){
+    if(T==='r'){ const A=pick(this.pools.amt,k), oops=pick(this.pools.oops,k), lost=r2(A*0.2), intr=r2(A*0.04), fees=r2(4.95*12), sup=r2(A*0.6);
+      return { walletLbl:'After 1 year',
+        scene:{art:'shoebox', av:'YOU', from:'Your savings', head:`You saved $${A}. Where do you keep it?`, body:'A shoebox in your closet? A prepaid card? A savings account at the credit union that pays 4% a year? Or the SuperSave app: “8% a year!”*', facts:['Shoebox: $0 interest','Prepaid: $4.95/month','Credit union: 4%, insured','SuperSave: 8%*'], fine:'*SuperSave is an app, not a bank. Your money is NOT insured. If the app shuts down, your money may be gone.'},
+        predict:{q:`How much interest would $${A} earn in 1 year at 4%?`, min:0, max:50, step:1, start:5, answer:intr, tol:1, unit:'$'},
+        hints:['Interest = amount × rate.',`$${A} × 0.04 = ?`],
+        choices:[
+          {l:'Shoebox in my closet', p:'0%', bad:true, banner:`${oops} You lost ${m2(lost)}.`, lines:[['Saved',A],['Interest',0,'Cash in a box earns nothing'],['Lost',-lost,'Cash at home is easy to lose','minus']], total:r2(A-lost), tl:'After 1 year'},
+          {l:'Prepaid card', p:'$4.95/mo', banner:`Safe-ish, but fees took ${m2(fees)}.`, lines:[['Saved',A],['Monthly fees',-fees,'$4.95 × 12','minus']], total:r2(A-fees), tl:'After 1 year'},
+          {l:'Credit union savings (4%)', p:'insured', best:true, banner:`Safe AND growing: +${m2(intr)}!`, lines:[['Saved',A],['Interest',intr,`$${A} × 0.04`,'save'],['Insured',null,'Protected up to $250,000 by the government']], total:r2(A+intr), tl:'After 1 year'},
+          {l:'SuperSave app: “8% a year!”', p:'8%*', trap:`SuperSave shut down in month 9. It wasn’t insured, so you only got back ${m2(sup)}.`, lines:[['Saved',A],['App shut down',-r2(A-sup),'Not a bank, not insured (fine print*)','minus']], total:sup, tl:'After 1 year'}]
+      }; }
+    if(T==='p'){ const X=pick(this.pools.pay,k), cc=r2(X.pay*X.cc/100*26), mo=r2(X.mo[0]*12*X.mo[1]), pre=r2(X.pre[0]*12+X.pre[1]*X.pre[2]*12), big=r2(X.big*12);
+      const ch=[
+        {l:'Check-cashing store + money orders', total:r2(cc+mo), lines:[['Cashing 26 paychecks',cc,`${X.cc}% × $${X.pay} × 26`,'minus'],['Money orders for bills',mo,`${X.mo[0]} a month × $${X.mo[1]} × 12`,'minus']]},
+        {l:'Prepaid card', total:pre, lines:[['Monthly fee',r2(X.pre[0]*12),`$${X.pre[0]} × 12`,'minus'],['ATM fees',r2(X.pre[1]*X.pre[2]*12),`$${X.pre[1]} × ${X.pre[2]} a month × 12`,'minus']]},
+        {l:'Credit union checking + direct deposit', total:0, lines:[['Monthly fee',0,'Free with direct deposit','save'],['Bill pay',0,'Free online','save'],['Insured',null,'Up to $250,000']]},
+        {l:'Big Bank: “FREE checking!”', total:big, trap:`“Free” only with $1,000+ in direct deposits each month. You get about ${m0(X.pay*26/12)}, so it’s $${X.big} a month.`, lines:[['Monthly fee',big,`$${X.big} × 12 (fine print*)`,'minus']]}];
+      ch.forEach(c=>{ c.p='?'; c.tl='Cost for a year'; c.best=c.total===0&&!c.trap; if(!c.trap) c.banner=c.best?'Free, insured, and your pay lands on its own. That’s being banked!':`That costs ${m2(c.total)} a year just to use your own money.`; });
+      return { walletLbl:'Cost for a year',
+        scene:{art:'shoebox', av:'PAY', from:'Your first paycheck', head:`You get $${X.pay} every 2 weeks. Where should it go?`, body:`Check-cashing store: ${X.cc}% of each check, plus money orders to pay bills. Prepaid card: $${X.pre[0]} a month + $${X.pre[1]} per ATM visit (${X.pre[2]} a month). Credit union checking: free with direct deposit. Big Bank: “FREE checking!”*`, facts:[`$${X.pay} × 26 paychecks`,`Check cashing: ${X.cc}%`], fine:`*Big Bank: free only if you get $1,000 or more in direct deposits each month. Otherwise $${X.big} a month.`},
+        predict:{q:'How much would the check-cashing store take from your 26 paychecks in a year?', answer:cc, tol:1, unit:'$'},
+        hints:[`${X.cc}% of $${X.pay} = one check’s fee. Times 26.`],
+        choices:ch };
+    }
+    const X=pick(this.pools.ex,k);
+    const cuF=a=>{ let b=X.amt; for(let m=1;m<=24;m++){ b=r2(b+r2(b*0.04/12)); if(m===12) b=r2(b-X.need); } return b; };
+    let bb=X.amt, bf=0; for(let m=1;m<=24;m++){ if(bb<2000){ bb=r2(bb-5); bf+=5; } bb=r2(bb+r2(bb*0.046/12)); if(m===12) bb=r2(bb-X.need); }
+    const cdAmt=X.amt-X.need, cd=grow(cdAmt,0.045,2), cdI=r2(cd-cdAmt); let sv=X.need; for(let m=1;m<=24;m++){ sv=r2(sv+r2(sv*0.04/12)); if(m===12) sv=r2(sv-X.need); }
+    const split=r2(cd+sv), cuT=cuF(), crypto=r2(X.amt*0.4);
+    const ch=[
+      {l:'All in credit union savings (4%)', total:cuT, lines:[['Start',X.amt],[`Take out $${X.need}`,-X.need,'Month 12','minus'],['Interest',r2(cuT-X.amt+X.need),'4% a year, added monthly','save'],['Insured',null,'NCUA, up to $250,000']]},
+      {l:'All in Big Bank savings (4.6%)', total:r2(bb), lines:[['Start',X.amt],[`Take out $${X.need}`,-X.need,'Month 12','minus'],['Fees',-r2(bf),'$5 any month under $2,000','minus'],['Interest',r2(bb-X.amt+X.need+bf),'4.6% a year','save']]},
+      {l:`$${cdAmt} in a 2-year CD (4.5%), $${X.need} in savings`, total:split, lines:[['CD',cdAmt,'Never touched'],['CD interest',cdI,`${m2(cdAmt)} × 1.045 × 1.045`,'save'],['Savings',X.need,`Taken out in month 12`],['Savings interest',sv,'Earned before you took it out','save']]},
+      {l:'CryptoSaver: “12% a year!”', total:crypto, trap:'CryptoSaver isn’t a bank and isn’t insured. It froze withdrawals and paid back 40%.', lines:[['Start',X.amt],['Platform froze',-r2(X.amt-crypto),'Not insured (fine print*)','minus']]}];
+    const top=Math.max(...ch.filter(c=>!c.trap).map(c=>c.total));
+    ch.forEach(c=>{ c.p='?'; c.tl='After 2 years'; c.best=!c.trap&&Math.abs(c.total-top)<1e-9; if(!c.trap) c.banner=c.best?`Best plan: ${m2(c.total)} after 2 years, all insured!`:`You end with ${m2(c.total)}. The best plan ended with ${m2(top)}.`; });
+    return { walletLbl:'After 2 years',
+      scene:{art:'shoebox', av:'YOU', from:'Two-year plan', head:`Grow $${X.amt.toLocaleString()} for 2 years`, body:`You’ll need $${X.need} at the end of year 1. Credit union savings: 4% a year, added monthly. Big Bank savings: 4.6%, but $5 any month your balance is under $2,000. 2-year CD: 4.5% a year, compounded yearly, don’t touch it. CryptoSaver: “12%!”*`, facts:[`$${X.amt.toLocaleString()}`,`Need $${X.need} in month 12`], fine:'*CryptoSaver is not a bank and is not insured. If it fails, your money may be gone.'},
+      predict:{q:`How much interest does $${cdAmt} earn in the 2-year CD at 4.5% (compounded yearly)?`, answer:cdI, tol:1, unit:'$'},
+      hints:[], choices:ch };
+  },
+  lesson:{title:'Banks and credit unions keep money safe AND help it grow.', words:[['Insured','The government protects your deposit (FDIC for banks, NCUA for credit unions)'],['Unbanked','No account, so you pay fees just to use your own money'],['Not insured','Apps and crypto platforms that aren’t banks. If they fail, you can lose it all.']]},
+  why:'Keeping money in an insured account protects it and grows it. People without an account often pay just to use their own money.'},
+
+/* ---- Level 3: Rule of 72 ---- */
+{ id:'l3', tiny:'Rule of 72', title:'The Rule of 72', short:'Doubling time', pc:'#FF7BA6',
+  pools:{ rates:[[1,4,6],[2,3,8],[3,6,9]],
+    fund:[{A:[7,0.1],B:[8,1.5],C:4},{A:[6,0.2],B:[7.5,1],C:4.5},{A:[8,0.1],B:[9,2],C:4}],
+    life:[{r:6,start:16,end:64,A:[1000,16],B:[2000,28]},{r:9,start:16,end:64,A:[500,16],B:[1500,32]},{r:8,start:28,end:64,A:[1000,28],B:[2500,40]}]},
+  build(k,T){
+    if(T==='r'){ const R=pick(this.pools.rates,k), d=R.map(r=>r2(72/r)), top=R[2];
+      return { walletLbl:'Years to double', rates:R, doubles:d,
+        scene:{art:'seeds', av:'72', from:'Garden trick', head:'How fast does $100 double?', body:`Three accounts pay ${R[0]}%, ${R[1]}% and ${R[2]}% a year. The Rule of 72: divide 72 by the rate to find how many years it takes to double. And a flyer says: “GUARANTEED 15% a year!”*`, facts:R.map(r=>`${r}% a year`), fine:'*“Guaranteed” high returns are a classic scam sign. Real growth is never guaranteed.'},
+        predict:{q:`At ${top}% a year, how many years until $100 becomes $200?`, min:0, max:40, step:1, start:30, answer:d[2], tol:1, unit:'y'},
+        hints:['Rule of 72: years to double = 72 ÷ the rate.',`72 ÷ ${top} = ?`],
+        choices:[...R.map((r,i)=>({l:`Plant it at ${r}%`, p:'', best:i===2, banner:i===2?`Doubles in about ${yr(d[i])}. Fastest!`:`Doubles in about ${yr(d[i])}. ${i===0?'That’s a long wait!':'There’s a faster patch.'}`,
+          lines:[['Start',100],['Rate',null,`${r}% a year`],['Years to double',null,`72 ÷ ${r} = ${d[i]} years`],['Becomes',200,`after about ${yr(d[i])}`,'save']], total:`${d[i]} yrs`, tl:'Doubles in'})),
+          {l:'“GUARANTEED 15% a year!”', p:'', trap:'It was a scam. “Guaranteed” high returns are the #1 warning sign. The $100 was gone.', lines:[['Start',100],['“Guaranteed” 15%',null,'Nobody can promise that (fine print*)'],['Lost',-100,null,'minus']], total:'Gone', tl:'Doubles in'}]
+      }; }
+    if(T==='p'){ const F=pick(this.pools.fund,k), nA=r2(F.A[0]-F.A[1]), nB=r2(F.B[0]-F.B[1]), d=n=>r2(72/n), nD=4;
+      const ch=[
+        {l:`Garden fund A: ${F.A[0]}% average, ${F.A[1]}% fee`, total:d(nA), lines:[['Average growth',null,`${F.A[0]}%`],['Yearly fee',null,`− ${F.A[1]}% = ${nA}%`],['Years to double',null,`72 ÷ ${nA} = ${d(nA)}`]]},
+        {l:`Garden fund B: ${F.B[0]}% average, ${F.B[1]}% fee`, total:d(nB), lines:[['Average growth',null,`${F.B[0]}%`],['Yearly fee',null,`− ${F.B[1]}% = ${nB}%`],['Years to double',null,`72 ÷ ${nB} = ${d(nB)}`]]},
+        {l:`Savings account: ${F.C}%, no fee`, total:d(F.C), lines:[['Growth',null,`${F.C}%, insured`],['Years to double',null,`72 ÷ ${F.C} = ${d(F.C)}`]]},
+        {l:'HotPick fund: “10% last year!”', total:d(nD), trap:'10% was its best year. Its average is 6%, and it charges 2% a year: really 4%. That doubles in 18 years.', lines:[['“10% last year”',null,'One lucky year (fine print*)'],['Real average − fee',null,'6% − 2% = 4%'],['Years to double',null,'72 ÷ 4 = 18']]}];
+      const top=Math.min(...ch.filter(c=>!c.trap).map(c=>c.total));
+      ch.forEach(c=>{ c.p='?'; c.tl='Years to double'; c.yrs=true; c.best=!c.trap&&Math.abs(c.total-top)<1e-9; if(!c.trap) c.banner=c.best?`Fastest real growth: doubles in about ${c.total} years!`:`Doubles in about ${c.total} years. The fastest took ${top}. Fees slow your garden down!`; });
+      return { walletLbl:'Years to double',
+        scene:{art:'seeds', av:'72', from:'Garden trick', head:'Fees eat growth. Which doubles fastest?', body:`Garden funds grow on average, minus a yearly fee. Use what’s LEFT after fees in the Rule of 72. Fund A: ${F.A[0]}% average, ${F.A[1]}% fee. Fund B: ${F.B[0]}% average, ${F.B[1]}% fee. Savings: ${F.C}%. HotPick: “10% last year!”*`, facts:[`A: ${F.A[0]}% − ${F.A[1]}%`,`B: ${F.B[0]}% − ${F.B[1]}%`,`Savings: ${F.C}%`], fine:'*HotPick: 10% was its best year. Its 10-year average is 6%, and its fee is 2% a year.'},
+        predict:{q:`Fund A after its fee: about how many years to double? (72 ÷ what’s left, to 2 decimals)`, answer:d(nA), tol:0.2, unit:'y'},
+        hints:[`${F.A[0]}% − ${F.A[1]}% = ${nA}%. Then 72 ÷ ${nA}.`],
+        choices:ch };
+    }
+    const X=pick(this.pools.life,k), yrsA=X.end-X.A[1], yrsB=X.end-X.B[1], vA=grow(X.A[0],X.r/100,yrsA), vB=grow(X.B[0],X.r/100,yrsB), vC=grow(X.A[0],0.04,yrsA), dbl=72/X.r;
+    const ch=[
+      {l:`$${X.A[0].toLocaleString()} at age ${X.A[1]} in the garden (${X.r}%)`, total:vA, lines:[['Planted',X.A[0]],['Years growing',null,`${X.A[1]} to ${X.end} = ${yrsA} years`],['Doublings',null,`${yrsA} ÷ ${dbl} ≈ ${r2(yrsA/dbl)}`],['Grew to',vA,`exact: × ${1+X.r/100} each year`,'save']]},
+      {l:`$${X.B[0].toLocaleString()} at age ${X.B[1]} in the garden (${X.r}%)`, total:vB, lines:[['Planted',X.B[0]],['Years growing',null,`${X.B[1]} to ${X.end} = ${yrsB} years`],['Grew to',vB,null,'save']]},
+      {l:`$${X.A[0].toLocaleString()} at age ${X.A[1]} in savings (4%)`, total:vC, lines:[['Planted',X.A[0]],['Grew to',vC,`4% for ${yrsA} years`,'save']]},
+      {l:`$${X.B[0].toLocaleString()} at ${X.B[1]}: “Guaranteed 20% a year!”`, total:0, trap:'“Guaranteed 20%” was a scam. The money was gone in a year.', lines:[['Planted',X.B[0]],['Lost',-X.B[0],'Scam (fine print*)','minus']]}];
+    const top=Math.max(...ch.filter(c=>!c.trap).map(c=>c.total));
+    ch.forEach(c=>{ c.p='?'; c.tl=`At age ${X.end}`; c.best=!c.trap&&Math.abs(c.total-top)<1e-9; if(!c.trap) c.banner=c.best?`Most at ${X.end}: ${m0(c.total)}! Time did the heavy lifting.`:`${m0(c.total)} at ${X.end}. The best plan grew to ${m0(top)}.`; });
+    return { walletLbl:`At age ${X.end}`,
+      scene:{art:'seeds', av:'72', from:'Time and doubling', head:'More money later, or less money sooner?', body:`The garden fund averages ${X.r}% a year. Plan A: plant $${X.A[0].toLocaleString()} at age ${X.A[1]}. Plan B: plant $${X.B[0].toLocaleString()} at age ${X.B[1]}. Plan C: $${X.A[0].toLocaleString()} at ${X.A[1]} in savings at 4%. Or “Guaranteed 20%!”* Check them all at age ${X.end}.`, facts:[`${X.r}% average`,`Check at ${X.end}`], fine:'*“Guaranteed” high returns are the #1 sign of a scam.'},
+      predict:{q:`Rule of 72: from age ${X.A[1]} to ${X.end} at ${X.r}%, how many times does Plan A’s money double?`, answer:r2(yrsA/dbl), tol:0.1, unit:'#'},
+      hints:[], choices:ch };
+  },
+  lesson:{title:'72 ÷ rate = years to double. Use the rate AFTER fees.', words:[['Rule of 72','A shortcut to see how fast money doubles'],['Fee','A yearly cut that slows growth'],['Guaranteed returns','Nobody can promise high growth. It’s a scam sign.']]},
+  why:'One small number tells you if a rate is great or tiny, no calculator needed. Remember World 4? Compounding works FOR you here, unless fees or scams eat it.'},
+
+/* ---- Level 4: start early ---- */
+{ id:'l4', tiny:'Start Early', title:'Start Early', short:'Time horizon', pc:'#8C6BFF',
+  pools:{ amt:[1000,500,2000],
+    plans:[{amt:1000,r:6},{amt:500,r:7},{amt:800,r:6}],
+    infl:[{amt:1000,inf:3},{amt:2000,inf:2.5},{amt:1500,inf:4}]},
+  build(k,T){
+    if(T==='r'){ const A=pick(this.pools.amt,k), r=0.06, v=yrs=>grow(A,r,yrs), ages=[15,25,35], vals=ages.map(a=>v(45-a));
+      return { walletLbl:'At age 45', ages, vals,
+        scene:{art:'tree', av:'AGE', from:'Time machine', head:`Plant $${A.toLocaleString()} once at 6%`, body:'You never add more. You just leave it alone to grow. When do you plant it? We’ll check on it at age 45. Or keep it on your prepaid card’s “savings” feature.*', facts:['6% a year','Check at age 45'], fine:'*Prepaid card “savings”: 0% interest and a $4.95 monthly fee.'},
+        predict:{q:`How much interest does $${A.toLocaleString()} earn in the FIRST year at 6%?`, min:0, max:200, step:1, start:10, answer:r2(A*r), tol:2, unit:'$'},
+        hints:['Interest = amount × rate.',`$${A} × 0.06 = ?`],
+        choices:[...ages.map((a,i)=>({l:`Plant it at age ${a}`, p:`${45-a} yrs`, best:i===0, banner:i===0?`${m0(vals[i])} by 45! Time did the work.`:`${m0(vals[i])} by 45. Starting earlier would have grown ${m0(vals[0]-vals[i])} more.`,
+          lines:[['Planted',A],['Years growing',null,`age ${a} to 45 = ${45-a} years`],['Growth',r2(vals[i]-A),`$${A} × 1.06 for ${45-a} years`,'save']], total:vals[i], tl:'At age 45'})),
+          {l:'At 15, on my prepaid card’s “savings”', p:'30 yrs', trap:`0% interest and $4.95 a month. After a few years, the fees ate it all.`, lines:[['Planted',A],['Interest',0,'0% (fine print*)'],['Fees',-A,'$4.95 × 12 a year until it was gone','minus']], total:0, tl:'At age 45'}]
+      }; }
+    if(T==='p'){ const X=pick(this.pools.plans,k), r=X.r/100;
+      const yearly=(a,from,to,end)=>{ let b=0; for(let age=from;age<end;age++){ if(age>=from&&age<to) b=r2(b+a); b=r2(b*(1+r)); } return b; };
+      const A=yearly(X.amt,15,25,65), Bv=yearly(X.amt,35,65,65), C=yearly(X.amt/2,15,65,65); let turbo=0; for(let age=45;age<65;age++){ turbo=r2(turbo+X.amt*2); turbo=r2(turbo*1.03); }
+      const ch=[
+        {l:`$${X.amt}/year from 15 to 24, then stop`, total:A, lines:[['You put in',X.amt*10,`$${X.amt} × 10 years`],['Grew to',A,`at ${X.r}% until 65`,'save']]},
+        {l:`$${X.amt}/year from 35 to 64`, total:Bv, lines:[['You put in',X.amt*30,`$${X.amt} × 30 years`],['Grew to',Bv,`at ${X.r}% until 65`,'save']]},
+        {l:`$${X.amt/2}/year from 15 to 64`, total:C, lines:[['You put in',X.amt/2*50,`$${X.amt/2} × 50 years`],['Grew to',C,`at ${X.r}% until 65`,'save']]},
+        {l:`$${X.amt*2}/year from 45 in TurboFund: “12%!”`, total:turbo, trap:'TurboFund’s 12% was one lucky year. Its average was 5%, minus a 2% fee: 3%.', lines:[['You put in',X.amt*2*20,`$${X.amt*2} × 20 years`],['Real growth',null,'5% average − 2% fee = 3% (fine print*)']]}];
+      const top=Math.max(...ch.filter(c=>!c.trap).map(c=>c.total));
+      ch.forEach(c=>{ c.p='?'; c.tl='At age 65'; c.best=!c.trap&&Math.abs(c.total-top)<1e-9; if(!c.trap) c.banner=c.best?`Most at 65: ${m0(c.total)}!`:`${m0(c.total)} at 65. The best plan grew to ${m0(top)}.`; });
+      return { walletLbl:'At age 65',
+        scene:{art:'tree', av:'AGE', from:'Three savers', head:'Who has the most at 65?', body:`The garden grows ${X.r}% a year in this example. Saver A plants $${X.amt} a year from 15 to 24, then stops. Saver B plants $${X.amt} a year from 35 to 64. Saver C plants $${X.amt/2} a year from 15 to 64. Or TurboFund: “12%!”*`, facts:[`${X.r}% a year`,'Check at 65'], fine:'*TurboFund: 12% was its best year. 10-year average: 5%. Yearly fee: 2%.'},
+        predict:{q:`Saver A’s first $${X.amt} (planted at 15): what is it worth at 17?`, answer:grow(X.amt,r,2), tol:1, unit:'$'},
+        hints:[`$${X.amt} × ${1+r} × ${1+r}.`],
+        choices:ch };
+    }
+    const X=pick(this.pools.infl,k), inf=X.inf/100, real=v=>r2(v/Math.pow(1+inf,10));
+    const jar=X.amt, sav=grow(X.amt,0.04,10), gdn=grow(X.amt,0.07,10), gold=r2(X.amt*0.6*Math.pow(1+inf,10));
+    const ch=[
+      {l:'Savings jar at home (0%)', total:real(jar), lines:[['After 10 years',jar,'No growth'],['What it can buy',real(jar),`÷ ${(1+inf).toFixed(3)}^10 for ${X.inf}% inflation`,'minus']]},
+      {l:'Savings account (4%)', total:real(sav), lines:[['After 10 years',sav,'4% a year','save'],['What it can buy',real(sav),`÷ ${(1+inf).toFixed(3)}^10`]]},
+      {l:'Growth garden (7% average)', total:real(gdn), lines:[['After 10 years',gdn,'7% average, with ups and downs','save'],['What it can buy',real(gdn),`÷ ${(1+inf).toFixed(3)}^10`]]},
+      {l:'Gold coins from a TV ad: “beat inflation!”', total:real(gold), trap:'TV coins sell for about 40% over what they’re really worth. You started 40% behind.', lines:[['You paid',X.amt],['Coins really worth',r2(X.amt*0.6),'40% markup (fine print*)','minus'],['What it can buy',real(gold),'Keeps up with prices at best']]}];
+    const top=Math.max(...ch.filter(c=>!c.trap).map(c=>c.total));
+    ch.forEach(c=>{ c.p='?'; c.tl='Buying power (today’s $)'; c.best=!c.trap&&Math.abs(c.total-top)<1e-9; if(!c.trap) c.banner=c.best?`Most buying power: ${m0(c.total)} in today’s dollars!`:c.total<X.amt?`Prices grew faster. It buys only ${m0(c.total)} worth of today’s stuff.`:`Beat inflation, a little: ${m0(c.total)} in today’s dollars.`; });
+    return { walletLbl:'Buying power',
+      scene:{art:'tree', av:'$', from:'Prices go up', head:`$${X.amt.toLocaleString()} for 10 years. Prices rise ${X.inf}% a year.`, body:`That’s called inflation: the same money buys less every year. Which spot keeps the most BUYING POWER after 10 years (for a goal that’s 10 years away)? Or gold coins from a TV ad.*`, facts:[`Inflation ${X.inf}%`,'10 years'], fine:'*TV gold coins usually sell for about 40% more than the gold is worth.'},
+      predict:{q:`With ${X.inf}% inflation, $${X.amt.toLocaleString()} in a 0% jar buys how much in today’s dollars after ONE year?`, answer:r2(X.amt/(1+inf)), tol:1, unit:'$'},
+      hints:[], choices:ch };
+  },
+  lesson:{title:'Time is the best fertilizer. Inflation is the weed.', words:[['Time horizon','How long until you need the money'],['Inflation','Prices rising, so money buys less over time'],['Buying power','What your money can actually buy']]},
+  why:'Starting a few years earlier can matter more than saving extra later. And money that doesn’t grow quietly shrinks.'},
+
+/* ---- Level 5: jar or garden (sorting) ---- */
+{ id:'l5', type:'sort', tiny:'Jar or Garden?', title:'Jar or Garden?', short:'Save vs. invest', pc:'#3FA34D',
+  pools:{
+    r:[[['New earbuds',0.25,'jar'],['A used car',2,'jar'],['Retirement someday',45,'gdn']],[['Concert next month',0.1,'jar'],['First apartment deposit',4,'jar'],['A home of your own',20,'gdn']],[['Phone repair fund',0.5,'jar'],['Class trip next year',1,'jar'],['College or training',8,'gdn']]],
+    p:[[['Summer camp in 8 months',0.67,'jar'],['College in 6 years',6,'gdn'],['A car in 3 years',3,'jar'],['Retirement',48,'gdn']],[['Laptop next spring',0.5,'jar'],['A home in 15 years',15,'gdn'],['Driver’s ed in 2 years',2,'jar'],['Starting a business at 30',16,'gdn']],[['Prom in 2 years',2,'jar'],['Trade school in 7 years',7,'gdn'],['Apartment deposit in 4 years',4,'jar'],['Retirement',50,'gdn']]],
+    e:[[['A car in 4½ years',4.5,'jar'],['College in 6 years',6,'gdn'],['Concert in 3 months',0.25,'jar'],['Retirement',48,'gdn']],[['Down payment in 3 years',3,'jar'],['Kid’s college in 18 years',18,'gdn'],['Wedding in 4 years',4,'jar'],['Business at 30',14,'gdn']],[['Gap year in 5 years',5,'gdn'],['Moving out in 2 years',2,'jar'],['House in 12 years',12,'gdn'],['Phone next year',1,'jar']]],
+    amt:[1000,500,2000]},
+  build(k,T){ const S=pick(this.pools[T],k), A=pick(this.pools.amt,k);
+    const goals=[...S.map(([n,y,a],i)=>({id:'g'+i,n,y,a})),{id:'ef',n:'Emergency fund*',y:-1,a:'jar',trap:'An emergency fund must be ready ANY day. A bad garden year right before an emergency could shrink it.'}];
+    const pr=T==='r'?{q:`If $${A.toLocaleString()} grew 7% in one good year, how much would you have?`, min:A, max:A*1.2, step:5, start:A, answer:r2(A*1.07), tol:5, unit:'$'}
+      :T==='p'?{q:`$${A.toLocaleString()} in the garden grows 7% one year, then DROPS 10% the next. What’s left?`, answer:r2(r2(A*1.07)*0.9), tol:1, unit:'$'}
+      :{q:`Over 10 years, how much MORE would $${A.toLocaleString()} grow at a 7% average than at 4%? (compounded yearly)`, answer:r2(grow(A,0.07,10)-grow(A,0.04,10)), tol:1, unit:'$'};
+    return { walletLbl:'Sorted right', goals:shuffleBy(goals,k), amt:A,
+      scene:{art:'jargarden', av:'?', from:'Two places to grow', head:'Savings jar or growth garden?', body:`The JAR is a savings account: safe, small steady growth (about 4%). The GARDEN is long-term investing: a fund that owns tiny pieces of many companies. It often grows more over many years, but can drop in any single year. Rule: under 5 years → jar. 5+ years → garden.*`, facts:['Jar: safe, ~4%','Garden: bumpy, more over time','5-year rule'], fine:'*An emergency fund is money for surprises. They can happen any day.'},
+      predict:pr,
+      hints:T==='r'?['Need it soon? Keep it safe. Need it in many years? It has time to recover from bad years.','Under about 5 years → jar. Many years away → garden. Emergencies can happen any day!']:T==='p'?['Under 5 years → jar. 5+ years → garden. When could an emergency happen?']:[] }; },
+  lesson:{title:'Saving is for soon. Investing is for later.', words:[['Saving','Keeping money safe for short-term goals'],['Investing','Putting money where it can grow more over many years, with ups and downs'],['Emergency fund','Safe money for surprises, ready any day']]},
+  why:'Money you need soon should be safe. Money you won’t need for years can be given time to grow.'},
+
+/* ---- Boss ---- */
+{ id:'boss', boss:true, title:'The Ten-Year Garden', short:'10-year plan', pc:'#FFC83D',
+  pools:{
+    r:[{per:300, goal:2500, ev:[{y:3,n:'laptop',amt:600}], ret:[0.15,-0.12,0.10,0.20,-0.05,0.12,0.08,0.16,-0.03,0.11], hot:[0.40,-0.70,0.05,0.10,-0.20,0.30,-0.10,0.05,0.00,0.10]},
+       {per:300, goal:2500, ev:[{y:3,n:'laptop',amt:600}], ret:[-0.08,0.14,-0.10,0.18,0.09,-0.04,0.15,0.07,0.12,0.06], hot:[0.45,-0.60,0.10,-0.30,0.20,0.05,-0.20,0.10,0.05,0.00]}],
+    p:[{per:300, goal:2800, ev:[{y:3,n:'laptop',amt:700},{y:6,n:'car repair',amt:300,safe:true}], ret:[0.15,-0.12,0.10,0.20,-0.05,0.12,0.08,0.16,-0.03,0.11], hot:[0.40,-0.70,0.05,0.10,-0.20,0.30,-0.10,0.05,0.00,0.10]},
+       {per:300, goal:2800, ev:[{y:3,n:'laptop',amt:700},{y:6,n:'car repair',amt:300,safe:true}], ret:[-0.08,0.14,-0.10,0.18,0.09,-0.04,0.15,0.07,0.12,0.06], hot:[0.45,-0.60,0.10,-0.30,0.20,0.05,-0.20,0.10,0.05,0.00]}],
+    e:[{per:300, goal:2300, ev:[{y:3,n:'laptop',amt:700},{y:5,n:'phone',amt:250,safe:true},{y:8,n:'car repair',amt:400,safe:true}], ret:[0.15,-0.12,0.10,0.20,-0.05,0.12,0.08,0.16,-0.03,0.11], hot:[0.40,-0.70,0.05,0.10,-0.20,0.30,-0.10,0.05,0.00,0.10]},
+       {per:300, goal:2300, ev:[{y:3,n:'laptop',amt:700},{y:5,n:'phone',amt:250,safe:true},{y:8,n:'car repair',amt:400,safe:true}], ret:[-0.08,0.14,-0.10,0.18,0.09,-0.04,0.15,0.07,0.12,0.06], hot:[0.45,-0.60,0.10,-0.30,0.20,0.05,-0.20,0.10,0.05,0.00]}]},
+  build(k,T){ const R=pick(this.pools[T],k);
+    const allocs=[]; for(let a=0;a<=R.per;a+=50) for(let b=0;b<=R.per-a;b+=50) allocs.push([a,b,R.per-a-b,0]);
+    let best=0; for(const p1 of allocs) for(const p2 of allocs){ const s=sim(R,p1,p2); if(s.evOk) best=Math.max(best,s.total); }
+    const target=T==='r'?Math.floor(best*0.95/10)*10:T==='p'?Math.floor(best*0.97/10)*10:Math.floor(best*0.99/10)*10;
+    const evs=R.ev.map(e=>`$${e.amt} ${e.n} at the end of year ${e.y}${e.safe?' (from SAFE money only*)':''}`).join(', ');
+    return { walletLbl:'Garden total', run:R, best, target,
+      scene:{art:'garden10', av:'RP', from:HOST_NAME, head:'Plan ten years of planting', body:`You plant $${R.per} every year. Goals: ${evs}, and $${R.goal.toLocaleString()} for college or training at the end of year 10. A friend says: “Put it in HotPick! It was up 40% last year!”* The garden’s yearly ups and downs here are an example.`, facts:[`$${R.per}/year`,...R.ev.map(e=>`${e.n}: year ${e.y}`),`College: year 10`], fine:`*HotPick is ONE company, not a spread-out garden. Last year’s winner can crash next year.${R.ev.some(e=>e.safe)?' *Repairs and emergencies are paid from the jar or savings only. If there isn’t enough, you’re stuck.':''}`},
+      hints:T==='r'?['Money you need in 3 years should be safe (jar or savings).','Years 4–10 have time to grow. The garden can recover from bad years. Skip the HotPick tip!']:T==='p'?['Keep enough SAFE money for the year-6 repair. The rest can grow.']:[] }; },
+  lesson:{title:'Match the plan to the goal: safe for soon, growth for later.', words:[['Time horizon','How long until you need the money'],['Diversify','Spread money across many companies to lower risk'],['Hot tip','Last year’s winner. Often a trap.']]},
+  why:'Real life has short goals and long goals at the same time. Planning each one the right way gets you both.'}
+];
+/* boss simulator: p = [jar, savings, garden, hotpick] per year */
+function sim(R,p1,p2){ let j=0,s=0,g=0,h=0, evOk=true, hot=false; const hist=[];
+  for(let y=1;y<=10;y++){ const p=y<=3?p1:p2; j+=p[0]; s+=p[1]; g+=p[2]; h+=p[3]||0; if(p[3]) hot=true; s=r2(s*1.04); g=r2(g*(1+R.ret[y-1])); h=r2(h*(1+R.hot[y-1]));
+    let ev='';
+    R.ev.filter(e=>e.y===y).forEach(e=>{ let need=e.amt; const pool=e.safe?j+s:j+s+g+h;
+      if(pool>=need-1e-9){ const fj=Math.min(j,need); j=r2(j-fj); need=r2(need-fj); const fs=Math.min(s,need); s=r2(s-fs); need=r2(need-fs); if(!e.safe){ const fg=Math.min(g,need); g=r2(g-fg); need=r2(need-fg); h=r2(h-need); } ev+=`Paid the $${e.amt} ${e.n}! `; }
+      else { evOk=false; ev+=`Only ${m2(pool)} ${e.safe?'in safe money':''}. Couldn’t pay the $${e.amt} ${e.n}! `; } });
+    hist.push({y,j:r2(j),s:r2(s),g:r2(g),h:r2(h),ret:R.ret[y-1],hret:R.hot[y-1],ev:ev.trim()}); }
+  return {evOk,laptopOk:evOk,hot,total:r2(j+s+g+h),hist}; }
+
+/* =========================== STATE =========================== */
+const KEY='fp-w5-progress', RKEY='fp-w5-rotation', PKEY='fp-prefs';
+let prog={}, rot={}, PREFS={size:'m',easy:false,sound:true,voice:false};
+try{prog=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+try{rot=JSON.parse(localStorage.getItem(RKEY))||{};}catch(e){}
+try{PREFS={...PREFS,...(JSON.parse(localStorage.getItem(PKEY))||{})};}catch(e){}
+for(const id in prog){ if(prog[id]&&prog[id].stars!=null&&prog[id].r==null) prog[id]={r:prog[id].stars}; }
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let view='world', li=0, L=null, tier='r', ph='scene', guess=null, choice=null, firstTry=true, fails=0, hintN=0, fineOpen=false, timers=[], hostLine='', hostId='', fresh=true, sorts={}, P1=[100,100,100,0], P2=[100,100,100,0], SIM=null, growTimer=null, justUnlocked=null;
+const later=(fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); };
+const clearT=()=>{ timers.forEach(clearTimeout); timers=[]; clearInterval(growTimer); };
+const unlocked=i=>i===0||prog[CONTENT[i-1].id]?.r!=null;
+const tierOpen=(id,t)=>t==='r'||(t==='p'&&prog[id]?.r!=null)||(t==='e'&&prog[id]?.p!=null);
+const topTier=id=>tierOpen(id,'e')?'e':tierOpen(id,'p')?'p':'r';
+const totalStars=()=>CONTENT.reduce((a,l)=>a+TORDER.reduce((b,t)=>b+(prog[l.id]?.[t]||0),0),0);
+const bestStars=id=>Math.max(0,...TORDER.map(t=>prog[id]?.[t]||0));
+const fmtG=(v,u)=>v==null||isNaN(v)?'—':u==='y'?yr(v):u==='#'?`${v}`:m2(v);
+function tolFor(P){ if(tier==='r') return P.tol; if(tier==='p') return P.tolPro??(P.unit==='$'?0.5:P.unit==='y'?0.2:0.1); return P.unit==='$'?0.01:0.01; }
+const maxHints=()=>Math.min(TIERS[tier].hints,(L&&L.hints?L.hints.filter(Boolean).length:0));
+const hitGuess=()=>guess!=null&&Math.abs(guess-L.predict.answer)<=tolFor(L.predict)+1e-9;
+
+function say(group){ const lines=HOST[group], i=Math.floor(Math.random()*lines.length); hostId=`w5_${group}_${i}`; hostLine=lines[i]; if(PREFS.voice) voice(); }
+function voice(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(AUDIO[hostId]){ try{ new Audio(AUDIO[hostId]).play(); talk(2500); return; }catch(e){} }
+  if(!('speechSynthesis' in window)) return;
+  const u=new SpeechSynthesisUtterance(hostLine); u.rate=1.08; u.pitch=1.15;
+  const vs=speechSynthesis.getVoices(); const pref=vs.find(v=>/en-US/.test(v.lang)&&/(Male|Guy|David|Daniel|Alex|Fred|Google US)/i.test(v.name))||vs.find(v=>/^en/.test(v.lang)); if(pref) u.voice=pref;
+  u.onstart=()=>document.querySelector('.host')?.classList.add('talk'); u.onend=()=>document.querySelector('.host')?.classList.remove('talk');
+  speechSynthesis.speak(u);
+}
+function talk(ms){ const h=document.querySelector('.host'); if(!h) return; h.classList.add('talk'); setTimeout(()=>h.classList.remove('talk'),ms); }
+let AC=null;
+function sfx(kind){ if(!PREFS.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime;
+  const tone=(f,d,s,type='sine',v=.12,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+s+d);g.gain.setValueAtTime(v,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g).connect(AC.destination);o.start(t+s);o.stop(t+s+d);};
+  if(kind==='wilt') tone(330,.4,0,'sine',.1,180);
+  else if(kind==='win'){ [523,659,784,1046].forEach((f,i)=>tone(f,.3,i*.11,'sine',.1)); }
+  else if(kind==='lock') tone(880,.12,0,'triangle',.07);
+  else if(kind==='pop') tone(600+Math.random()*300,.06,0,'sine',.05);
+  else if(kind==='ding') tone(1318,.4,0,'sine',.08); }catch(e){} }
+function petals(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c=document.createElement('div'); c.className='petals'; const cols=['#FF7BA6','#FFC83D','#8C6BFF','#3FA34D','#fff']; for(let i=0;i<40;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'%'; p.style.background=cols[i%5]; p.style.animationDuration=(2+Math.random()*2)+'s'; p.style.animationDelay=(Math.random()*.6)+'s'; c.appendChild(p); } document.body.appendChild(c); setTimeout(()=>c.remove(),4600); }
+function flash(){ const f=document.createElement('div'); f.className='flash'; document.body.appendChild(f); setTimeout(()=>f.remove(),700); }
+
+/* =========================== FLOW =========================== */
+function openLevel(i,t){
+  clearT(); li=i; const C=CONTENT[i]; tier=t&&tierOpen(C.id,t)?t:topTier(C.id);
+  const rk=C.id+tier, k=(rot[rk]??-1)+1; rot[rk]=k; store(RKEY,rot);
+  const built=C.build(k,tier);
+  if(built.choices){ built.choices.forEach((c,j)=>c.orig=j); built.choices=shuffleBy(built.choices,k+i); }
+  L={...built, id:C.id, type:C.type, title:C.title, short:C.short, boss:C.boss, lesson:C.lesson, why:C.why};
+  ph=C.boss?'plan1':'scene'; guess=null; choice=null; firstTry=true; fails=0; hintN=0; fineOpen=false; view='level'; fresh=true; sorts={}; P1=[100,100,100,0]; P2=[100,100,100,0]; SIM=null; justUnlocked=null;
+  say(C.boss?'boss':tier==='e'?'expert':'intro');
+  if(!C.boss) later(()=>{ if(view==='level'&&ph==='scene'){ ph='predict'; guess=TIERS[tier].typed?null:L.predict.start; if(tier!=='e') say('predict'); render(); } },2200);
+  render();
+}
+function choose(k){ const c=L.choices[k]; choice=k; ph='reveal';
+  if(c.trap){ fails++; firstTry=false; say('gotcha'); later(()=>{ sfx('wilt'); flash(); },900);
+    later(()=>{ if(view==='level'&&ph==='reveal'){ ph='choose'; choice=null; if(fails>=2&&hintN<1&&maxHints()>0) hintN=1; render(); } },5200); render(); return; }
+  if(c.bad){ firstTry=false; say('trap'); later(()=>sfx('wilt'),900); }
+  else { if(!c.best) firstTry=false; say(c.best?'win':'ok'); later(()=>{ sfx(c.best?'win':'ding'); if(c.best) petals(); },1300); }
+  save1(starsFor().filter(Boolean).length); render(); growPlants(); }
+function starsFor(){ if(L.type==='sort'){ const all=L.goals.every(g=>sorts[g.id]===g.a); return [true, all&&firstTry, hitGuess()]; }
+  const c=L.choices[choice]; return [true, !!c.best&&firstTry, hitGuess()]; }
+function save1(n){ const was=prog[L.id]?{...prog[L.id]}:{}; const prev=was[tier]; prog[L.id]={...was,[tier]:Math.max(prev||0,n)};
+  if(prev==null){ const nt=tier==='r'?'p':tier==='p'?'e':null; if(nt) justUnlocked=nt; }
+  store(KEY,prog); }
+function plantSort(){ const all=L.goals.every(g=>sorts[g.id]===g.a); ph='reveal';
+  const trapped=L.goals.some(g=>g.trap&&sorts[g.id]!==g.a);
+  if(!all){ fails++; firstTry=false; say(trapped?'gotcha':'trap'); later(()=>{ sfx('wilt'); if(trapped) flash(); },600); }
+  else { say('win'); later(()=>{ sfx('win'); petals(); },900); save1(starsFor().filter(Boolean).length); }
+  render(); growPlants();
+  if(!all) later(()=>{ if(view==='level'&&ph==='reveal'){ ph='sort'; fresh=true; if(fails>=2&&hintN<1&&maxHints()>0) hintN=1; render(); } },5600); }
+function growPlants(){ requestAnimationFrame(()=>requestAnimationFrame(()=>{ document.querySelectorAll('[data-h]').forEach(el=>{ el.style.height=el.dataset.h; }); })); }
+/* boss */
+function stepAlloc(phase,idx,d){ const P=phase===1?P1:P2; const used=P.reduce((a,b)=>a+b,0); const nv=P[idx]+d; if(nv<0||used+d>L.run.per) return; P[idx]=nv; sfx('pop'); render(); }
+function plantPhase(){ if(ph==='plan1'){ ph='grow1'; say('grow'); render(); runGrow(1,3,()=>{ ph='plan2'; fresh=true; fineOpen=false; say('plan2'); render(); }); }
+  else if(ph==='plan2'){ ph='grow2'; say('grow'); render(); runGrow(4,10,()=>{ ph='reveal'; const st=bossStars(); save1(st.filter(Boolean).length); say(SIM.hot?'gotcha':st.every(Boolean)?'win':'ok'); if(st.every(Boolean)) later(()=>{ sfx('win'); petals(); },500); render(); }); } }
+function runGrow(from,to,done){ SIM=sim(L.run,P1,P2); let y=from-1; clearInterval(growTimer);
+  growTimer=setInterval(()=>{ y++; const h=SIM.hist[y-1]; updateBed(h); sfx('pop'); if(y>=to){ clearInterval(growTimer); later(done,1200); } },650); }
+function bossStars(){ const s=SIM; return [s.evOk, s.evOk&&s.total>=L.run.goal, s.evOk&&!s.hot&&s.total>=L.target]; }
+
+/* =========================== RENDER =========================== */
+function topHTML(){
+  return `<div class="top">
+    ${view==='level'?`<button class="ib" data-act="world" aria-label="Back to World 5">${ICON.x}</button>`:` <button class="ib" data-act="town" aria-label="Back to Money Town">${ICON.back}</button>`}
+    <span class="crumb">${view==='level'?`World 5 · ${L.boss?'Ten-Year Garden':`Packet ${li+1} of 5`} · ${TIERS[tier].name}`:'Money Town · World 5 of 6'}</span>
+    <button class="ib ${PREFS.voice?'on':''}" data-act="voice" aria-pressed="${PREFS.voice}" aria-label="Host voice ${PREFS.voice?'on':'off'}">${PREFS.voice?ICON.speak:ICON.mute}</button>
+    <details class="settings"><summary class="ib" aria-label="Settings">${ICON.gear}</summary><div class="setpanel">${setHTML()}</div></details></div>`;
+}
+function setHTML(){ const seg=(lbl,act,opts,cur)=>`<div class="setrow">${lbl}<div class="seg">${opts.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div></div>`;
+  return seg('Text size','size',[['m','A'],['l','A+'],['xl','A++']],PREFS.size)+seg('Font','easy',[['0','Standard'],['1','Easy to read']],PREFS.easy?1:0)+seg('Host voice','voiceset',[['0','Off'],['1','On']],PREFS.voice?1:0)+seg('Sound effects','sound',[['0','Off'],['1','On']],PREFS.sound?1:0); }
+function hostHTML(){ return `<div class="host">${HOST_SVG}<div class="bubble" aria-live="polite"><span class="who">${HOST_NAME}</span><span>${hostLine}</span>${'speechSynthesis' in window?`<button class="rep" data-act="replay-voice" aria-label="Hear ${HOST_NAME}">${ICON.speak}</button>`:''}</div></div>`; }
+function tierBar(){ return `<div class="tierbar" role="group" aria-label="Difficulty">${TORDER.map(t=>{ const open=tierOpen(L.id,t), s=prog[L.id]?.[t];
+  return `<button class="tchip ${t===tier?'on':''}" data-act="tier" data-t="${t}" ${open?'':'disabled'} aria-pressed="${t===tier}">${open?'':ICON.lock}${TIERS[t].name}${s!=null?` <span>${'✿'.repeat(s)}</span>`:''}</button>`; }).join('')}</div>`; }
+function bedHTML(items,chip,startZero){ return `<section class="bed"><span class="sunball"></span><div class="soil"></div>${chip?`<span class="yearchip" id="yearchip">${chip}</span>`:''}
+  <div class="plants">${items.map((it,i)=>{ const h=Math.max(.08,Math.min(1,it.val/it.max)); return `<div class="plant"><span class="lab" id="lab${i}">${it.lab}</span><div class="stem" id="stem${i}" style="height:${startZero?'8%':Math.round(h*72)+'%'}" data-h="${Math.round(h*72)}%">${plantSVG(it.kind,1)}</div><span class="nm">${it.nm}</span></div>`; }).join('')}</div></section>`; }
+function worldHTML(){
+  const next=CONTENT.findIndex((l,i)=>prog[l.id]?.r==null&&unlocked(i)), s=totalStars();
+  const garden=[0,1,2,3,4].map(i=>{ const id=CONTENT[i].id, tot=TORDER.reduce((a,t)=>a+(prog[id]?.[t]||0),0); return {kind:'abc'[i%3], val:tot+.6, max:9.6, nm:'', lab:prog[id]?.r!=null?`${tot}✿`:'seed'}; });
+  return `<section class="title"><span class="small">WORLD 5 · GROW YOUR MONEY</span><h1>Money Garden</h1><span class="std">${WORLD.std}</span></section>
+  ${bedHTML(garden,`Your garden · ${s} / 54 flowers`)}
+  ${hostHTML()}
+  <div class="packets">${CONTENT.map((l,i)=>{ const p=prog[l.id]||{}, open=unlocked(i), tt=topTier(l.id);
+    const rows=TORDER.map(t=>`<span class="tr ${tierOpen(l.id,t)?'':'lk'}">${TIERS[t].name[0]} ${p[t]!=null?'✿'.repeat(p[t])+'·'.repeat(3-p[t]):tierOpen(l.id,t)?'···':'🔒'}</span>`).join('');
+    return `<button class="pk ${l.boss?'boss':''} ${i===next?'next':''}" style="--pc:${l.pc}" data-act="open" data-i="${i}" ${open?'':'disabled'} aria-label="${l.boss?'Ten-Year Garden':`Packet ${i+1}`}: ${l.title}. ${open?`Plays ${TIERS[tt].name}.`:'Locked.'}">
+      ${l.boss?`<b>🌻 Ten-Year Garden</b>`:`<svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#fff" opacity=".9"/><text x="20" y="27" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="${l.pc}">${i+1}</text></svg><b>${l.tiny}</b>`}
+      ${open?(p.r!=null?`<span class="tiers">${rows}</span>`:`<small>${l.short}</small>`):ICON.lock}</button>`; }).join('')}</div>
+  <div class="stats"><span>Flowers in World 5 (Rookie, Pro, Expert)</span><b>${s} / 54</b></div>
+  ${next>=0?`<button class="go" data-act="open" data-i="${next}">${!Object.keys(prog).length?'Start planting!':CONTENT[next].boss?'Plan the Ten-Year Garden!':`Open packet ${next+1}!`}</button>`:`<button class="go" data-act="open" data-i="0">Take on the harder patches!</button>`}`;
+}
+function hintsHTML(glow){ const mx=maxHints();
+  if(TIERS[tier].hints===0) return `<p class="nohint">Expert patch: no tips. Trust your green thumb.</p>`;
+  if(mx===0) return '';
+  return `<div class="hints">${hintN>=1?`<div class="hint pop"><b>Tip 1</b><span>${L.hints[0]}</span></div>`:''}${hintN>=2&&mx>=2?`<div class="hint pop"><b>Tip 2</b><span>${L.hints[1]}</span></div>`:''}${hintN<mx?`<button class="hintbtn ${glow?'glow':''}" data-act="hint">${ICON.bulb}${hintN===0?'Need a tip?':'Show me how'}</button>`:''}</div>`; }
+const fmtT=(c)=>c.yrs?`${c.total} yrs`:typeof c.total==='number'?m2(c.total):c.total;
+function hudHTML(){
+  const idx=['scene','predict',L.type==='sort'?'sort':'choose','reveal'].indexOf(ph);
+  const c=ph==='reveal'&&choice!=null&&L.choices?L.choices[choice]:null;
+  const val=L.type==='sort'&&ph==='reveal'?`${L.goals.filter(g=>sorts[g.id]===g.a).length} / ${L.goals.length}`:c?fmtT(c):'—';
+  return tierBar()+`<div class="hud"><div class="hb"><span>${L.walletLbl}</span><b>${val}</b></div>${ph!=='scene'&&ph!=='predict'?`<div class="hb" style="flex:.8"><span>Your answer</span><b>${fmtG(guess,L.predict.unit)}</b></div>`:''}</div>
+  <div class="pips" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<=idx?'on':''}"></i>`).join('')}</div>`;
+}
+function fineBtn(f){ if(!f) return ''; return `<button class="fine ${fineOpen?'open':''} ${tier==='r'&&fails>=1&&!fineOpen?'glow':''}" data-act="fine" aria-expanded="${fineOpen}">${fineOpen?f:'*Read the seed packet’s fine print'}</button>`; }
+function sceneHTML(){ const s=L.scene;
+  return `<div class="scene">${ART[s.art]}</div>
+  <div class="card ${ph==='scene'||fresh?'pop':''}" style="animation-delay:.3s"><div class="from"><span class="av">${s.av}</span>${s.from}</div><h2 id="ttl" tabindex="-1">${s.head}</h2><p>${s.body}</p>${s.facts?`<div class="facts">${s.facts.map(f=>`<span class="fact">${f}</span>`).join('')}</div>`:''}${fineBtn(s.fine)}</div>`; }
+function predictHTML(){ const P=L.predict;
+  if(!TIERS[tier].typed) return `<section class="card pop"><span class="tag">Predict</span><h3>${P.q}</h3><div class="guessbox"><b id="gv">${fmtG(guess,P.unit)}</b></div>
+      <label class="sr" for="slider">Your guess</label><input id="slider" type="range" min="${P.min}" max="${P.max}" step="${P.step}" value="${guess}">
+      <div class="ends"><span>${fmtG(P.min,P.unit)}</span><span>${fmtG(P.max,P.unit)}</span></div>${hintsHTML(false)}</section>
+      <button class="go pop" data-act="lock">Lock it in!</button>`;
+  const tol=tolFor(P);
+  return `<section class="card pop"><span class="tag">Work it out · ${TIERS[tier].name}</span><h3>${P.q}</h3>
+      <div class="numrow"><label for="numin" class="sr">Your answer</label>${P.unit==='$'?'<span class="unit">$</span>':''}<input id="numin" class="numin" inputmode="decimal" autocomplete="off" placeholder="0" value="${guess??''}">${P.unit==='y'?'<span class="unit">years</span>':''}</div>
+      <p style="font-size:13px;color:var(--muted);margin:0">${P.unit==='$'?'Type the exact answer to the cent.':'Round to 2 decimals.'} ${tier==='e'?'Exact answers only for a flower.':`Within ${P.unit==='$'?m2(tol):tol} grows a flower.`}</p>
+      ${hintsHTML(false)}</section>
+      <button class="go pop" data-act="lock" id="lockbtn" ${guess==null?'disabled':''}>Lock it in!</button>`;
+}
+function levelHTML(){
+  if(L.boss) return bossHTML();
+  let h=hostHTML()+hudHTML();
+  if(ph!=='reveal') h+=sceneHTML();
+  if(ph==='predict') h+=predictHTML();
+  if(ph==='choose') h+=`<section class="opts pop">${L.choices.map((c,k)=>`<button class="opt ${'abcd'[k]}" data-act="choose" data-k="${k}"><span class="k" aria-hidden="true">${'ABCD'[k]}</span><span class="l">${c.l}</span>${c.p?`<span class="p">${c.p}</span>`:''}</button>`).join('')}</section>${hintsHTML(fails>=2)}`;
+  if(ph==='sort') h+=`<section class="sort ${fresh?'pop':''}"><span class="tag" style="color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)">Sort each goal</span>${L.goals.map(g=>`<div class="goal"><div class="gt">${g.n}<span>${g.y<0?'Could be any day':g.y<1?`${Math.round(g.y*12)} month${Math.round(g.y*12)===1?'':'s'} away`:`${yr(g.y)} away`}</span></div>
+      <div class="pair"><button class="jar" data-act="sort" data-id="${g.id}" data-v="jar" aria-pressed="${sorts[g.id]==='jar'}">🫙 Savings jar</button><button class="gdn" data-act="sort" data-id="${g.id}" data-v="gdn" aria-pressed="${sorts[g.id]==='gdn'}">🌱 Growth garden</button></div></div>`).join('')}</section>
+      ${hintsHTML(fails>=2)}<button class="go" data-act="plant" ${L.goals.every(g=>sorts[g.id])?'':'disabled'}>Plant them!</button>`;
+  if(ph==='reveal') h+=L.type==='sort'?sortReveal():revealHTML();
+  return h;
+}
+function signLines(lines,d0,step){ return lines.map((x,i)=>{ const [lab,amt,note,cls]=x; const shown=amt==null?'':(amt<0?'− '+m2(-amt):m2(amt));
+  return `<div class="sl" style="animation-delay:${d0+i*step}s"><div class="r"><span>${lab}</span><span class="${cls||''}">${shown}</span></div>${note?`<span class="note">${note}</span>`:''}</div>`; }).join(''); }
+function learnCard(st,labels,d){ return `<section class="card pop" style="animation-delay:${d}s"><div class="learn"><span class="tag">Money 101</span><b>${L.lesson.title}</b><dl>${L.lesson.words.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+  <div class="why"><span class="tag">Why it matters</span><p>${L.why}</p></div>
+  <div class="slist">${labels.map(([t,m],i)=>`<div class="${st[i]?'got':''}"><span class="s">✿</span><span>${t}</span><span class="m">${st[i]?'Got it':m}</span></div>`).join('')}</div></section>`; }
+function nextRow(lbl){ const nt=justUnlocked;
+  return `${nt?`<button class="go pop up" data-act="open" data-i="${li}" data-t="${nt}">⬆ ${TIERS[nt].name} round unlocked: try it!</button>`:''}
+  <div class="row2 pop"><button class="ghost" data-act="open" data-i="${li}" data-t="${tier}">Replay ${TIERS[tier].name}</button><button class="${nt?'ghost':'go'}" data-act="${L.boss?'world':'next'}">${lbl||(L.boss?'See my garden':li<CONTENT.length-2?'Next packet!':'Ten-Year Garden!')}</button></div>`; }
+function levelBed(){
+  if(tier!=='r') return '';
+  if(L.id==='l3') return bedHTML(L.rates.map((r,i)=>({kind:'abc'[i],val:1/L.doubles[i],max:1/L.doubles[2],nm:`${r}%`,lab:`${L.doubles[i]} yrs`})),'Years to double',true);
+  if(L.id==='l4') return bedHTML(L.ages.map((a,i)=>({kind:'abc'[i],val:L.vals[i],max:L.vals[0],nm:`age ${a}`,lab:m0(L.vals[i])})),'Value at age 45',true);
+  if(L.id==='l2'){ const byO=o=>L.choices.find(c=>c.orig===o).total, t=[byO(0),byO(1),byO(2)]; return bedHTML([{kind:'jar',val:t[0],max:Math.max(...t),nm:'shoebox',lab:m0(t[0])},{kind:'b',val:t[1],max:Math.max(...t),nm:'prepaid',lab:m0(t[1])},{kind:'save',val:t[2],max:Math.max(...t),nm:'credit union',lab:m0(t[2])}],'After 1 year',true); }
+  return ''; }
+function tolLabel(P){ const t=tolFor(P); return tier==='e'?'exact':`within ${fmtG(t,P.unit)}`; }
+function revealHTML(){
+  const c=L.choices[choice], P=L.predict, n=c.lines.length, d0=.4, dT=d0+n*.4, hit=hitGuess();
+  let h=`${c.trap?'':levelBed()}<section class="sign"><span class="tag">Garden math</span>${signLines(c.lines,d0,.4)}<div class="sl total" style="animation-delay:${dT}s"><div class="r"><span>${c.tl||'Total'}</span><span>${fmtT(c)}</span></div></div></section>
+  <div class="banner ${c.trap||c.bad?'bad':c.best?'good':'ok'} ${c.trap?'shake':''} pop" style="animation-delay:${dT+.3}s">${c.trap||c.bad?ICON.bad:ICON.good}<span id="ttl" tabindex="-1">${c.trap?`💥 HIDDEN TRAP! ${c.trap}`:c.banner}</span></div>
+  <div class="vs pop" style="animation-delay:${dT+.45}s"><div class="vbox ${hit?'hit':''}"><span>Your answer</span><b>${fmtG(guess,P.unit)}</b></div><div class="vbox"><span>Real answer</span><b>${fmtG(P.answer,P.unit)}</b></div></div>`;
+  if(c.trap) return h+`<div class="retry pop" style="animation-delay:${dT+.6}s"><div class="track"><i style="animation-delay:${dT+.6}s"></i></div><span>New try coming up… Read the fine print first.</span></div>`;
+  const st=starsFor();
+  const others=tier!=='r'?`<section class="sign pop" style="animation-delay:${dT+.65}s"><span class="tag">Every option</span>${L.choices.map((o,j)=>`<div class="sl" style="opacity:1;animation:none"><div class="r"><span>${o.l}${j===choice?' ← you':''}</span><span class="${o.best?'save':'minus'}">${fmtT(o)}${o.trap?' 💥':''}</span></div></div>`).join('')}</section>`:'';
+  return h+`<div class="flowers pop" style="animation-delay:${dT+.6}s">${st.map((g,i)=>FLOWER(g,dT+.8+i*.2)).join('')}</div>${others}
+  ${learnCard(st,[['Finished the packet',''],['Best choice, first try','Replay to try'],[`Answer ${tolLabel(P)}`,guess==null?'No answer':`${fmtG(r2(Math.abs(guess-P.answer)),P.unit)} off`]],dT+.7)}${nextRow()}`;
+}
+function sortReveal(){
+  const A=L.amt, P=L.predict, st=starsFor(), all=L.goals.every(g=>sorts[g.id]===g.a), trapped=L.goals.find(g=>g.trap&&sorts[g.id]!==g.a);
+  const rows=L.goals.map(g=>{ const right=sorts[g.id]===g.a, yrs=g.y; const jar=r2(A*Math.pow(1.04,yrs)), gd=r2(A*Math.pow(1.07,yrs));
+    return [`${g.n.replace('*','')} → ${sorts[g.id]==='jar'?'jar':'garden'} ${right?'✓':'✗'}`, null, g.trap?g.trap:g.a==='jar'?`Needed in ${yrs<1?Math.round(yrs*12)+' months':yr(yrs)}. Under 5 years: a bad year right before could shrink it. Keep it safe.`:`${yr(yrs)} away. Example: $${A.toLocaleString()} → jar ${m0(jar)}, garden about ${m0(gd)} (average 7%, with ups and downs).`, right?'save':'minus']; });
+  let h=`<section class="sign"><span class="tag">Garden math</span>${signLines(rows,.4,.5)}<div class="sl note" style="animation-delay:${.4+rows.length*.5}s;font-size:12px">Garden growth is an example. Real investments can lose money in any year.</div></section>
+  <div class="banner ${all?'good':'bad'} ${trapped?'shake':''} pop" style="animation-delay:1.9s">${all?ICON.good:ICON.bad}<span id="ttl" tabindex="-1">${all?'Perfect sort! Safe for soon, growth for later.':trapped?`💥 HIDDEN TRAP! ${trapped.trap}`:'Some goals are in the wrong spot. Check how soon you need them!'}</span></div>`;
+  if(!all) return h+`<div class="retry pop" style="animation-delay:2.2s"><div class="track"><i style="animation-delay:2.2s"></i></div><span>Back to sorting in a moment…</span></div>`;
+  const hit=st[2];
+  return h+`<div class="vs pop" style="animation-delay:2.1s"><div class="vbox ${hit?'hit':''}"><span>Your answer</span><b>${fmtG(guess,'$')}</b></div><div class="vbox"><span>Real answer</span><b>${m2(P.answer)}</b></div></div>
+  <div class="flowers pop" style="animation-delay:2.2s">${st.map((g,i)=>FLOWER(g,2.4+i*.2)).join('')}</div>
+  ${learnCard(st,[['Finished the packet',''],['All sorted right, first try','Replay to try'],[`Answer ${tolLabel(P)}`,guess==null?'No answer':`${m2(Math.abs(guess-P.answer))} off`]],2.3)}${nextRow()}`;
+}
+/* boss */
+function bucketsHTML(phase){ const P=phase===1?P1:P2, used=P.reduce((a,b)=>a+b,0), R=L.run;
+  const B=[['Savings jar (0%)','Safe. No growth.','#9CC8FF'],['Savings account (4%)','Safe. Steady growth.','#FFC83D'],['Growth garden (bumpy)','Many companies. Can grow more or drop in any year.','#FF7BA6'],['HotPick: “up 40% last year!”*','A friend’s tip.','#8C6BFF']];
+  const nextEv=R.ev.filter(e=>phase===1?e.y<=3:e.y>3).map(e=>`${e.n} (year ${e.y}${e.safe?', safe money':''})`).join(', ');
+  return `<section class="planner ${fresh?'pop':''}"><span class="tag" style="color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)">${phase===1?'Years 1–3':'Years 4–10'}: ${nextEv?nextEv+', then ':''}${phase===2?'college at year 10':'more later'}</span>
+    ${B.map(([n,s,c],i)=>`<div class="bucket"><span class="dot" style="background:${c}"></span><div class="t"><b>${n}</b><span>${s}</span></div><div class="stepper"><button data-act="alloc" data-p="${phase}" data-i="${i}" data-d="-50" aria-label="Less in ${n}" ${P[i]===0?'disabled':''}>−</button><output>$${P[i]}</output><button data-act="alloc" data-p="${phase}" data-i="${i}" data-d="50" aria-label="More in ${n}" ${used>=R.per?'disabled':''}>+</button></div></div>`).join('')}
+    <div class="remain ${used===R.per?'ok':'no'}"><span>Planted each year</span><b>$${used} / $${R.per}</b></div>
+    <div class="card" style="padding:10px 14px">${fineBtn(L.scene.fine)}</div></section>
+    ${hintsHTML(false)}<button class="go" data-act="plantphase" ${used===R.per?'':'disabled'}>${phase===1?'Plant years 1–3!':'Plant years 4–10!'}</button>`; }
+function bossBed(h){ const v=h?[h.j,h.s,h.g,h.h]:[0,0,0,0], max=Math.max(1200,...v);
+  return bedHTML([{kind:'jar',val:v[0],max,nm:'jar',lab:m0(v[0])},{kind:'save',val:v[1],max,nm:'savings',lab:m0(v[1])},{kind:'gdn',val:v[2],max,nm:'garden',lab:m0(v[2])},{kind:'c',val:v[3],max,nm:'HotPick',lab:m0(v[3])}],h?`Year ${h.y}`:'Year 0'); }
+function updateBed(h){ const v=[h.j,h.s,h.g,h.h], max=Math.max(1200,...v); v.forEach((x,i)=>{ const st=$('#stem'+i), lb=$('#lab'+i); if(st) st.style.height=Math.round(Math.max(.08,Math.min(1,x/max))*72)+'%'; if(lb) lb.textContent=m0(x); });
+  const yc=$('#yearchip'); if(yc) yc.textContent=`Year ${h.y} · garden ${h.ret>=0?'+':''}${Math.round(h.ret*100)}%`;
+  const tl=$('#timeline'); if(tl){ const d=document.createElement('div'); d.className='pop'; d.innerHTML=tlRow(h); tl.appendChild(d); } }
+const tlRow=x=>`<span>Year ${x.y}</span><span class="${x.ret>=0?'up':'down'}">garden ${x.ret>=0?'+':''}${Math.round(x.ret*100)}%${x.h?` · HotPick ${x.hret>=0?'+':''}${Math.round(x.hret*100)}%`:''}</span>${x.ev?`<span class="ev">${x.ev}</span>`:`<span class="num">${m0(x.j+x.s+x.g+x.h)}</span>`}`;
+function bossHTML(){
+  const R=L.run; let h=hostHTML()+tierBar();
+  if(ph==='plan1'){ h+=bossBed(null); if(fresh) h+=sceneHTML(); return h+bucketsHTML(1); }
+  if(ph==='grow1'||ph==='grow2') return h+bossBed(ph==='grow2'?SIM.hist[2]:null)+`<div class="timeline" id="timeline">${ph==='grow2'?SIM.hist.slice(0,3).map(x=>`<div>${tlRow(x)}</div>`).join(''):''}</div>`;
+  if(ph==='plan2'){ const y3=SIM.hist[2]; return h+bossBed(y3)+`<div class="toast card"><b>${y3.ev||'Year 3 done.'}</b><span>You have ${m0(y3.j+y3.s+y3.g+y3.h)} growing. Now plan years 4–10.</span></div>`+bucketsHTML(2); }
+  const st=bossStars(), s=SIM, last=s.hist[9];
+  const msg=!s.evOk?`A goal was missed: ${s.hist.find(x=>/Couldn/.test(x.ev)).ev}`:s.hot?`💥 HIDDEN TRAP! HotPick was one company, and it crashed. College fund: ${m0(s.total)}.`:s.total>=R.goal?`College fund: ${m0(s.total)}! Goal reached.`:`College fund: ${m0(s.total)}. Short by ${m0(R.goal-s.total)}.`;
+  return h+bossBed(last)+`<div class="banner ${st.every(Boolean)?'good':st[1]?'ok':'bad'} ${s.hot||!s.evOk?'shake':''} pop">${st[1]?ICON.good:ICON.bad}<span id="ttl" tabindex="-1">${msg}</span></div>
+  <section class="sign"><span class="tag">Ten years in the garden</span>${signLines(s.hist.map(x=>[`Year ${x.y} (garden ${x.ret>=0?'+':''}${Math.round(x.ret*100)}%)`,r2(x.j+x.s+x.g+x.h),x.ev||null]),.3,.25)}<div class="sl total" style="animation-delay:${.3+10*.25}s"><div class="r"><span>Final total</span><span>${m2(s.total)}</span></div></div><div class="sl note" style="animation-delay:${.3+10*.25}s;font-size:12px">Best possible this time: ${m2(L.best)}. Garden ups and downs are an example.</div></section>
+  <div class="flowers pop" style="animation-delay:.6s">${st.map((g,i)=>FLOWER(g,.8+i*.2)).join('')}</div>
+  ${learnCard(st,[['Every goal paid on time','Replay to try'],[`College $${R.goal.toLocaleString()} by year 10`,'Replay to try'],[`${m0(L.target)}+ total, no HotPick`,'Replay to try']],.7)}
+  ${nextRow()}`;
+}
+function render(){
+  $('#app').dataset.size=PREFS.size; document.body.classList.toggle('easy',!!PREFS.easy);
+  const openSet=document.querySelector('.settings')?.open;
+  $('#root').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${topHTML()}${view==='world'?worldHTML():levelHTML()}</div>`;
+  if(openSet){ const d=document.querySelector('.settings'); if(d) d.open=true; }
+  fresh=false;
+}
+function focusTitle(){ const h=document.getElementById('ttl'); if(h) h.focus({preventScroll:true}); }
+
+/* =========================== EVENTS =========================== */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const a=b.dataset.act;
+  if(a==='town'){ clearT&&clearT(); location.href='index.html'; return; }
+  if(a==='size'){ PREFS.size=b.dataset.v; store(PKEY,PREFS); return render(); }
+  if(a==='easy'){ PREFS.easy=b.dataset.v==='1'; store(PKEY,PREFS); return render(); }
+  if(a==='sound'){ PREFS.sound=b.dataset.v==='1'; store(PKEY,PREFS); return render(); }
+  if(a==='voice'||a==='voiceset'){ PREFS.voice=a==='voice'?!PREFS.voice:b.dataset.v==='1'; store(PKEY,PREFS); if(PREFS.voice) voice(); else if('speechSynthesis' in window) speechSynthesis.cancel(); return render(); }
+  if(a==='replay-voice'){ voice(); return; }
+  if(a==='world'){ clearT(); view='world'; say('hello'); render(); window.scrollTo({top:0}); return; }
+  if(a==='open'){ openLevel(+b.dataset.i,b.dataset.t); window.scrollTo({top:0}); focusTitle(); return; }
+  if(a==='tier'){ openLevel(li,b.dataset.t); window.scrollTo({top:0}); return; }
+  if(a==='fine'){ fineOpen=!fineOpen; return render(); }
+  if(a==='hint'){ if(hintN>=maxHints()) return; hintN++; hostLine=HOST.hint[(hintN-1)%HOST.hint.length]+' '+L.hints[hintN-1]; hostId=''; if(PREFS.voice) voice(); render(); return; }
+  if(a==='lock'){ if(guess==null) return; ph=L.type==='sort'?'sort':'choose'; fresh=true; sfx('lock'); say('choose'); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a==='choose'){ choose(+b.dataset.k); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+  if(a==='sort'){ sorts[b.dataset.id]=b.dataset.v; sfx('pop'); render(); const nb=document.querySelector(`[data-act=sort][data-id="${b.dataset.id}"][data-v="${b.dataset.v}"]`); if(nb) nb.focus({preventScroll:true}); return; }
+  if(a==='plant'){ plantSort(); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+  if(a==='alloc'){ stepAlloc(+b.dataset.p,+b.dataset.i,+b.dataset.d); const nb=document.querySelector(`[data-act=alloc][data-p="${b.dataset.p}"][data-i="${b.dataset.i}"][data-d="${b.dataset.d}"]`); if(nb&&!nb.disabled) nb.focus({preventScroll:true}); return; }
+  if(a==='plantphase'){ plantPhase(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a==='next'){ if(li<CONTENT.length-1&&unlocked(li+1)) openLevel(li+1); else { view='world'; say('hello'); render(); } window.scrollTo({top:0}); focusTitle(); return; }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='slider'){ guess=+e.target.value; const gv=$('#gv'); if(gv) gv.textContent=fmtG(guess,L.predict.unit); }
+  if(e.target.id==='numin'){ const v=e.target.value.replace(/[^0-9.]/g,''); if(v!==e.target.value) e.target.value=v; guess=v===''||isNaN(+v)?null:+v; const lb=$('#lockbtn'); if(lb) lb.disabled=guess==null; }
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='numin'&&e.key==='Enter'){ e.preventDefault(); if(guess!=null) $('#lockbtn')?.click(); return; }
+  if(e.target.closest('input,summary')||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k='abcd'.indexOf(e.key.toLowerCase()); if(k>=0&&e.key.length===1&&view==='level'&&ph==='choose'){ const o=document.querySelectorAll('[data-act=choose]')[k]; if(o){ e.preventDefault(); o.click(); } } });
+say('hello'); render();
+</script>
+<footer class="sitefoot" style="display:block;width:fit-content;max-width:calc(100% - 24px);margin:18px auto 14px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.88);color:#25333a;font:500 12px/1.4 Inter,system-ui,sans-serif;text-align:center">© 2026 EndsideOut, Inc. All rights reserved. · <a href="../THIRD-PARTY-NOTICES.txt" style="color:inherit">Third-party notices</a></footer>

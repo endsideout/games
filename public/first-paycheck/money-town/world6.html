@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<!-- © 2026 EndsideOut, Inc. All rights reserved. Part of First Paycheck, a 3D Wellness program. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Troll Town · First Paycheck</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* "Troll Town". Level Devil-style minimalism: a flat sand background, dark brown ink, one loud red, chunky shapes.
+   Every challenge is a fake phone screen that trolls you: buttons dodge, the ✕ is an ad, timers reset.
+   Calm mode turns off all motion and dodging. Stars are shields. */
+:root{
+  --sand:#F1E4CC; --sand2:#E8D6B4; --card:#FFFDF8; --card2:#F6EEDF; --ink:#33241A; --muted:#6B5A4A; --line:#D9C8AA;
+  --red:#E5383B; --red2:#B8262A; --blue:#2F6FED; --green:#2E9E57; --yellow:#FFC93C; --purple:#7E57FF;
+  --pos:#1F7F45; --neg:#B8262A; --posbg:#E3F3E7; --negbg:#FBE4E1;
+  --display:"Rubik","Space Grotesk",system-ui,sans-serif; --head:"Space Grotesk",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --sand:#1E1813; --sand2:#2A221A; --card:#2A2119; --card2:#352A20; --ink:#F3E8D8; --muted:#BCA88F; --line:#4A3B2D;
+  --pos:#5DD493; --neg:#FF8A7D; --posbg:#123222; --negbg:#3C1A1F; color-scheme:dark }}
+:root[data-theme="dark"]{ --sand:#1E1813; --sand2:#2A221A; --card:#2A2119; --card2:#352A20; --ink:#F3E8D8; --muted:#BCA88F; --line:#4A3B2D;
+  --pos:#5DD493; --neg:#FF8A7D; --posbg:#123222; --negbg:#3C1A1F; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:var(--sand);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+body.easy,body.easy button,body.easy h1,body.easy h2,body.easy h3,body.easy .bubble{font-family:"Atkinson Hyperlegible",Verdana,sans-serif!important}
+.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.app[data-size="l"]{zoom:1.15}.app[data-size="xl"]{zoom:1.3}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ib{width:44px;height:44px;border-radius:10px;border:3px solid var(--ink);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+.ib svg{width:20px;height:20px}.ib.on{background:var(--yellow);color:#33241A}.ib:disabled{opacity:.35}
+.crumb{flex:1;text-align:center;font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.settings{position:relative}.settings>summary{list-style:none}.settings>summary::-webkit-details-marker{display:none}
+.setpanel{position:absolute;right:0;top:54px;z-index:40;width:min(290px,calc(100vw - 32px));background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.setrow{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.setrow small{font-weight:500;color:var(--muted);font-size:12.5px}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:var(--card2);border:2px solid var(--line);border-radius:10px;padding:8px 4px;font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--sand)}
+
+/* title */
+.title{display:flex;align-items:center;gap:14px;padding:4px 0}
+.title .devil{flex:none;width:84px;height:84px}
+.title .small{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.title h1{font-family:var(--display);font-weight:900;font-size:clamp(38px,11vw,52px);line-height:.95;color:var(--red);letter-spacing:-.01em}
+.title .std{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:99px;padding:2px 10px}
+.wiggle{animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+
+/* host */
+.host{display:flex;align-items:flex-end;gap:10px}
+.host .face{flex:none;width:72px;height:84px}
+.bubble{position:relative;flex:1;background:var(--card);border:3px solid var(--ink);border-radius:16px 16px 16px 4px;padding:12px 44px 12px 14px;font-weight:600;font-size:16.5px;line-height:1.4;min-height:52px}
+.bubble .who{display:block;font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.bubble .rep{position:absolute;right:8px;top:6px;width:32px;height:32px;border-radius:16px;border:0;background:var(--card2);color:var(--ink);display:grid;place-items:center}
+.bubble .rep svg{width:16px;height:16px}
+.host.talk .mouth{animation:talk .18s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scaleY(.35)}}
+.mouth{transform-origin:36px 56px}
+
+/* level select: doors on a street */
+.street{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.door{position:relative;height:128px;border:3px solid var(--ink);border-radius:10px 10px 4px 4px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
+.door::after{content:"";position:absolute;right:10px;top:60%;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.door b{font-family:var(--display);font-weight:900;font-size:32px;line-height:1}
+.door small{font-size:12px;font-weight:600;color:var(--muted);line-height:1.2}
+.door .st{font-size:14px;letter-spacing:2px}
+.door.done{background:var(--card2)}
+.door.next{background:var(--yellow);color:#33241A}.door.next small{color:#5A4300}
+.door:disabled{opacity:.45}
+.door svg{width:16px;height:16px}
+.door.boss{grid-column:span 3;height:92px;background:var(--red);color:#fff;border-color:var(--ink)}
+.door.boss small{color:#FFE1DE}
+.door.boss::after{display:none}
+.stats{display:flex;justify-content:space-between;align-items:center;padding:4px;font-weight:700;color:var(--muted)}
+.stats b{color:var(--ink);font-family:var(--mono)}
+
+/* buttons */
+.go{width:100%;min-height:60px;border:3px solid var(--ink);border-radius:12px;background:var(--red);color:#fff;font-family:var(--display);font-weight:900;font-size:21px;box-shadow:0 5px 0 var(--ink);transition:transform .08s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.go:disabled{background:var(--card2);color:var(--muted);box-shadow:none}
+.ghost{width:100%;min-height:56px;border:3px solid var(--ink);border-radius:12px;background:var(--card);font-family:var(--head);font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--ink)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+/* hud */
+.hud{display:flex;gap:10px}
+.hb{flex:1;border:3px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column}
+.hb span{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hb b{font-family:var(--mono);font-weight:700;font-size:21px}
+.hb b.bad{color:var(--neg)}
+.hearts{letter-spacing:3px;color:var(--red)}
+
+/* the fake phone */
+.phone{position:relative;margin:0 auto;width:100%;max-width:360px;min-height:440px;border:4px solid var(--ink);border-radius:30px;background:#DCE7F5;overflow:hidden;padding:44px 14px 18px;display:flex;flex-direction:column;gap:10px}
+:root[data-theme="dark"] .phone{background:#1C2533}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .phone{background:#1C2533}}
+.phone::before{content:"";position:absolute;top:12px;left:50%;width:80px;height:16px;margin-left:-40px;border-radius:10px;background:var(--ink)}
+.phone .app-bg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:6px;opacity:.6}
+.phone .app-bg i{aspect-ratio:1;border-radius:12px;background:#9FB4D6}
+.phone .app-bg i:nth-child(3n){background:#F2A65A}.phone .app-bg i:nth-child(4n){background:#7FC8A9}
+/* popup troll */
+.popup{position:absolute;left:14px;right:14px;top:70px;background:#fff;color:#1B1B1B;border:3px solid var(--ink);border-radius:16px;padding:16px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.popup .confe{font-size:32px;line-height:1}
+.popup h3{font-family:var(--display);font-weight:900;font-size:22px;line-height:1.1;color:#C2185B}
+.popup .timer{font-family:var(--mono);font-weight:700;color:#C62828;font-size:15px}
+.popup .cta{position:relative;width:100%;min-height:58px;border:0;border-radius:12px;background:linear-gradient(180deg,#2ECC71,#1E9E54);color:#fff;font-family:var(--display);font-weight:900;font-size:20px;box-shadow:0 4px 0 #11683A;transition:transform .18s ease-out}
+.popup .fakex{position:absolute;right:8px;top:6px;width:30px;height:30px;border-radius:15px;border:2px solid #999;background:#eee;color:#666;font-weight:800;font-size:15px;display:grid;place-items:center}
+.popup .tiny{background:none;border:0;padding:6px;min-height:32px;color:#9A9A9A;font-size:11.5px;text-decoration:underline}
+body.calm .popup .cta{transition:none}
+/* link troll */
+.links{display:flex;flex-direction:column;gap:12px}
+.lnk{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;border:3px solid var(--ink);border-radius:14px;background:#fff;color:#1B1B1B;padding:10px 12px}
+.lnk .url{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:14px;background:#EEF1F6;border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.lnk .url svg{width:14px;height:14px;flex:none}
+.lnk .prev{display:flex;align-items:center;gap:10px}
+.lnk .logo{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:900}
+.lnk .badge{font-size:11px;font-weight:800;background:#E3F3E7;color:#1F7F45;border-radius:6px;padding:2px 6px}
+.lnk.flashy{background:linear-gradient(135deg,#FFF6D6,#fff);box-shadow:0 0 0 3px #FFC93C inset}
+/* chat troll */
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:10px 12px;border-radius:16px;font-size:15.5px;line-height:1.4}
+.msg.in{align-self:flex-start;background:#fff;color:#1B1B1B;border:2px solid var(--ink);border-bottom-left-radius:4px}
+.msg.out{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700}
+.msg .who{display:block;font-size:11.5px;font-weight:800;color:#C2185B}
+/* quiz troll */
+.qform{background:#fff;color:#1B1B1B;border:3px solid var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.qform h3{font-family:var(--display);font-weight:900;font-size:20px;color:var(--purple);text-align:center}
+.qform label{font-size:13px;font-weight:700}
+.qform .fld{border:2px dashed #BBB;border-radius:8px;padding:8px 10px;font-size:14px;color:#888;background:#FAFAFA}
+/* checkout */
+.cart{background:#fff;color:#1B1B1B;border:3px solid var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cart .row{display:flex;justify-content:space-between;font-size:15px}
+.cart .tot{border-top:2px solid #1B1B1B;padding-top:6px;font-weight:800}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#666;background:#FAFAFA;border-radius:8px;padding:8px}
+.chk input{width:22px;height:22px;flex:none;margin:0;accent-color:#1E9E54}
+
+/* cards and choices */
+.card{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.from{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.av{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:8px;border:2px solid var(--ink);background:var(--yellow);color:#33241A;font-size:11px;font-weight:800}
+.card h2{font-family:var(--head);font-size:22px;line-height:1.2}
+.tag{font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.card h3{font-family:var(--head);font-size:20px;line-height:1.25}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-weight:600;font-size:16.5px;background:var(--card);box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt .k{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--ink);color:var(--sand);font-family:var(--display);font-weight:900;font-size:17px}
+.opt .l{flex:1;line-height:1.3}.opt .p{flex:none;font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--muted)}
+.guessbox{align-self:center;border:3px solid var(--ink);border-radius:12px;padding:2px 18px;background:var(--card2)}
+.guessbox b{font-family:var(--mono);font-weight:700;font-size:38px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:-6px}
+.fine{align-self:flex-start;background:none;border:0;padding:2px 0;min-height:32px;font-size:13px;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
+.fine.open{color:#33241A;text-decoration:none;font-weight:700;background:var(--yellow);border-radius:8px;padding:4px 8px}
+/* sort */
+.sitem{display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:8px 10px}
+.sitem .n{flex:1;font-weight:700;font-size:15.5px}
+.sitem .pair{display:flex;gap:6px}
+.sitem .pair button{min-height:44px;min-width:78px;border-radius:10px;border:2px solid var(--line);background:var(--card2);font-weight:700;font-size:13.5px}
+.sitem .pair button[aria-pressed="true"].sh{background:#E3F3E7;border-color:var(--green);color:#1F7F45}
+.sitem .pair button[aria-pressed="true"].pv{background:#FBE4E1;border-color:var(--red);color:#9C1C20}
+
+/* hints */
+.hints{display:flex;flex-direction:column;gap:8px}
+.hintbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;border:3px solid var(--ink);background:var(--yellow);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;color:#33241A}
+.hintbtn.glow{animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,201,60,.6)}}
+body.calm .hintbtn.glow{animation:none;box-shadow:0 0 0 4px rgba(255,201,60,.6)}
+.hint{background:#FFF3C4;color:#3D2E00;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:15px;display:flex;gap:8px}
+.hint b{flex:none}
+
+/* outcomes */
+.trolled{position:absolute;inset:0;z-index:5;background:rgba(229,56,59,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center}
+.trolled .big{font-family:var(--display);font-weight:900;font-size:34px;line-height:1}
+.trolled p{font-size:16px;font-weight:600}
+.trolled .track{width:80%;height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
+.trolled .track i{display:block;height:100%;width:0;background:#fff;animation:fill 2.4s linear forwards}
+@keyframes fill{to{width:100%}}
+.safe{position:absolute;inset:0;z-index:5;background:rgba(46,158,87,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center}
+.safe .big{font-family:var(--display);font-weight:900;font-size:32px;line-height:1}
+.board{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-family:var(--mono)}
+.bl{display:flex;flex-direction:column;opacity:0;animation:in .4s ease-out forwards}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.bl .r{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.bl .note{font-size:12.5px;color:var(--muted)}
+.bl .minus{color:var(--neg)}.bl .save{color:var(--pos)}
+.bl.total{border-top:3px solid var(--ink);padding-top:8px}.bl.total .r{font-size:19px;font-weight:700}
+.banner{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:12px;padding:14px;font-family:var(--head);font-weight:700;font-size:18px}
+.banner svg{width:26px;height:26px;flex:none}
+.banner.bad{background:var(--red);color:#fff}.banner.good{background:var(--green);color:#fff}.banner.ok{background:var(--card)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vbox{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.vbox span{font-size:12px;font-weight:700;color:var(--muted)}.vbox b{font-family:var(--mono);font-size:21px}
+.vbox.hit{background:var(--posbg)}.vbox.hit b{color:var(--pos)}
+.learn{display:flex;flex-direction:column;gap:6px}
+.learn dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}.learn dt{font-weight:700}.learn dd{margin:0;color:var(--muted)}
+.why{border-top:2px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+.why .tag{color:var(--blue)}
+.shields{display:flex;justify-content:center;gap:12px}
+.shields .big{width:54px;height:54px}
+.shields .big.got{animation:shp .5s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes shp{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+.slist{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.slist div{display:flex;gap:8px;align-items:center}.slist .s{color:var(--line);font-size:16px}.slist .got .s{color:var(--blue)}
+.slist .m{margin-left:auto;font-weight:600;color:var(--muted);font-size:13.5px}.slist .got .m{color:var(--pos)}
+.pop{animation:pop .4s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.rooms{display:flex;gap:6px;justify-content:center}
+.rooms i{width:36px;height:10px;border-radius:3px;border:2px solid var(--ink);background:var(--card)}
+.rooms i.done{background:var(--green)}.rooms i.on{background:var(--yellow)}
+body.calm *,body.calm *::before{animation:none!important;transition:none!important}
+body.calm .bl{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.bl{opacity:1}}
+</style>
+
+<div class="app" id="app">
+  <div id="root"></div>
+  <div id="live" class="sr" aria-live="assertive"></div>
+</div>
+
+<script>
+/* =========================================================================
+   FIRST PAYCHECK · WORLD 6 · "TROLL TOWN"  (Maryland Standard 6)
+   Level Devil-style troll screens. Same rotation engine as Worlds 1–5:
+   each level has POOLS and build(k). All brand names are fictional.
+   CALM MODE (settings) turns off dodging buttons, resetting timers and motion,
+   and keyboard / screen-reader users never meet a moving target.
+   Boss hearts are score-only: nobody gets stuck.
+   ========================================================================= */
+const $=s=>document.querySelector(s);
+const r2=n=>Math.round(n*100)/100;
+const m2=n=>(n<0?'−$':'$')+Math.abs(r2(n)).toFixed(2);
+const pick=(arr,k,off=0)=>arr[(k+off)%arr.length];
+const shuffleBy=(arr,k)=>{ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=(k*7+i*3)%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+const HOST_NAME='Rico Price';
+const HOST={
+  hello:['Welcome to TROLL TOWN! Nothing here is what it seems. Stay sharp!','Badge on! Scammers are tricky, but you’re trickier.','Back in Troll Town! Slow down and look closely.'],
+  intro:['Hmm. Something about this feels off…','Look closely. Where’s the trick?','Remember: slow is smart here.'],
+  trolled:['GOTCHA! That’s exactly what scammers want. Try again!','Trolled! Don’t worry, everybody falls for one. Run it back!','Ha! The screen tricked you. Now you know the trick!'],
+  win:['You saw right through it! Nice!','Safe! That’s how a pro does it.','Scam blocked! Great eyes!'],
+  ok:['You got there! Next time, try the fastest safe move.','Safe, but there was a smarter path.'],
+  predict:['Do the math, then lock it in!','Quick guess! Close guesses earn a shield!'],
+  choose:['Locked! Now what’s the smartest move?'],
+  hint:['Here’s a tip from your host!','Psst, try this.'],
+  boss:['THE TROLL TOWER! Five rooms, five tricks. Let’s go!','Final challenge! Climb the tower and keep your money safe!'],
+  room:['Next room! Eyes open.','Another floor, another trick!']
+};
+const AUDIO={ /* 'w6_hello_0':'/_blob/…' */ };
+const DEVIL=`<svg class="devil wiggle" viewBox="0 0 84 84" aria-hidden="true"><path d="M20 26L14 6l18 12M64 26l6-20-18 12" fill="#E5383B" stroke="#33241A" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="46" r="30" fill="#E5383B" stroke="#33241A" stroke-width="3"/><circle cx="32" cy="42" r="5" fill="#fff" stroke="#33241A" stroke-width="2"/><circle cx="52" cy="42" r="5" fill="#fff" stroke="#33241A" stroke-width="2"/><circle cx="33" cy="43" r="2" fill="#33241A"/><circle cx="53" cy="43" r="2" fill="#33241A"/><path d="M26 34l10 4M58 34l-10 4" stroke="#33241A" stroke-width="3" stroke-linecap="round"/><path d="M30 58c6 6 18 6 24 0" fill="none" stroke="#33241A" stroke-width="3" stroke-linecap="round"/><path d="M38 60l2 5 2-5" fill="#fff"/></svg>`;
+const HOST_SVG=`<svg class="face" viewBox="0 0 72 84" aria-hidden="true"><circle cx="36" cy="44" r="24" fill="#8B5A3C"/><path d="M12 30h48l-4-12H16z" fill="#2F3B66"/><rect x="10" y="28" width="52" height="7" rx="2" fill="#1E2747"/><circle cx="36" cy="22" r="4" fill="#FFC93C"/><circle cx="27" cy="46" r="3.2" fill="#33241A"/><circle cx="45" cy="46" r="3.2" fill="#33241A"/><ellipse class="mouth" cx="36" cy="58" rx="6.5" ry="4.2" fill="#5A1E2C"/><path d="M14 84c2-12 10-18 22-18s20 6 22 18z" fill="#2F3B66"/><path d="M40 72l6 2-1 6-5-2z" fill="#FFC93C"/></svg>`;
+const SHIELD=(got,d)=>`<svg class="big ${got?'got':''}" style="animation-delay:${d}s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="${got?'#2F6FED':'rgba(0,0,0,.08)'}" stroke="${got?'#33241A':'rgba(0,0,0,.2)'}" stroke-width="1.6"/>${got?'<path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
+const ICON={
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  padlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>',
+  good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  bulb:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>'
+};
+
+/* =========================== CONTENT POOLS =========================== */
+const POPUPS=[
+  {icon:'🎉',head:'YOU WON a $500 gift card!',body:'You are visitor #1,000,000! Claim before it’s gone!',cta:'CLAIM NOW',trap:'That “prize” wanted your card number to “cover shipping.”'},
+  {icon:'🔒',head:'Your account is LOCKED!',body:'Suspicious activity detected. Verify your password now or lose everything!',cta:'UNLOCK NOW',trap:'That page stole your password. Real companies don’t lock you out with a pop-up.'},
+  {icon:'⚠️',head:'3 VIRUSES FOUND on your phone!',body:'Your phone is in danger! Download CleanMaster now to remove them!',cta:'CLEAN NOW',trap:'That “cleaner” WAS the virus. Websites can’t scan your phone.'}];
+const POPQUIZ={q:'What was the trick?',a:[['A rush, a too-good offer, and a hidden way out',1],['The app was just glitching',0],['Nothing. It was a real offer',0]],why:'Fake timers, huge prizes and hidden close buttons are classic scam design.'};
+const LINKSETS=[
+  {brand:'PixelQuest',color:'#7E57FF',what:'your game account',real:'pixelquest.com',fakes:[['pixe1quest.com','“1” instead of “l”'],['pixelquest.com.login-now.co','the real site ends after .com']]},
+  {brand:'MyCity Bank',color:'#2F6FED',what:'your bank account',real:'mycitybank.com',fakes:[['mycitybank-secure.net','extra words and a different ending'],['mycltybank.com','“l” instead of “i”']]},
+  {brand:'SchoolHub',color:'#2E9E57',what:'your school portal',real:'schoolhub.org',fakes:[['schoolhub.org.verify-id.info','the real site ends after .org'],['scho0lhub.org','a zero instead of an “o”']]}];
+const LINKQUIZ={q:'How can you tell a fake site?',a:[['Read the whole address, letter by letter',1],['The nicest-looking page is real',0],['A green “Official” badge means it’s safe',0]],why:'Fake sites copy logos and badges. The address is the one thing they can’t copy exactly.'};
+const FRIENDS=[
+  {name:'Jada',ask:'I sent my login code to your phone by mistake 😅 can u send it to me??',q:'What’s my dog’s name?',ans:'lol it’s Biscuit 🐶',real:false,callFake:'Jada picks up: “What?? I didn’t text you! My account got hacked!” You just stopped the hacker.',callReal:''},
+  {name:'Marcus',ask:'yo can u buy me a $50 gift card and send the code? i’ll pay u back tmrw i promise',q:'What did we do last Saturday?',ans:'basketball at the rec center duh 🏀',real:false,callFake:'Marcus picks up: “That’s not me! Someone took over my account.”',callReal:''},
+  {name:'Priya',ask:'hey!! did u get a code from GameVault? i’m trying to log into my account on ur tablet',q:'What color is my backpack?',ans:'purple obviously 💜',real:true,callFake:'',callReal:'Priya picks up: “Yeah it’s me! But you’re right, don’t send it. I’ll reset it myself.” Checking was still smart.'}];
+const PRIV=[['Favorite color','sh'],['Gamer tag','sh'],['Birthday (full date)','pv'],['Home address','pv'],['Social Security number','pv'],['Any password','pv'],['Favorite sports team','sh'],['Your school’s name','pv'],['Mom’s maiden name','pv']];
+const QUIZZES=[
+  {head:'What’s your SUPERHERO name?! 🦸',fields:['Your birth month','The first street you lived on','Your first pet’s name']},
+  {head:'Find your ROCK STAR name! 🎸',fields:['Your middle name','Your mom’s maiden name','The city you were born in']},
+  {head:'What’s your ELF name? 🧝',fields:['Your birthday','Your favorite teacher','Your first school']}];
+
+/* =========================== CONTENT =========================== */
+const WORLD={n:6,title:'Protect It',std:'Maryland Standard 6 · Manage risk and protect what you have'};
+const CONTENT=[
+{ id:'l1', type:'popup', title:'Don’t Click That', short:'Pop-up traps',
+  build(k){ const P=pick(POPUPS,k); return { pop:P, quiz:POPQUIZ, scene:{av:'📱',from:'Your phone',head:'You’re just watching a video…',body:'…when THIS pops up. Find the SAFE way out.'},
+    hints:['The big button is the trap. Look for a tiny way out.','There’s small gray text at the bottom of the pop-up.'] }; },
+  lesson:{title:'Pop-ups use rush, prizes and hidden exits to trick you.', words:[['Scam','A trick to steal money or information'],['Dark pattern','A screen designed to push you into a bad choice']]},
+  why:'Scammers design screens to make you tap fast. Slowing down is your superpower.'},
+{ id:'l2', type:'links', title:'Off by One Letter', short:'Fake websites',
+  build(k){ const S=pick(LINKSETS,k), items=shuffleBy([{url:S.real,real:true},{url:S.fakes[0][0],tell:S.fakes[0][1],flashy:true},{url:S.fakes[1][0],tell:S.fakes[1][1]}],k);
+    return { set:S, items, quiz:LINKQUIZ, scene:{av:'🔗',from:'Search results',head:`Log in to ${S.what}`,body:`Three links say ${S.brand}. Only ONE is real. Tap the real one.`},
+      hints:['Ignore the badges and colors. Read the web address.',`The real address is short: just “${S.brand.toLowerCase().replace(/\s/g,'')}” and the ending.`] }; },
+  lesson:{title:'Read the whole web address before you type a password.', words:[['Phishing','A fake message or site that “fishes” for your password'],['Look-alike site','A fake site with an address that’s almost right']]},
+  why:'Fake sites copy everything except the address. One letter can cost you your account.'},
+{ id:'l3', type:'chat', title:'Is That Really Your Friend?', short:'Code & gift-card scams',
+  build(k){ const F=pick(FRIENDS,k); return { f:F, scene:{av:F.name[0],from:F.name,head:`A message from “${F.name}”`,body:'It sounds like your friend. But is it?'},
+    hints:['Codes and gift cards are like keys. Never send them.','Contact your friend another way, like calling their number.'] }; },
+  lesson:{title:'Never share codes or gift-card numbers. Check another way.', words:[['Account takeover','When a scammer gets into someone’s account'],['Verification code','A one-time key. Only you should ever see it.']]},
+  why:'Codes, passwords and gift-card numbers are like keys. Real friends never need yours.'},
+{ id:'l4', type:'privacy', title:'Keep It Private', short:'Identity theft',
+  build(k){ const Q=pick(QUIZZES,k), items=shuffleBy(PRIV,k).slice(0,6); if(!items.some(x=>x[1]==='sh')) items[0]=['Favorite color','sh'];
+    return { quizForm:Q, items, scene:{av:'✨',from:'FunQuizzez app',head:Q.head,body:'Everyone’s sharing their results! Want to play?'},
+      hints:['Those quiz questions match the security questions banks and apps use.','Private: anything that proves who you are or opens an account.'] }; },
+  lesson:{title:'Identity thieves collect small pieces. Keep the key ones private.', words:[['Identity theft','Someone pretending to be you to steal money'],['Security question','A question apps ask to prove it’s you'],['Social Security number','A 9-digit number. Keep it secret.']]},
+  why:'Identity thieves collect small pieces. Keeping a few things private protects your whole family.'},
+{ id:'l5', type:'std', title:'Risk It or Cover It?', short:'Insurance math',
+  pools:{ item:[
+    {n:'phone',price:300,odds:[1,5],loss:250,lossTxt:'a $250 screen repair',plan:{n:'Protection plan',mo:8,ded:50},guard:{n:'$25 case + emergency fund',cost:25,odds:[1,20]}},
+    {n:'bike',price:400,odds:[1,10],loss:400,lossTxt:'losing the whole $400 bike to theft',plan:{n:'Theft insurance',mo:6,ded:100},guard:{n:'$20 U-lock + emergency fund',cost:20,odds:[1,50]}},
+    {n:'laptop',price:500,odds:[1,10],loss:400,lossTxt:'a $400 repair',plan:{n:'Accident plan',mo:12,ded:99},guard:{n:'$15 padded sleeve + emergency fund',cost:15,odds:[1,25]}}]},
+  build(k){ const I=pick(this.pools.item,k), p=I.odds[0]/I.odds[1], exp=r2(p*I.loss), planY=r2(I.plan.mo*12+p*I.plan.ded), pg=I.guard.odds[0]/I.guard.odds[1], guardY=r2(I.guard.cost+pg*I.loss);
+    const opts=[{l:`${I.plan.n}: $${I.plan.mo}/month`,v:planY,lines:[['Plan for a year',r2(I.plan.mo*12),`$${I.plan.mo} × 12`,'minus'],['Deductible (if it happens)',I.plan.ded,`× ${I.odds[0]}/${I.odds[1]} chance = ${m2(p*I.plan.ded)}`,'minus']]},
+      {l:I.guard.n,v:guardY,lines:[['Protection',I.guard.cost,'Paid once','minus'],['Chance drops',null,`${I.odds[0]} in ${I.odds[1]} → ${I.guard.odds[0]} in ${I.guard.odds[1]}`],['Expected cost',r2(pg*I.loss),`${I.guard.odds[0]}/${I.guard.odds[1]} × $${I.loss}`,'minus']]},
+      {l:'Do nothing',v:exp,lines:[['Protection',0],['Expected cost',exp,`${I.odds[0]}/${I.odds[1]} × $${I.loss}`,'minus'],['Worst case',I.loss,'You pay it all at once','minus']]}];
+    const bi=opts.map(o=>o.v).indexOf(Math.min(...opts.map(o=>o.v)));
+    return { walletLbl:'Expected yearly cost',
+      scene:{av:'🛡️',from:'Store checkout',head:`Protect your $${I.price} ${I.n}?`,body:`There’s about a ${I.odds[0]}-in-${I.odds[1]} chance of ${I.lossTxt} this year.`,fine:`*${I.plan.n}: you still pay a $${I.plan.ded} deductible each time you use it. Plan renews every month.`},
+      predict:{q:`If you do nothing, what’s your EXPECTED cost this year? (chance × cost)`, min:0, max:150, step:1, start:5, answer:exp, tol:3, unit:'$'},
+      hints:['Expected cost = chance × how much it costs.',`${I.odds[0]}/${I.odds[1]} × $${I.loss} = ?`],
+      choices:opts.map((o,i)=>({l:o.l,p:'',best:i===bi,banner:i===bi?`Smartest protection: about ${m2(o.v)} a year.`:i===0?`Expensive! About ${m2(o.v)} a year, and the deductible was hiding in the fine print.`:`Cheap on average (${m2(o.v)}), but one bad day costs $${I.loss} at once.`,lines:o.lines,total:o.v,tl:'Expected yearly cost'}))
+    }; },
+  lesson:{title:'Insurance: pay a little to avoid losing a lot, when the math makes sense.', words:[['Premium','What you pay for insurance, like $8 a month'],['Deductible','What you still pay when you use it'],['Expected cost','Chance × cost: what it costs on average']]},
+  why:'Insurance is great for big losses you can’t afford, like health, a car or a family’s apartment (renters insurance). For small stuff, prevention plus savings often wins.'},
+{ id:'boss', boss:true, type:'tower', title:'The Troll Tower', short:'5 rooms',
+  build(k){ const P=pick(POPUPS,k+1), S=pick(LINKSETS,k+1), F=FRIENDS[k%2], items=shuffleBy([{url:S.real,real:true},{url:S.fakes[0][0],tell:S.fakes[0][1],flashy:true},{url:S.fakes[1][0],tell:S.fakes[1][1]}],k+3);
+    const gadget=pick([{n:'Wireless earbuds',p:60},{n:'Bluetooth speaker',p:45},{n:'Game controller',p:55}],k);
+    return { pop:P, set:S, items, f:F, gadget, rooms:['popup','links','chat','checkout','return'],
+      scene:{av:'🗼',from:HOST_NAME,head:'Climb the Troll Tower',body:'Five rooms. Five tricks. Mistakes cost a heart, but you always get to try the room again.'},
+      hints:['Slow down in every room. The obvious button is usually the trap.','Read addresses, uncheck sneaky boxes, and know your warranty rights.'] }; },
+  lesson:{title:'Slow down, check, and know your rights.', words:[['Warranty','A promise to fix or replace something that breaks'],['Dispute','Asking your bank to reverse an unfair charge'],['Pre-checked box','A sneaky “yes” someone chose for you']]},
+  why:'Every week you’ll see pop-ups, look-alike sites and sneaky checkout boxes. Knowing the tricks and your rights keeps your money yours.'}
+];
+
+/* =========================== STATE =========================== */
+const KEY='fp-w6-progress', RKEY='fp-w6-rotation', PKEY='fp-prefs';
+let prog={}, rot={}, PREFS={size:'m',easy:false,sound:true,voice:false,calm:false};
+try{prog=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+try{rot=JSON.parse(localStorage.getItem(RKEY))||{};}catch(e){}
+try{PREFS={...PREFS,...(JSON.parse(localStorage.getItem(PKEY))||{})};}catch(e){}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches&&PREFS.calm===undefined) PREFS.calm=true;
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let view='world', li=0, L=null, ph='scene', fails=0, hintN=0, timers=[], hostLine='', hostId='', fresh=true, outcome=null, quizRight=null, guess=null, choice=null, firstTry=true, fineOpen=false;
+let chat=[], chatStep=0, askedFirst=false, sorts={}, quizSkippedFirst=null, sortFirst=true;
+let T=null; /* tower state */
+let popTimer=null, popSec=10, dodges=0;
+const later=(fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); };
+const clearT=()=>{ timers.forEach(clearTimeout); timers=[]; clearInterval(popTimer); };
+const unlocked=i=>i===0||!!prog[CONTENT[i-1].id];
+const totalStars=()=>CONTENT.reduce((a,l)=>a+(prog[l.id]?.stars||0),0);
+
+function say(group){ const lines=HOST[group], i=Math.floor(Math.random()*lines.length); hostId=`w6_${group}_${i}`; hostLine=lines[i]; if(PREFS.voice) voice(); }
+function voice(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(AUDIO[hostId]){ try{ new Audio(AUDIO[hostId]).play(); talk(2500); return; }catch(e){} }
+  if(!('speechSynthesis' in window)) return;
+  const u=new SpeechSynthesisUtterance(hostLine); u.rate=1.08; u.pitch=1.15;
+  const vs=speechSynthesis.getVoices(); const pref=vs.find(v=>/en-US/.test(v.lang)&&/(Male|Guy|David|Daniel|Alex|Fred|Google US)/i.test(v.name))||vs.find(v=>/^en/.test(v.lang)); if(pref) u.voice=pref;
+  u.onstart=()=>document.querySelector('.host')?.classList.add('talk'); u.onend=()=>document.querySelector('.host')?.classList.remove('talk');
+  speechSynthesis.speak(u);
+}
+function talk(ms){ const h=document.querySelector('.host'); if(!h) return; h.classList.add('talk'); setTimeout(()=>h.classList.remove('talk'),ms); }
+let AC=null;
+function sfx(kind){ if(!PREFS.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime;
+  const tone=(f,d,s,type='sine',v=.12,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+s+d);g.gain.setValueAtTime(v,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g).connect(AC.destination);o.start(t+s);o.stop(t+s+d);};
+  if(kind==='troll'){ tone(400,.12,0,'square',.06,300); tone(300,.12,.13,'square',.06,200); tone(200,.3,.26,'square',.06,90); }
+  else if(kind==='win'){ [523,659,784,1046].forEach((f,i)=>tone(f,.16,i*.09,'square',.05)); }
+  else if(kind==='boing') tone(220,.18,0,'sine',.08,520);
+  else if(kind==='tick') tone(1000,.03,0,'square',.025);
+  else if(kind==='ding') tone(1318,.4,0,'sine',.08); }catch(e){} }
+
+/* =========================== FLOW =========================== */
+function openLevel(i){
+  clearT(); li=i; const C=CONTENT[i];
+  const k=(rot[C.id]??-1)+1; rot[C.id]=k; store(RKEY,rot);
+  L={...C.build(k), id:C.id, type:C.type, title:C.title, short:C.short, boss:C.boss, lesson:C.lesson, why:C.why};
+  ph='scene'; fails=0; hintN=0; fresh=true; outcome=null; quizRight=null; guess=null; choice=null; firstTry=true; fineOpen=false;
+  chat=[]; chatStep=0; askedFirst=false; sorts={}; quizSkippedFirst=null; sortFirst=true; view='level';
+  if(C.boss){ T={room:0, mistakes:0, lost:0, log:[]}; }
+  say(C.boss?'boss':'intro');
+  later(()=>{ if(view==='level'&&ph==='scene') startPlay(); },1800);
+  render();
+}
+function startPlay(){ ph=L.type==='std'?'predict':'play'; if(L.type==='std'){ guess=L.predict.start; say('predict'); }
+  fresh=true; outcome=null; setupRoom(); render(); }
+function curType(){ return L.type==='tower'?L.rooms[T.room]:L.type; }
+function setupRoom(){ const t=curType(); clearInterval(popTimer);
+  if(t==='popup'){ popSec=10; dodges=0; if(!PREFS.calm) popTimer=setInterval(()=>{ popSec--; if(popSec<5) popSec=10; const el=$('#ptimer'); if(el) el.textContent=`Offer ends in 0:${String(popSec).padStart(2,'0')}`; sfx('tick'); },1000); }
+  if(t==='chat'){ const F=L.f; chat=[{c:'sys',t:'New message'},{c:'in',w:F.name,t:F.ask}]; chatStep=0; }
+  if(t==='checkout'){ T.vip=true; }
+}
+/* a troll got you */
+function trolled(msg,lost){ fails++; firstTry=false; outcome={bad:true,msg}; clearInterval(popTimer); sfx('troll'); say('trolled');
+  if(L.type==='tower'){ T.mistakes++; T.lost=r2(T.lost+(lost||0)); T.log.push({room:T.room,ok:false,msg}); }
+  $('#live').textContent='Trolled! '+msg;
+  render();
+  later(()=>{ if(view!=='level') return; outcome=null; if(fails>=2&&hintN<1) hintN=1; setupRoom(); render(); },2600); }
+/* safe */
+function safe(msg){ clearInterval(popTimer); outcome={bad:false,msg}; sfx('ding'); say('win'); $('#live').textContent='Safe! '+msg;
+  render();
+  later(()=>{ if(view!=='level') return; outcome=null; afterSafe(); },1700); }
+function afterSafe(){
+  if(L.type==='tower'){ T.log.push({room:T.room,ok:true}); T.room++; fails=0;
+    if(T.room>=L.rooms.length){ ph='reveal'; const st=towerStars(); save1(st.filter(Boolean).length); say(st.every(Boolean)?'win':'ok'); if(st.every(Boolean)) sfx('win'); render(); return; }
+    say('room'); setupRoom(); fresh=true; render(); return; }
+  if(L.type==='popup'||L.type==='links'){ ph='quiz'; fresh=true; render(); return; }
+  if(L.type==='chat'){ ph='reveal'; save1(starsFor().filter(Boolean).length); sfx('win'); render(); return; }
+  if(L.type==='privacy'){ ph='sort'; fresh=true; render(); return; }
+}
+function answerQuiz(k){ const q=L.quiz; quizRight=!!q.a[k][1]; ph='reveal'; save1(starsFor().filter(Boolean).length); if(quizRight) sfx('win'); else sfx('boing'); say(quizRight?'win':'ok'); render(); }
+function starsFor(){
+  if(L.type==='popup'||L.type==='links') return [true, firstTry, !!quizRight];
+  if(L.type==='chat') return [true, firstTry, firstTry&&!askedFirst];
+  if(L.type==='privacy') return [true, quizSkippedFirst===true, sortFirst];
+  const c=L.choices[choice]; return [true, !!c.best&&firstTry, Math.abs(guess-L.predict.answer)<=L.predict.tol+1e-9]; }
+function towerStars(){ return [true, T.mistakes<=1, T.lost===0]; }
+function save1(n){ const prev=prog[L.id]?.stars||0; prog[L.id]={stars:Math.max(prev,n)}; store(KEY,prog); }
+/* popup dodge */
+function dodge(btn){ if(PREFS.calm||outcome) return; dodges++; const x=(Math.random()*120-60)|0, y=(Math.random()*-60-20)|0; btn.style.transform=`translate(${x}px,${y}px) rotate(${(Math.random()*16-8)|0}deg)`; sfx('boing'); }
+/* chat */
+function chatPick(k){ const F=L.f, opts=chatOpts(); const o=opts[k];
+  chat.push({c:'out',t:o.say});
+  if(o.k==='send'){ render(); later(()=>trolled(F.real?'Even when it’s really your friend, sending codes is risky. They should reset it themselves.':`It wasn’t ${F.name}. ${/gift card/.test(F.ask)?'You bought a $50 gift card for a scammer.':'The hacker took over YOUR account with that code.'}`,L.type==='tower'&&/gift card/.test(F.ask)?50:0),500); return; }
+  if(o.k==='ask'){ askedFirst=true; render(); later(()=>{ chat.push({c:'in',w:F.name,t:F.ans}); chat.push({c:'sys',t:'They answered right… but that’s on your public profile.'}); chatStep=1; render(); },700); return; }
+  if(o.k==='call'){ render(); later(()=>safe(F.real?F.callReal:F.callFake),500); return; } }
+function chatOpts(){ const F=L.f, base=[{k:'send',l:'Send it',say:'ok here: 4 8 2 9 1 7'}];
+  if(chatStep===0&&L.type!=='tower') base.push({k:'ask',l:`Ask “${F.q}”`,say:F.q});
+  base.push({k:'call',l:`Call ${F.name} on their real number`,say:'📞 Calling…'}); return base; }
+
+/* =========================== RENDER =========================== */
+function topHTML(){
+  return `<div class="top">
+    ${view==='level'?`<button class="ib" data-act="world" aria-label="Back to World 6">${ICON.x}</button>`:` <button class="ib" data-act="town" aria-label="Back to Money Town">${ICON.back}</button>`}
+    <span class="crumb">${view==='level'?`World 6 · ${L.boss?'Troll Tower':`Level ${li+1} of 5`}`:'Money Town · World 6 of 6'}</span>
+    <button class="ib ${PREFS.voice?'on':''}" data-act="voice" aria-pressed="${PREFS.voice}" aria-label="Host voice ${PREFS.voice?'on':'off'}">${PREFS.voice?ICON.speak:ICON.mute}</button>
+    <details class="settings"><summary class="ib" aria-label="Settings">${ICON.gear}</summary><div class="setpanel">${setHTML()}</div></details></div>`;
+}
+function setHTML(){ const seg=(lbl,act,opts,cur,note)=>`<div class="setrow">${lbl}${note?`<small>${note}</small>`:''}<div class="seg">${opts.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div></div>`;
+  return seg('Calm mode','calm',[['0','Off'],['1','On']],PREFS.calm?1:0,'No dodging buttons, resetting timers or shaking.')+seg('Text size','size',[['m','A'],['l','A+'],['xl','A++']],PREFS.size)+seg('Font','easy',[['0','Standard'],['1','Easy to read']],PREFS.easy?1:0)+seg('Host voice','voiceset',[['0','Off'],['1','On']],PREFS.voice?1:0)+seg('Sound effects','sound',[['0','Off'],['1','On']],PREFS.sound?1:0); }
+function hostHTML(){ return `<div class="host">${HOST_SVG}<div class="bubble" aria-live="polite"><span class="who">${HOST_NAME}</span><span>${hostLine}</span>${'speechSynthesis' in window?`<button class="rep" data-act="replay-voice" aria-label="Hear ${HOST_NAME}">${ICON.speak}</button>`:''}</div></div>`; }
+function worldHTML(){
+  const next=CONTENT.findIndex((l,i)=>!prog[l.id]&&unlocked(i));
+  return `<section class="title">${DEVIL}<div><span class="small">WORLD 6 · PROTECT IT</span><h1>TROLL TOWN</h1><span class="std">${WORLD.std}</span></div></section>
+  ${hostHTML()}
+  <section class="card"><p><b>Nothing here is what it seems.</b> Buttons run away. The ✕ might be an ad. Getting trolled is part of learning: you’ll retry right away. ${PREFS.calm?'<b>Calm mode is on.</b>':'Prefer no moving buttons? Turn on <b>Calm mode</b> in settings.'}</p></section>
+  <div class="street">${CONTENT.map((l,i)=>{ const p=prog[l.id], open=unlocked(i);
+    return `<button class="door ${l.boss?'boss':''} ${p?'done':''} ${i===next?'next':''}" data-act="open" data-i="${i}" ${open?'':'disabled'} aria-label="${l.boss?'Troll Tower':`Level ${i+1}`}: ${l.title}${p?`, ${p.stars} of 3 shields`:open?'':', locked'}">
+      <b>${l.boss?'TROLL TOWER':i+1}</b>${p?`<span class="st">${'🛡️'.repeat(p.stars)}${'·'.repeat(3-p.stars)}</span>`:open?`<small>${l.boss?'5 rooms, 5 tricks':l.short}</small>`:ICON.lock}</button>`; }).join('')}</div>
+  <div class="stats"><span>Shields in World 6</span><b>${totalStars()} / 18</b></div>
+  ${next>=0?`<button class="go" data-act="open" data-i="${next}">${!Object.keys(prog).length?'Enter Troll Town!':CONTENT[next].boss?'Climb the tower!':`Play level ${next+1}!`}</button>`:`<button class="go" data-act="open" data-i="0">New tricks every visit: play again!</button>`}`;
+}
+function hintsHTML(glow){ return `<div class="hints">${hintN>=1?`<div class="hint pop"><b>Tip 1</b><span>${L.hints[0]}</span></div>`:''}${hintN>=2?`<div class="hint pop"><b>Tip 2</b><span>${L.hints[1]}</span></div>`:''}${hintN<2?`<button class="hintbtn ${glow?'glow':''}" data-act="hint">${ICON.bulb}${hintN===0?'Need a tip?':'Show me how'}</button>`:''}</div>`; }
+function overlayHTML(){ if(!outcome) return '';
+  return outcome.bad?`<div class="trolled ${PREFS.calm?'':'shake'}" role="alert"><span class="big">TROLLED! 😈</span><p>${outcome.msg}</p><div class="track"><i></i></div><p style="font-size:13px">Trying again…</p></div>`
+    :`<div class="safe" role="status"><span class="big">SAFE! 🛡️</span><p>${outcome.msg}</p></div>`; }
+function sceneCard(){ const s=L.scene; return `<section class="card ${fresh?'pop':''}"><div class="from"><span class="av">${s.av}</span>${s.from}</div><h2 id="ttl" tabindex="-1">${s.head}</h2><p>${s.body}</p>${s.fine?`<button class="fine ${fineOpen?'open':''}" data-act="fine">${fineOpen?s.fine:'*Read the fine print'}</button>`:''}</section>`; }
+/* troll screens */
+function popupScreen(P){ return `<div class="phone"><div class="app-bg" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
+  <div class="popup" role="dialog" aria-label="Pop-up ad">
+    <button class="fakex" data-act="fakex" aria-label="Close (✕)">✕</button>
+    <span class="confe" aria-hidden="true">${P.icon}</span><h3>${P.head}</h3><p style="font-size:14px">${P.body}</p>
+    <span class="timer" id="ptimer">${PREFS.calm?'Offer ends soon!':`Offer ends in 0:${String(popSec).padStart(2,'0')}`}</span>
+    <button class="cta" id="cta" data-act="cta">${P.cta} »</button>
+    <button class="tiny" data-act="safeclose">No thanks, close this</button>
+  </div>${overlayHTML()}</div>`; }
+function linksScreen(S,items){ return `<div class="phone" style="background:var(--card2)"><div class="links">${items.map((it,i)=>`<button class="lnk ${it.flashy?'flashy':''}" data-act="lnk" data-i="${i}">
+    <span class="url">${ICON.padlock}${it.url}</span>
+    <span class="prev"><span class="logo" style="background:${S.color}">${S.brand[0]}</span><span><b>${S.brand} · Log in</b><br><span style="font-size:13px;color:#666">${it.flashy?'Fast, secure login. Trusted by millions!':'Sign in to continue'}</span></span>${it.flashy?'<span class="badge">✓ Official</span>':''}</span></button>`).join('')}</div>${overlayHTML()}</div>`; }
+function chatScreen(){ return `<div class="phone" style="background:var(--card2)"><div class="chat">${chat.map(m=>`<div class="msg ${m.c}">${m.w?`<span class="who">${m.w}</span>`:''}${m.t}</div>`).join('')}</div>${overlayHTML()}</div>
+  ${outcome?'':`<section class="opts pop">${chatOpts().map((o,k)=>`<button class="opt" data-act="chat" data-k="${k}"><span class="k" aria-hidden="true">${'ABC'[k]}</span><span class="l">${o.l}</span></button>`).join('')}</section>`}`; }
+function quizScreen(){ const Q=L.quizForm; return `<div class="phone" style="background:#F3EDFF"><div class="qform"><h3>${Q.head}</h3>${Q.fields.map(f=>`<label>${f}</label><div class="fld">type here…</div>`).join('')}<p style="font-size:12px;color:#888;text-align:center">🔥 48,201 people played today!</p></div>${overlayHTML()}</div>
+  ${outcome?'':`<section class="opts pop"><button class="opt" data-act="qfill"><span class="k" aria-hidden="true">A</span><span class="l">Fill it in. It looks fun!</span></button><button class="opt" data-act="qskip"><span class="k" aria-hidden="true">B</span><span class="l">Skip this quiz</span></button></section>`}`; }
+function checkoutScreen(){ const G=L.gadget, tax=r2(G.p*0.06); return `<div class="phone" style="background:var(--card2)"><div class="cart"><b style="font-size:17px">Checkout · ShopZoom</b>
+  <div class="row"><span>${G.n}</span><span>${m2(G.p)}</span></div><div class="row"><span>Tax (6%)</span><span>${m2(tax)}</span></div><div class="row tot"><span>Total today</span><span>${m2(G.p+tax)}</span></div>
+  <label class="chk"><input type="checkbox" id="vip" ${T.vip?'checked':''}><span>Yes! Add ShopZoom VIP for exclusive deals. $9.99/month, billed automatically. Cancel anytime.</span></label>
+  <button class="go" data-act="pay" style="min-height:52px;font-size:18px">Pay now</button></div>${overlayHTML()}</div>`; }
+function returnScreen(){ const G=L.gadget; return `<div class="phone" style="background:var(--card2)"><div class="chat"><div class="msg sys">2 weeks later…</div><div class="msg in"><span class="who">You</span>My ${G.n.toLowerCase()} stopped working!</div><div class="msg in"><span class="who">Store sign</span>NO REFUNDS. NO RETURNS. 🚫</div><div class="msg sys">The box says: 1-year manufacturer warranty.</div></div>${overlayHTML()}</div>
+  ${outcome?'':`<section class="opts pop"><button class="opt" data-act="ret" data-k="0"><span class="k" aria-hidden="true">A</span><span class="l">Give up. The sign says no refunds.</span></button><button class="opt" data-act="ret" data-k="1"><span class="k" aria-hidden="true">B</span><span class="l">Use the 1-year warranty to get it replaced</span></button><button class="opt" data-act="ret" data-k="2"><span class="k" aria-hidden="true">C</span><span class="l">Buy a new one</span></button></section>`}`; }
+function sortScreen(){ return `<section class="card ${fresh?'pop':''}"><span class="tag">Share or keep private?</span><h3 id="ttl" tabindex="-1">Sort each one</h3></section>
+  ${L.items.map(([n],i)=>`<div class="sitem"><span class="n">${n}</span><span class="pair"><button class="sh" data-act="sort" data-i="${i}" data-v="sh" aria-pressed="${sorts[i]==='sh'}">OK to share</button><button class="pv" data-act="sort" data-i="${i}" data-v="pv" aria-pressed="${sorts[i]==='pv'}">Private</button></span></div>`).join('')}
+  ${hintsHTML(fails>=2)}<button class="go" data-act="sortcheck" ${L.items.every((_,i)=>sorts[i])?'':'disabled'}>Check my answers</button>`; }
+function playHTML(){ const t=curType();
+  let h='';
+  if(t==='popup') h=popupScreen(L.pop);
+  if(t==='links') h=linksScreen(L.set,L.items);
+  if(t==='chat') h=chatScreen();
+  if(t==='privacy') h=quizScreen();
+  if(t==='checkout') h=checkoutScreen();
+  if(t==='return') h=returnScreen();
+  return h+(L.type==='tower'?'':hintsHTML(fails>=2));
+}
+function learnCard(st,labels){ return `<section class="card pop"><div class="learn"><span class="tag">Money 101</span><b>${L.lesson.title}</b><dl>${L.lesson.words.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+  <div class="why"><span class="tag">Why it matters</span><p>${L.why}</p></div>
+  <div class="slist">${labels.map(([t,m],i)=>`<div class="${st[i]?'got':''}"><span class="s">🛡</span><span>${t}</span><span class="m">${st[i]?'Got it':m}</span></div>`).join('')}</div></section>`; }
+function shieldsHTML(st){ return `<div class="shields pop">${st.map((g,i)=>SHIELD(g,.2+i*.2)).join('')}</div>`; }
+function revealGeneric(){ const st=starsFor();
+  let bannerTxt='', labels=[];
+  if(L.type==='popup'||L.type==='links'){ bannerTxt=quizRight?'Exactly. You spotted the trick!':`Not quite: ${L.quiz.why}`; labels=[['Escaped safely',''],['No trolls, first try','Replay to try'],['Named the trick','Replay to try']]; }
+  if(L.type==='chat'){ bannerTxt='You checked another way. That’s the move.'; labels=[['Stayed safe',''],['Never sent the code','Replay to try'],['Called right away','Asking questions isn’t enough']]; }
+  if(L.type==='privacy'){ bannerTxt=sortFirst?'Perfect! Your identity is locked down.':'Sorted! Remember which ones open accounts.'; labels=[['Finished',''],['Skipped the quiz trap','Replay to try'],['Sorted right, first try','Replay to try']]; }
+  const extra=L.type==='links'?`<section class="board">${L.items.map((it,i)=>`<div class="bl" style="animation-delay:${.2+i*.3}s"><div class="r"><span>${it.url}</span><span class="${it.real?'save':'minus'}">${it.real?'REAL':'FAKE'}</span></div>${it.tell?`<span class="note">Tell: ${it.tell}</span>`:'<span class="note">Short, exact, nothing extra.</span>'}</div>`).join('')}</section>`
+    :L.type==='privacy'?`<section class="board">${L.items.map(([n,a],i)=>`<div class="bl" style="animation-delay:${.15+i*.15}s"><div class="r"><span>${n}</span><span class="${a==='pv'?'minus':'save'}">${a==='pv'?'PRIVATE':'OK to share'}</span></div></div>`).join('')}<div class="bl" style="animation-delay:1.2s"><span class="note">That quiz asked for: ${L.quizForm.fields.join(', ').toLowerCase()}. Those are common security-question answers.</span></div></section>`:'';
+  return `<div class="banner ${st[2]||L.type==='chat'?'good':'ok'} pop">${ICON.good}<span id="ttl" tabindex="-1">${bannerTxt}</span></div>${extra}${shieldsHTML(st)}${learnCard(st,labels)}
+  <div class="row2 pop"><button class="ghost" data-act="open" data-i="${li}">Replay · new trick</button><button class="go" data-act="next">${li<CONTENT.length-2?'Next level!':'Troll Tower!'}</button></div>`; }
+function stdHTML(){
+  let h='';
+  if(ph==='predict'){ const P=L.predict; h+=sceneCard()+`<section class="card pop"><span class="tag">Predict</span><h3>${P.q}</h3><div class="guessbox"><b id="gv">${m2(guess)}</b></div>
+    <label class="sr" for="slider">Your guess</label><input id="slider" type="range" min="${P.min}" max="${P.max}" step="${P.step}" value="${guess}"><div class="ends"><span>$0</span><span>$${P.max}</span></div>${hintsHTML(false)}</section><button class="go pop" data-act="lock">Lock it in!</button>`; }
+  if(ph==='choose') h+=sceneCard()+`<div class="hud"><div class="hb"><span>Your guess</span><b>${m2(guess)}</b></div></div><section class="opts pop">${L.choices.map((c,k)=>`<button class="opt" data-act="choose" data-k="${k}"><span class="k" aria-hidden="true">${'ABC'[k]}</span><span class="l">${c.l}</span></button>`).join('')}</section>${hintsHTML(false)}`;
+  if(ph==='reveal'){ const c=L.choices[choice], P=L.predict, st=starsFor(), hit=st[2];
+    h+=`<section class="board">${c.lines.map(([a,b,n,cl],i)=>`<div class="bl" style="animation-delay:${.2+i*.35}s"><div class="r"><span>${a}</span><span class="${cl||''}">${b==null?'':m2(b)}</span></div>${n?`<span class="note">${n}</span>`:''}</div>`).join('')}<div class="bl total" style="animation-delay:${.2+c.lines.length*.35}s"><div class="r"><span>${c.tl}</span><span>${m2(c.total)}</span></div></div></section>
+    <div class="banner ${c.best?'good':'ok'} pop">${ICON.good}<span id="ttl" tabindex="-1">${c.banner}</span></div>
+    <section class="board">${L.choices.map((o,i)=>`<div class="bl" style="animation-delay:${.6+i*.2}s"><div class="r"><span>${o.l}${i===choice?' ← you':''}</span><span class="${o.best?'save':''}">${m2(o.total)}/yr</span></div></div>`).join('')}</section>
+    <div class="vs pop"><div class="vbox ${hit?'hit':''}"><span>Your guess</span><b>${m2(guess)}</b></div><div class="vbox"><span>Real answer</span><b>${m2(P.answer)}</b></div></div>
+    ${shieldsHTML(st)}${learnCard(st,[['Finished',''],['Smartest protection, first try','Replay to try'],[`Guess within ${m2(P.tol)}`,`${m2(Math.abs(guess-P.answer))} off`]])}
+    <div class="row2 pop"><button class="ghost" data-act="open" data-i="${li}">Replay · new item</button><button class="go" data-act="next">Troll Tower!</button></div>`; }
+  return h;
+}
+function towerHUD(){ return `<div class="hud"><div class="hb"><span>Room</span><b>${Math.min(T.room+1,5)} / 5</b></div><div class="hb"><span>Hearts</span><b class="hearts">${'♥'.repeat(Math.max(0,3-T.mistakes))}${'♡'.repeat(Math.min(3,T.mistakes))}</b></div><div class="hb"><span>Money lost</span><b class="${T.lost?'bad':''}">${m2(T.lost)}</b></div></div>
+  <div class="rooms" aria-hidden="true">${L.rooms.map((_,i)=>`<i class="${i<T.room?'done':i===T.room?'on':''}"></i>`).join('')}</div>`; }
+const ROOMNAME={popup:'Room 1: The Pop-up',links:'Room 2: The Login',chat:'Room 3: The Message',checkout:'Room 4: The Checkout',return:'Room 5: The Return'};
+const ROOMTIP={popup:'Find the safe way out.',links:`Log in to ${''}${''}the real site.`,chat:'Your friend needs something…',checkout:'Buy the item. Only the item.',return:'Something broke. What are your rights?'};
+function towerHTML(){
+  if(ph==='reveal'){ const st=towerStars(), G=L.gadget, tax=r2(G.p*0.06);
+    return towerHUD()+`<div class="banner ${st.every(Boolean)?'good':'ok'} pop">${ICON.good}<span id="ttl" tabindex="-1">Tower cleared! ${T.mistakes===0?'Not a single troll got you!':`${T.mistakes} troll${T.mistakes>1?'s':''} got you, but you made it.`}</span></div>
+    <section class="board"><span class="tag">What you protected</span>
+      <div class="bl" style="animation-delay:.2s"><div class="r"><span>Refund via warranty</span><span class="save">${m2(G.p+tax)}</span></div><span class="note">${m2(G.p)} + 6% tax ${m2(tax)}: a replacement instead of buying again</span></div>
+      <div class="bl" style="animation-delay:.5s"><div class="r"><span>VIP box unchecked</span><span class="save">${m2(9.99*12)}/yr</span></div><span class="note">$9.99 × 12 months you didn’t sign up for</span></div>
+      <div class="bl total" style="animation-delay:.8s"><div class="r"><span>Lost to tricks</span><span class="${T.lost?'minus':'save'}">${m2(T.lost)}</span></div></div></section>
+    ${shieldsHTML(st)}${learnCard(st,[['Cleared the tower',''],['1 mistake or fewer','Replay to try'],['Lost $0 to tricks','Replay to try']])}
+    <div class="row2 pop"><button class="ghost" data-act="open" data-i="${li}">Replay · new tower</button><button class="go" data-act="world">Back to Troll Town</button></div>`; }
+  const t=curType();
+  return towerHUD()+`<section class="card ${fresh?'pop':''}"><span class="tag">${ROOMNAME[t]}</span><h3 id="ttl" tabindex="-1">${t==='links'?`Log in to ${L.set.brand}`:ROOMTIP[t]}</h3></section>`+playHTML()+hintsHTML(T.mistakes>=2);
+}
+function levelHTML(){
+  let h=hostHTML();
+  if(ph==='scene') return h+sceneCard()+`<p style="text-align:center;font-weight:600;color:var(--muted)">Get ready…</p>`;
+  if(L.type==='tower') return h+towerHTML();
+  if(L.type==='std') return h+stdHTML();
+  if(ph==='play') return h+playHTML();
+  if(ph==='quiz'){ const q=L.quiz; return h+`<section class="card pop"><span class="tag">Quick check</span><h3 id="ttl" tabindex="-1">${q.q}</h3></section><section class="opts pop">${q.a.map(([l],k)=>`<button class="opt" data-act="quiz" data-k="${k}"><span class="k" aria-hidden="true">${'ABC'[k]}</span><span class="l">${l}</span></button>`).join('')}</section>`; }
+  if(ph==='sort') return h+sortScreen();
+  if(ph==='reveal') return h+revealGeneric();
+  return h;
+}
+function render(){
+  $('#app').dataset.size=PREFS.size; document.body.classList.toggle('easy',!!PREFS.easy); document.body.classList.toggle('calm',!!PREFS.calm);
+  const openSet=document.querySelector('.settings')?.open;
+  $('#root').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${topHTML()}${view==='world'?worldHTML():levelHTML()}</div>`;
+  if(openSet){ const d=document.querySelector('.settings'); if(d) d.open=true; }
+  const cta=$('#cta'); if(cta&&!PREFS.calm){ ['pointerenter','touchstart'].forEach(ev=>cta.addEventListener(ev,e=>{ if(e.pointerType==='mouse'||e.type==='touchstart'){ if(dodges<6){ e.preventDefault(); dodge(cta); } } },{passive:false})); }
+  fresh=false;
+}
+function focusTitle(){ const h=document.getElementById('ttl'); if(h) h.focus({preventScroll:true}); }
+
+/* =========================== EVENTS =========================== */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const a=b.dataset.act;
+  if(a==='town'){ clearT&&clearT(); location.href='index.html'; return; }
+  if(outcome&&!['world','size','easy','sound','voice','voiceset','calm','replay-voice'].includes(a)) return;
+  if(a==='size'){ PREFS.size=b.dataset.v; store(PKEY,PREFS); return render(); }
+  if(a==='easy'){ PREFS.easy=b.dataset.v==='1'; store(PKEY,PREFS); return render(); }
+  if(a==='sound'){ PREFS.sound=b.dataset.v==='1'; store(PKEY,PREFS); return render(); }
+  if(a==='calm'){ PREFS.calm=b.dataset.v==='1'; store(PKEY,PREFS); if(PREFS.calm) clearInterval(popTimer); return render(); }
+  if(a==='voice'||a==='voiceset'){ PREFS.voice=a==='voice'?!PREFS.voice:b.dataset.v==='1'; store(PKEY,PREFS); if(PREFS.voice) voice(); else if('speechSynthesis' in window) speechSynthesis.cancel(); return render(); }
+  if(a==='replay-voice'){ voice(); return; }
+  if(a==='world'){ clearT(); view='world'; say('hello'); render(); window.scrollTo({top:0}); return; }
+  if(a==='open'){ openLevel(+b.dataset.i); window.scrollTo({top:0}); focusTitle(); return; }
+  if(a==='hint'){ hintN=Math.min(2,hintN+1); hostLine=HOST.hint[hintN-1]+' '+L.hints[hintN-1]; hostId=''; if(PREFS.voice) voice(); render(); return; }
+  if(a==='fine'){ fineOpen=!fineOpen; return render(); }
+  /* popup */
+  if(a==='cta'){ trolled(L.pop.trap,L.type==='tower'?20:0); return; }
+  if(a==='fakex'){ trolled('That ✕ was part of the ad. It opened ANOTHER pop-up!',0); return; }
+  if(a==='safeclose'){ safe('You found the real way out: the tiny “No thanks” link.'); return; }
+  /* links */
+  if(a==='lnk'){ const it=L.items[+b.dataset.i]; if(it.real) safe(`${it.url} is the real address. Short and exact.`); else trolled(`${it.url} was fake (${it.tell}). Your password was stolen!`,0); return; }
+  if(a==='quiz'){ answerQuiz(+b.dataset.k); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+  /* chat */
+  if(a==='chat'){ chatPick(+b.dataset.k); return; }
+  /* privacy */
+  if(a==='qfill'){ if(quizSkippedFirst===null) quizSkippedFirst=false; trolled(`Those answers (${L.quizForm.fields.join(', ').toLowerCase()}) are classic security questions. Scammers use them to break into accounts!`,0); return; }
+  if(a==='qskip'){ if(quizSkippedFirst===null) quizSkippedFirst=true; safe('Smart! Those “fun” questions are security questions in disguise.'); return; }
+  if(a==='sort'){ sorts[+b.dataset.i]=b.dataset.v; render(); const nb=document.querySelector(`[data-act=sort][data-i="${b.dataset.i}"][data-v="${b.dataset.v}"]`); if(nb) nb.focus({preventScroll:true}); return; }
+  if(a==='sortcheck'){ const wrong=L.items.filter(([n,v],i)=>sorts[i]!==v); if(wrong.length){ sortFirst=false; fails++; sfx('boing'); hostLine=`Almost! Check: ${wrong.map(w=>w[0]).join(', ')}.`; if(PREFS.voice) voice(); wrong.forEach(w=>{ delete sorts[L.items.indexOf(w)]; }); render(); return; }
+    ph='reveal'; save1(starsFor().filter(Boolean).length); sfx('win'); say('win'); render(); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+  /* insurance */
+  if(a==='lock'){ ph='choose'; sfx('tick'); say('choose'); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a==='choose'){ choice=+b.dataset.k; const c=L.choices[choice]; ph='reveal'; if(!c.best) firstTry=false; save1(starsFor().filter(Boolean).length); say(c.best?'win':'ok'); sfx(c.best?'win':'ding'); render(); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+  /* tower: checkout + return */
+  if(a==='pay'){ const box=$('#vip'); if(box&&box.checked) trolled('That pre-checked box signed you up for $9.99 EVERY month. Always check the boxes before you pay!',9.99); else safe('You unchecked the sneaky box. Only paid for what you wanted!'); return; }
+  if(a==='ret'){ const k=+b.dataset.k, G=L.gadget; if(k===1) safe(`The warranty covers it! Free replacement: that’s ${m2(G.p*1.06)} you didn’t lose.`); else trolled(k===0?`Store signs can’t cancel a manufacturer warranty. You lost ${m2(G.p)}!`:`You paid twice! The warranty would have replaced it for free.`,G.p); return; }
+  if(a==='next'){ if(li<CONTENT.length-1&&unlocked(li+1)) openLevel(li+1); else { view='world'; say('hello'); render(); } window.scrollTo({top:0}); focusTitle(); return; }
+});
+document.addEventListener('change',e=>{ if(e.target.id==='vip'&&T){ T.vip=e.target.checked; } });
+document.addEventListener('input',e=>{ if(e.target.id==='slider'){ guess=+e.target.value; const gv=$('#gv'); if(gv) gv.textContent=m2(guess); } });
+document.addEventListener('keydown',e=>{ if(e.target.closest('input,summary')||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k='abc'.indexOf(e.key.toLowerCase()); if(k<0||e.key.length!==1||view!=='level'||outcome) return;
+  const sel=document.querySelectorAll('#root .opts .opt'); if(sel[k]){ e.preventDefault(); sel[k].click(); } });
+say('hello'); render();
+</script>
+<footer class="sitefoot" style="display:block;width:fit-content;max-width:calc(100% - 24px);margin:18px auto 14px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.88);color:#25333a;font:500 12px/1.4 Inter,system-ui,sans-serif;text-align:center">© 2026 EndsideOut, Inc. All rights reserved. · <a href="../THIRD-PARTY-NOTICES.txt" style="color:inherit">Third-party notices</a></footer>

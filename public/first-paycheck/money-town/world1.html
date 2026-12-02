@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<!-- © 2026 EndsideOut, Inc. All rights reserved. Part of First Paycheck, a 3D Wellness program. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Real Price · First Paycheck</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* "The Real Price" game show. The page IS the stage: deep indigo with spotlights, a marquee logo with bulbs,
+   a host who talks in a speech bubble, an LED scoreboard, numbered doors for levels, colored answer podiums,
+   and a flip-style price board for the reveal. Reading content sits on light cards for contrast. */
+:root{
+  --stage:#140E3A; --stage2:#241A63; --stage3:#33268A; --stage-ink:#F6F3FF; --stage-muted:#BDB4EE;
+  --card:#FFFFFF; --card2:#F4F1FF; --ink:#16122E; --muted:#5B5675; --line:#DDD7F0;
+  --gold:#FFC23D; --gold2:#FFDE85; --gold-ink:#3B2700;
+  --pink:#FF4D8D; --teal:#18C7B4; --violet:#7C5CFF;
+  --pos:#1E8A4C; --neg:#C8372B; --posbg:#E3F6EA; --negbg:#FDE8E5;
+  --led:#0B0820; --ledon:#FFC23D;
+  --display:"Bowlby One","Space Grotesk",system-ui,sans-serif; --head:"Space Grotesk",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --card:#1D1740; --card2:#262055; --ink:#F1EEFF; --muted:#B3ABD9; --line:#3A3270;
+  --pos:#5DD493; --neg:#FF8A7D; --posbg:#123222; --negbg:#3C1A1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --card:#1D1740; --card2:#262055; --ink:#F1EEFF; --muted:#B3ABD9; --line:#3A3270;
+  --pos:#5DD493; --neg:#FF8A7D; --posbg:#123222; --negbg:#3C1A1F; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:var(--stage);
+  background-image:radial-gradient(60% 50% at 15% -5%,rgba(124,92,255,.45),transparent 70%),radial-gradient(60% 50% at 85% -5%,rgba(255,77,141,.30),transparent 70%),linear-gradient(180deg,var(--stage2),var(--stage) 55%);
+  background-attachment:fixed;color:var(--stage-ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+body.easy,body.easy button,body.easy h1,body.easy h2,body.easy h3,body.easy .bubble{font-family:"Atkinson Hyperlegible",Verdana,sans-serif!important;letter-spacing:.01em}
+.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.app[data-size="l"]{zoom:1.15}.app[data-size="xl"]{zoom:1.3}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ib{width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--stage-ink);flex:none}
+.ib svg{width:20px;height:20px}.ib.on{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.crumb{flex:1;text-align:center;font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--stage-muted)}
+.settings{position:relative}.settings>summary{list-style:none}.settings>summary::-webkit-details-marker{display:none}
+.setpanel{position:absolute;right:0;top:52px;z-index:20;width:min(290px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.setrow{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+
+/* ---------- marquee logo ---------- */
+.marquee{position:relative;border-radius:22px;padding:18px 16px 16px;text-align:center;background:linear-gradient(180deg,#2B1F78,#1A1250);
+  box-shadow:inset 0 0 0 3px #3E2FA0,0 10px 30px rgba(0,0,0,.35)}
+.marquee::before{content:"";position:absolute;inset:7px;border-radius:16px;pointer-events:none;
+  background:radial-gradient(circle,var(--gold2) 0 2.6px,transparent 3.4px) 0 0/18px 18px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:5px;animation:bulbs 1.2s steps(2) infinite}
+@keyframes bulbs{50%{filter:brightness(.55)}}
+.logo{font-family:var(--display);font-size:clamp(34px,9vw,46px);line-height:.95;color:var(--gold);text-shadow:0 3px 0 #B5711A,0 0 24px rgba(255,194,61,.45);letter-spacing:.01em}
+.logo small{display:block;font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.3em;color:var(--stage-ink);text-shadow:none;margin-bottom:6px}
+.stdchip{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,194,61,.15);color:var(--gold2)}
+
+/* ---------- host ---------- */
+.host{display:flex;align-items:flex-end;gap:10px}
+.host .face{flex:none;width:72px;height:80px}
+.bubble{position:relative;flex:1;background:var(--card);color:var(--ink);border-radius:18px 18px 18px 6px;padding:12px 44px 12px 14px;font-weight:600;font-size:16.5px;line-height:1.4;min-height:52px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.bubble .who{display:block;font-family:var(--head);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin-bottom:2px}
+.bubble .say{display:inline}
+.bubble .rep{position:absolute;right:8px;top:6px;width:32px;height:32px;border-radius:16px;border:0;background:var(--card2);color:var(--violet);display:grid;place-items:center}
+.bubble .rep svg{width:16px;height:16px}
+.host.talk .mouth{animation:talk .18s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scaleY(.35)}}
+.mouth{transform-origin:36px 50px}
+
+/* ---------- scoreboard ---------- */
+.board{display:flex;gap:10px}
+.led{flex:1;background:var(--led);border:2px solid #3A2F82;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:0;position:relative;box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
+.led span{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--stage-muted)}
+.led b{font-family:var(--mono);font-weight:700;font-size:24px;color:var(--ledon);text-shadow:0 0 10px rgba(255,194,61,.55);letter-spacing:.02em}
+.led b.small{font-size:16px;font-family:var(--head)}
+.pips{display:flex;gap:5px;align-items:center;justify-content:center;padding-top:6px}
+.pips i{width:30px;height:6px;border-radius:3px;background:rgba(255,255,255,.16)}.pips i.on{background:var(--gold);box-shadow:0 0 8px rgba(255,194,61,.7)}
+.delta{position:absolute;right:10px;top:-14px;font-family:var(--mono);font-weight:700;font-size:14px;padding:2px 8px;border-radius:99px;background:var(--card);animation:floatup 1.8s ease-out forwards}
+.delta.neg{color:var(--neg)}.delta.pos{color:var(--pos)}
+@keyframes floatup{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+
+/* ---------- doors (level select) ---------- */
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.door{position:relative;height:132px;border-radius:16px 16px 8px 8px;border:3px solid #4A3BB0;background:linear-gradient(180deg,#3A2D99,#241A6E);color:var(--stage-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 16px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
+.door::after{content:"";position:absolute;right:9px;top:74%;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.door b{font-family:var(--display);font-size:34px;line-height:1;color:var(--gold)}
+.door small{font-size:12px;font-weight:600;color:var(--stage-muted);text-align:center;line-height:1.25}
+.door .st{font-size:15px;letter-spacing:2px;color:var(--gold)}
+.door.next{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,194,61,.25),0 0 24px rgba(255,194,61,.35);animation:beckon 1.6s ease-in-out infinite}
+@keyframes beckon{50%{transform:translateY(-3px)}}
+.door.done{background:linear-gradient(180deg,#5236D9,#3A25A8)}
+.door:disabled{opacity:.45;animation:none}
+.door:disabled b{color:var(--stage-muted)}
+.door svg{width:18px;height:18px}
+.door.boss{grid-column:span 3;height:96px;flex-direction:row;gap:14px;border-color:var(--gold);background:linear-gradient(90deg,#4B2A00,#8A5200 50%,#4B2A00)}
+.door.boss b{font-size:24px}
+.door.boss small{color:var(--gold2)}
+.door.boss::after{display:none}
+.stats{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-weight:600;color:var(--stage-muted)}
+.stats b{color:var(--gold);font-family:var(--mono)}
+
+/* ---------- buttons ---------- */
+.go{width:100%;min-height:60px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);font-family:var(--head);font-weight:700;font-size:19px;letter-spacing:.01em;box-shadow:0 5px 0 #B5711A,0 10px 24px rgba(0,0,0,.3);transition:transform .08s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #B5711A}
+.go:disabled{filter:grayscale(.7);opacity:.6}
+.ghost{width:100%;min-height:54px;border:2px solid rgba(255,255,255,.25);border-radius:16px;background:rgba(255,255,255,.06);color:var(--stage-ink);font-family:var(--head);font-weight:700;font-size:17px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+/* ---------- scene ---------- */
+.pedestal{position:relative;height:178px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:22px;background:radial-gradient(70% 90% at 50% 0%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,#2D2280,#1B1352)}
+.pedestal::before{content:"";position:absolute;left:50%;top:-20px;width:240px;height:240px;transform:translateX(-50%);background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,rgba(255,236,170,.28) 20deg,transparent 40deg);pointer-events:none}
+.pedestal .art{position:relative;width:140px;height:120px;margin-bottom:26px;animation:spin 6s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+@keyframes spin{50%{transform:translateY(-6px) rotate(-2deg)}}
+.pedestal .base{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:180px;height:26px;border-radius:50%;background:radial-gradient(closest-side,#4E3EC0,#2A1F77);box-shadow:0 0 18px rgba(124,92,255,.6)}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.from{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.av{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--card2);color:var(--violet);font-size:11px;font-weight:800}
+.card h2{font-family:var(--head);font-size:22px;line-height:1.2}
+.fine{align-self:flex-start;background:none;border:0;padding:2px 0;min-height:32px;font-size:13px;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
+.fine.open{color:var(--gold-ink);text-decoration:none;font-weight:700;background:var(--gold2);border-radius:8px;padding:4px 8px}
+.fine.glow{animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(255,194,61,.55);border-radius:8px}}
+.pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ---------- predict ---------- */
+.tag{font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
+.card h3{font-family:var(--head);font-size:21px;line-height:1.25}
+.guessled{align-self:center;background:var(--led);border-radius:14px;padding:6px 18px;border:2px solid #3A2F82}
+.guessled b{font-family:var(--mono);font-weight:700;font-size:42px;color:var(--ledon);text-shadow:0 0 14px rgba(255,194,61,.6)}
+input[type=range]{width:100%;height:44px;accent-color:var(--violet)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:-6px}
+
+/* ---------- podiums ---------- */
+.podiums{display:flex;flex-direction:column;gap:12px}
+.pod{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;text-align:left;border:0;border-radius:16px;padding:12px 14px;color:#fff;font-weight:600;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:transform .08s}
+.pod:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.pod .k{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);font-family:var(--display);font-size:18px}
+.pod .l{flex:1;line-height:1.3}.pod .p{flex:none;font-family:var(--mono);font-weight:700;font-size:15px;background:rgba(0,0,0,.2);padding:4px 8px;border-radius:8px}
+.pod.a{background:linear-gradient(180deg,#FFB21E,#F08C00)}.pod.a .k{color:#B36200}
+.pod.b{background:linear-gradient(180deg,#FF5C98,#E2306F)}.pod.b .k{color:#C0225C}
+.pod.c{background:linear-gradient(180deg,#22D3BF,#0FA594)}.pod.c .k{color:#0B7F72}
+.pod.a .l,.pod.a .p{color:#2A1500}
+.lockline{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--stage-muted);padding:0 4px}
+.lockline b{font-family:var(--mono);color:var(--gold)}
+
+/* ---------- hints ---------- */
+.hints{display:flex;flex-direction:column;gap:8px}
+.hintbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;border:2px dashed var(--gold);background:rgba(255,194,61,.08);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;color:var(--gold)}
+.card .hintbtn{color:#8A5A00;background:#FFF6DD}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card .hintbtn{color:var(--gold);background:rgba(255,194,61,.1)}}
+:root[data-theme="dark"] .card .hintbtn{color:var(--gold);background:rgba(255,194,61,.1)}
+.hintbtn.glow{animation:glow 1.1s ease-in-out infinite}
+.hint{background:var(--gold2);color:var(--gold-ink);border-radius:12px;padding:10px 12px;font-size:15px;display:flex;gap:8px}
+.hint b{flex:none}
+
+/* ---------- reveal ---------- */
+.banner{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px;font-family:var(--head);font-weight:700;font-size:18px}
+.banner svg{width:26px;height:26px;flex:none}
+.banner.bad{background:var(--neg);color:#fff}.banner.good{background:var(--pos);color:#fff}.banner.ok{background:var(--card);color:var(--ink)}
+.priceboard{background:var(--led);border:3px solid #3A2F82;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;font-family:var(--mono);color:#E9E4FF;box-shadow:inset 0 0 24px rgba(0,0,0,.6)}
+.priceboard .tag{color:var(--stage-muted)}
+.pl{display:flex;flex-direction:column;opacity:0;animation:flip .45s ease-out forwards;transform-origin:50% 0}
+@keyframes flip{from{opacity:0;transform:rotateX(-80deg)}to{opacity:1;transform:none}}
+.pl .r{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}
+.pl .note{font-size:12.5px;color:#9E95D6}
+.pl .plus,.pl .minus{color:#FF8E9E}.pl .save{color:#6BE6A4}
+.pl.total{border-top:2px dashed #4B3FA6;padding-top:8px}
+.pl.total .r{font-size:20px;font-weight:700;color:var(--ledon);text-shadow:0 0 10px rgba(255,194,61,.5)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vbox{background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.vbox span{font-size:12px;font-weight:700;color:var(--muted)}.vbox b{font-family:var(--mono);font-size:22px}
+.vbox.hit{box-shadow:inset 0 0 0 3px var(--pos)}.vbox.hit b{color:var(--pos)}
+.learn{display:flex;flex-direction:column;gap:6px}
+.learn dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}.learn dt{font-weight:700}.learn dd{margin:0;color:var(--muted)}
+.why{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+.why .tag{color:#B26B00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .why .tag{color:var(--gold)}}
+:root[data-theme="dark"] .why .tag{color:var(--gold)}
+.stars{display:flex;justify-content:center;gap:10px;padding:4px 0}
+.stars .big{width:62px;height:62px;color:rgba(255,255,255,.18);animation:none}
+.stars .big.got{color:var(--gold);filter:drop-shadow(0 0 10px rgba(255,194,61,.7));animation:starpop .5s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes starpop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.slist{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.slist div{display:flex;gap:8px;align-items:center}.slist .s{color:var(--line);font-size:16px}.slist .got .s{color:#E2A100}
+.slist .m{margin-left:auto;font-weight:600;color:var(--muted);font-size:13.5px}.slist .got .m{color:var(--pos)}
+.retry{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:14px;font-weight:600;color:var(--stage-muted)}
+.retry .track{width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.retry .track i{display:block;height:100%;width:0;background:var(--gold);animation:fill 3s linear forwards}
+@keyframes fill{to{width:100%}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.flash{position:fixed;inset:0;pointer-events:none;background:rgba(200,55,43,.35);animation:flash .6s ease-out forwards;z-index:30}
+@keyframes flash{to{opacity:0}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- boss ---------- */
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meter{background:var(--led);border:2px solid #3A2F82;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column}
+.meter span{font-family:var(--head);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stage-muted)}
+.meter b{font-family:var(--mono);font-size:17px;color:#FF8E9E}.meter.ok b{color:#6BE6A4}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px}
+.item .t{flex:1;display:flex;flex-direction:column;line-height:1.3}.item .t b{font-size:16px}.item .t span{font-size:13px;color:var(--muted)}
+.item.trap{box-shadow:inset 0 0 0 2px var(--pink)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:0;background:var(--card2);font-size:22px;font-weight:700;color:var(--violet)}
+.stepper button:disabled{opacity:.35}
+.stepper output{min-width:24px;text-align:center;font-family:var(--mono);font-weight:700;font-size:18px}
+/* tiers */
+.tierbar{display:flex;gap:6px;justify-content:center}
+.tchip{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--stage-ink);font-family:var(--head);font-weight:700;font-size:13px}
+.tchip svg{width:13px;height:13px}.tchip span{color:var(--gold);letter-spacing:1px}
+.tchip.on{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}.tchip.on span{color:var(--gold-ink)}
+.tchip:disabled{opacity:.4}
+.door .tiers{display:flex;flex-direction:column;gap:1px;font-size:11.5px;font-weight:700;color:var(--gold);line-height:1.25;letter-spacing:1px}
+.door .tiers .lk{color:var(--stage-muted);opacity:.7}
+.door.boss .tiers{flex-direction:row;gap:10px}
+.numrow{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--led);border:2px solid #3A2F82;border-radius:14px;padding:6px 14px;align-self:center}
+.numrow .unit{font-family:var(--mono);font-weight:700;font-size:26px;color:var(--ledon)}
+.numin{width:7ch;background:transparent;border:0;border-bottom:3px dashed rgba(255,194,61,.6);color:var(--ledon);font-family:var(--mono);font-weight:700;font-size:38px;text-align:center;padding:2px 4px;outline:none}
+.numin:focus{border-bottom-color:var(--ledon)}
+.nohint{font-size:14px;font-weight:700;color:var(--muted);margin:0}
+.pod.d{background:linear-gradient(180deg,#9C88FF,#6D55E0)}.pod.d .k{color:#4B36C9}
+.go.up{background:linear-gradient(180deg,#9CF6E8,#18C7B4);box-shadow:0 5px 0 #0B7F72,0 10px 24px rgba(0,0,0,.3);color:#06302B}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.pl{opacity:1}}
+</style>
+
+<div class="app" id="app">
+  <div id="root"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================================
+   FIRST PAYCHECK · WORLD 1 · "THE REAL PRICE"
+   Content lives in CONTENT below. Each level has POOLS of variations and a
+   build(k) function that turns visit number k into one concrete round, so
+   every visit shows different items, prices and people, and the math is
+   always recalculated. To add content, add entries to the pools.
+   ========================================================================= */
+const $=s=>document.querySelector(s);
+const r2=n=>Math.round(n*100)/100;
+const m2=n=>(n<0?'−$':'$')+Math.abs(r2(n)).toFixed(2);
+const m0=n=>(n<0?'−$':'$')+(Number.isInteger(r2(n))?Math.abs(n):Math.abs(r2(n)).toFixed(2));
+const c1=n=>`${(Math.round(n*10)/10).toFixed(1)}¢`;
+const pick=(arr,k,off=0)=>arr[(k+off)%arr.length];
+const TAX=0.06;
+
+/* ---------- host voice lines ----------
+   Each line has an id. Record these in ElevenLabs as <id>.mp3 and list them in AUDIO.
+   Lines with {placeholders} are spoken by the browser voice (numbers change every visit). */
+const HOST_NAME='Rico Price';
+const HOST={
+  hello:['Welcome to THE REAL PRICE! Stores hide extra costs. Your job? Find them!','Lights! Camera! Money! Welcome back to THE REAL PRICE!','It’s showtime! Let’s see if you can beat the price tag!'],
+  intro:['Here’s today’s prize. Looks simple. Is it?','Ooh, look at that! But what’s the REAL price?','Contestant, eyes on the screen. Something’s hiding in here.'],
+  predict:['Make your guess! Drag the slider and lock it in!','What do you think? Go with your gut… or do the math!','Guess time! Closer guesses earn a bonus star!'],
+  choose:['Locked in! Now… what’s your move?','Three choices. One is the best. Pick wisely!','The audience is holding its breath. Choose!'],
+  trap:['OHHH! The price ran away from you!','Bzzzt! That one was a trap! Let’s try again.','So close! Check the details and run it back!'],
+  win:['YES! That’s how you beat the price tag!','Fantastic! The audience goes wild!','Winner, winner! You did the math!'],
+  ok:['Not bad! But there was a better deal hiding.','You made it work. Want to find the best one?','Good choice. A great choice is still out there!'],
+  hint:['Here’s a little help from your host!','Psst… try this.'],
+  boss:['It’s the FINAL ROUND! Plan the party, stay on budget!','Grand prize time! Can you feed everyone and save money?'],
+  done:['World complete! You’re a Real Price champion!']
+};
+const AUDIO={ /* e.g. 'hello_0':'/_blob/abc123' — add ElevenLabs clip URLs here */ };
+
+/* ---------- art ---------- */
+const ART={
+  hoodie:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M58 18c6-6 38-6 44 0l34 24-14 26-14-10v66H52V58L38 68 24 42z" fill="#7C5CFF"/><path d="M60 18c2 22 38 22 40 0" fill="#5B3FD9"/><path d="M66 24c3 12 25 12 28 0" fill="none" stroke="#3E2AA8" stroke-width="4"/><path d="M74 34v18M86 34v18" stroke="#FFDE85" stroke-width="3" stroke-linecap="round"/><rect x="62" y="92" width="36" height="20" rx="6" fill="#5B3FD9"/></svg>',
+  earbuds:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><rect x="40" y="56" width="80" height="62" rx="26" fill="#F6F3FF"/><path d="M40 82h80" stroke="#BDB4EE" stroke-width="3"/><circle cx="80" cy="96" r="4" fill="#18C7B4"/><path d="M54 18a14 14 0 0 1 14 14v6a8 8 0 0 1-8 8h-6z" fill="#FFFFFF"/><rect x="54" y="38" width="8" height="26" rx="4" fill="#FFFFFF"/><path d="M106 18a14 14 0 0 0-14 14v6a8 8 0 0 0 8 8h6z" fill="#FFFFFF"/><rect x="98" y="38" width="8" height="26" rx="4" fill="#FFFFFF"/></svg>',
+  controller:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M44 46h72c16 0 26 14 28 34l4 22c2 12-12 18-20 8l-14-16H46l-14 16c-8 10-22 4-20-8l4-22c2-20 12-34 28-34z" fill="#FF4D8D"/><rect x="40" y="62" width="8" height="24" rx="2" fill="#fff"/><rect x="32" y="70" width="24" height="8" rx="2" fill="#fff"/><circle cx="112" cy="66" r="6" fill="#FFC23D"/><circle cx="124" cy="78" r="6" fill="#18C7B4"/><circle cx="100" cy="78" r="6" fill="#7C5CFF"/></svg>',
+  chips:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M26 14h60l-4 8 4 8-4 8 4 8v62l4 8-4 8H26l4-8-4-8V46l4-8-4-8 4-8z" fill="#FFC23D"/><rect x="36" y="56" width="40" height="30" rx="15" fill="#FF4D8D"/><path d="M98 46h40l-3 6 3 6v46l-3 6 3 6H98l3-6-3-6V58l3-6z" fill="#FFDE85"/><path d="M110 40h40l-3 6 3 6v46l-3 6 3 6h-40l3-6-3-6V52l3-6z" fill="#FFC23D"/></svg>',
+  popcorn:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><circle cx="58" cy="34" r="14" fill="#FFF6DD"/><circle cx="80" cy="26" r="16" fill="#FFF6DD"/><circle cx="102" cy="34" r="14" fill="#FFF6DD"/><circle cx="70" cy="44" r="12" fill="#FFEAB0"/><circle cx="92" cy="44" r="12" fill="#FFEAB0"/><path d="M44 44h72l-10 86H54z" fill="#fff"/><path d="M56 44l6 86M80 44v86M104 44l-6 86" stroke="#FF4D8D" stroke-width="8"/></svg>',
+  juice:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M42 30h36l8 16v80H34V46z" fill="#18C7B4"/><rect x="50" y="18" width="20" height="14" rx="3" fill="#0FA594"/><rect x="40" y="64" width="40" height="30" rx="6" fill="#fff"/><circle cx="60" cy="79" r="9" fill="#FF8A3D"/><path d="M98 64h28v62H98z" fill="#7C5CFF"/><rect x="106" y="54" width="12" height="12" rx="2" fill="#5B3FD9"/><path d="M114 44v12" stroke="#fff" stroke-width="3"/></svg>',
+  shoe:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M16 96c0-12 6-30 14-40 10 6 24 8 32 2l16 18c14 6 40 6 58 10 6 2 8 8 8 14v6H16z" fill="#FF4D8D"/><rect x="14" y="108" width="132" height="12" rx="6" fill="#140E3A"/><path d="M50 68l8 10M60 64l8 10M70 62l8 10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="94" y="18" width="60" height="32" rx="8" fill="#FFC23D"/><text x="124" y="40" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#3B2700">70%?</text></svg>',
+  backpack:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M60 22a20 20 0 0 1 40 0v8H90v-8a10 10 0 0 0-20 0v8H60z" fill="#5B3FD9"/><rect x="40" y="28" width="80" height="102" rx="24" fill="#7C5CFF"/><rect x="54" y="80" width="52" height="38" rx="10" fill="#5B3FD9"/><path d="M54 92h52" stroke="#FFC23D" stroke-width="3"/><rect x="100" y="12" width="54" height="28" rx="8" fill="#FFC23D"/><text x="127" y="32" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="13" fill="#3B2700">SALE</text></svg>',
+  jacket:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M60 16h40l34 22-10 30-12-6v66H48V62l-12 6-10-30z" fill="#18C7B4"/><path d="M80 18v112" stroke="#0B7F72" stroke-width="4"/><path d="M60 16l20 26 20-26" fill="#0FA594"/><rect x="56" y="80" width="16" height="12" rx="3" fill="#0B7F72"/><rect x="88" y="80" width="16" height="12" rx="3" fill="#0B7F72"/></svg>',
+  ticket:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><g transform="rotate(-8 80 70)"><path d="M18 40h124v20a10 10 0 0 0 0 20v20H18V80a10 10 0 0 0 0-20z" fill="#FFC23D"/><path d="M98 42v56" stroke="#3B2700" stroke-width="3" stroke-dasharray="5 5"/><text x="58" y="77" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="20" fill="#3B2700">ADMIT 1</text></g></svg>',
+  coaster:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M10 120C30 40 60 30 80 70s40 10 70-40" fill="none" stroke="#FF4D8D" stroke-width="8" stroke-linecap="round"/><path d="M20 120V96M44 120V58M68 120V62M92 120V84M116 120V60M140 120V40" stroke="#BDB4EE" stroke-width="4"/><rect x="62" y="56" width="22" height="14" rx="4" fill="#FFC23D" transform="rotate(30 73 63)"/></svg>',
+  movie:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><rect x="26" y="34" width="108" height="76" rx="10" fill="#140E3A"/><rect x="34" y="42" width="92" height="60" rx="4" fill="#7C5CFF"/><path d="M70 60v24l20-12z" fill="#fff"/><path d="M26 34l14-18h16L42 34M58 34l14-18h16L74 34M90 34l14-18h16l-14 18" fill="#FFC23D"/></svg>',
+  phone:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><rect x="50" y="6" width="60" height="128" rx="12" fill="#140E3A"/><rect x="56" y="16" width="48" height="104" rx="6" fill="#ECE8FF"/><rect x="62" y="26" width="36" height="20" rx="5" fill="#FF4D8D"/><rect x="62" y="52" width="36" height="20" rx="5" fill="#7C5CFF"/><rect x="62" y="78" width="36" height="20" rx="5" fill="#18C7B4"/><circle cx="118" cy="30" r="14" fill="#C8372B"/><text x="118" y="35" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#fff">3</text></svg>',
+  pizza:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><circle cx="70" cy="74" r="54" fill="#E9A23B"/><circle cx="70" cy="74" r="46" fill="#F7D35E"/><circle cx="52" cy="58" r="7" fill="#C8372B"/><circle cx="84" cy="54" r="7" fill="#C8372B"/><circle cx="62" cy="90" r="7" fill="#C8372B"/><circle cx="90" cy="86" r="7" fill="#C8372B"/><rect x="118" y="52" width="26" height="66" rx="6" fill="#7C5CFF"/><rect x="124" y="40" width="14" height="14" rx="3" fill="#5B3FD9"/></svg>',
+  sub:'<svg class="art" viewBox="0 0 160 140" aria-hidden="true"><path d="M14 72c0-16 14-26 66-26s66 10 66 26z" fill="#E9A23B"/><rect x="14" y="70" width="132" height="10" rx="4" fill="#5DD493"/><rect x="14" y="78" width="132" height="8" fill="#FF8E9E"/><rect x="14" y="84" width="132" height="8" fill="#FFDE85"/><path d="M14 92h132c0 14-14 20-66 20S14 106 14 92z" fill="#E9A23B"/><rect x="104" y="20" width="36" height="22" rx="5" fill="#18C7B4"/></svg>'
+};
+const HOST_SVG=`<svg class="face" viewBox="0 0 72 80" aria-hidden="true"><circle cx="36" cy="34" r="24" fill="#8B5A3C"/><path d="M12 30c0-18 12-26 24-26s26 8 24 26c-4-8-10-12-24-12S16 22 12 30z" fill="#1E1433"/><circle cx="27" cy="34" r="3.2" fill="#140E3A"/><circle cx="45" cy="34" r="3.2" fill="#140E3A"/><path d="M22 27c3-2 7-2 9 0M41 27c3-2 7-2 9 0" stroke="#140E3A" stroke-width="2" stroke-linecap="round" fill="none"/><ellipse class="mouth" cx="36" cy="47" rx="7" ry="4.5" fill="#5A1E2C"/><path d="M14 80c2-12 10-18 22-18s20 6 22 18z" fill="#7C5CFF"/><path d="M28 64l8 6 8-6-8-2z" fill="#FFC23D"/><rect x="54" y="52" width="7" height="22" rx="3" fill="#BDB4EE" transform="rotate(-20 57 63)"/><circle cx="60" cy="50" r="6" fill="#3A2F82"/></svg>`;
+const ICON={
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>',
+  good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  bulb:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+  star:'<svg class="big" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'
+};
+
+/* =========================== CONTENT =========================== */
+/* =========================== TIERS ===========================
+   Every level has three tiers. ROOKIE is the first round. PRO unlocks after
+   finishing Rookie, EXPERT after Pro. Pro and Expert are two-step problems,
+   ask students to TYPE the exact answer, and give fewer hints.          */
+const TIERS={ r:{name:'Rookie',hints:2,typed:false}, p:{name:'Pro',hints:1,typed:true}, e:{name:'Expert',hints:0,typed:true} };
+const TORDER=['r','p','e'];
+HOST.unlock=['New tier unlocked! Think you can handle it?','Ooh, you’re ready for a harder round!'];
+HOST.expert=['Expert round: no hints, exact answers. Good luck!','Experts do the math themselves. Let’s see it!'];
+const shuffleBy=(arr,k)=>{ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=(k*7+i*5+3)%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const ceil=Math.ceil;
+
+/* price calculator: steps run in order; tax is on goods only; shipping checks the goods subtotal */
+function calc(steps){ let goods=0, extra=0; const lines=[];
+  for(const s of steps){
+    if(s.t==='item'){ goods=r2(goods+s.amt); lines.push([s.n,s.amt]); }
+    else if(s.t==='pct'){ const d=r2(goods*s.pct/100); lines.push([s.n,-d,`${m2(goods)} × ${s.pct/100}`,'save']); goods=r2(goods-d); }
+    else if(s.t==='off'){ if(goods>=s.min){ lines.push([s.n,-s.amt,`${m2(goods)} is $${s.min}+ ✓`,'save']); goods=r2(goods-s.amt); } else lines.push([s.n,0,`${m2(goods)} is under $${s.min}, so it doesn’t apply`]); }
+    else if(s.t==='tax'){ const t=r2(goods*TAX); extra=r2(extra+t); lines.push(['Sales tax (6%)',t,`${m2(goods)} × 0.06`,'plus']); }
+    else if(s.t==='ship'){ const free=goods>=s.free; const v=free?0:s.amt; extra=r2(extra+v); lines.push(['Shipping',v,free?`Free: ${m2(goods)} is $${s.free}+`:`${m2(goods)} is under $${s.free}`,v?'plus':'']); }
+  }
+  return {lines,total:r2(goods+extra)}; }
+/* mark best = lowest total among options that work (total ≤ budget, not flagged) */
+function markBest(opts,budget){ const ok=opts.filter(o=>!o.fail&&!o.trap&&(budget==null||o.total<=budget+1e-9)); const min=Math.min(...ok.map(o=>o.total)); opts.forEach(o=>{ if(budget!=null&&o.total>budget+1e-9) o.fail=true; o.best=!o.fail&&!o.trap&&Math.abs(o.total-min)<1e-9; }); return opts; }
+
+/* =========================== CONTENT =========================== */
+const WORLD={n:1,title:'Smart Choices',std:'Maryland Standard 1 · Make informed, responsible decisions'};
+const CONTENT=[
+/* ---- Level 1: tax + shipping (+ discounts, coupons, order of operations) ---- */
+{ id:'l1', title:'The Price That Runs Away', short:'Tax + shipping',
+  pools:{
+    item:[{n:'Cloud Hoodie',art:'hoodie',add:'socks'},{n:'Wireless Earbuds',art:'earbuds',add:'a case'},{n:'Game Controller',art:'controller',add:'grip covers'}],
+    giver:['Grandma','Uncle Dre','Aunt Rosa','your cousin Leo'], store:['SnapShop','ClickCart','ShopZoom'],
+    rp:[45,44,46], pp:[52,54,56], ep:[64.99,69.99,59.99], ship:[6.99,5.99,7.49]},
+  build(k,T){ const P=this.pools, it=pick(P.item,k), g=pick(P.giver,k,1), st=pick(P.store,k,2), cap=s=>s[0].toUpperCase()+s.slice(1);
+    if(T==='r'){ const p=pick(P.rp,k), sh=pick(P.ship,k), A=calc([{t:'item',n:it.n,amt:p},{t:'tax'},{t:'ship',amt:sh,free:50}]), add=r2(50-p), B=calc([{t:'item',n:it.n,amt:p},{t:'item',n:cap(it.add),amt:add},{t:'tax'},{t:'ship',amt:sh,free:50}]), C=calc([{t:'item',n:`${it.n} (mall)`,amt:p-1},{t:'tax'}]);
+      const opts=markBest([{l:`Buy it on ${st}`,p:`$${p}`,...A,trap:'Shipping wasn’t free. You were under $50, so it added '+m2(sh)+'.'},{l:`Add ${m0(add)} ${it.add} for free shipping`,p:'$50',...B},{l:'Take the bus to the mall store',p:`$${p-1}`,...C}],50);
+      return { wallet:50, walletLbl:'Gift card', budget:50,
+        scene:{art:it.art, av:st.slice(0,2).toUpperCase(), from:`${st} ad`, head:`${it.n}: $${p}. FREE shipping*`, body:`${cap(g)} sent you a $50 gift card. The ${it.n.toLowerCase()} is exactly what you wanted.`, fine:`*Free shipping only on orders of $50 or more. Shipping is ${m2(sh)}.`},
+        predict:{q:'What will you REALLY pay at checkout on '+st+'?', min:40, max:60, step:0.5, start:p, answer:A.total, tol:2, unit:'$'},
+        hints:['Read the tiny * under the ad.',`Tax is 6%: $${p} × 0.06. Then add shipping.`], choices:opts }; }
+    if(T==='p'){ const p=pick(P.pp,k), sh=pick(P.ship,k), s=r2(p*0.85), add=ceil(50-s), gift=pick([55,55,58],k), mo=pick([3,1,3],k);
+      const A=calc([{t:'item',n:it.n,amt:p},{t:'pct',n:'Student discount (15%)',pct:15},{t:'tax'},{t:'ship',amt:sh,free:50}]);
+      const B0=calc([{t:'item',n:it.n,amt:p},{t:'pct',n:'Student discount (15%)',pct:15},{t:'item',n:cap(it.add),amt:add},{t:'tax'}]); const B={lines:[...B0.lines,['Shipping',sh,'Add-on items don’t count toward free shipping*','plus']],total:r2(B0.total+sh)};
+      const C=calc([{t:'item',n:`${it.n} (mall, no discount)`,amt:p-mo},{t:'tax'}]);
+      const opts=markBest([{l:`${st} with the student discount`,p:'?',...A},{l:`${st} + add $${add} ${it.add} for free shipping`,p:'?',...B,trap:`Add-on items don’t count toward free shipping. You still paid ${m2(sh)}.`},{l:'Mall store price',p:`$${p-mo}`,...C}],gift);
+      return { wallet:gift, walletLbl:'Gift card', budget:gift,
+        scene:{art:it.art, av:st.slice(0,2).toUpperCase(), from:`${st} ad`, head:`${it.n}: $${p}. Students save 15%!*`, body:`${cap(g)} sent you a $${gift} gift card. The mall sells it for $${p-mo}, no discount. Which costs the least in the end?`, fine:`*Discount comes off first. Free shipping on orders of $50 or more AFTER discounts (before tax), not counting add-on items. Otherwise ${m2(sh)}.`},
+        predict:{q:`Total on ${st} with the student discount (no add-ons)?`, min:40, max:70, step:0.01, start:50, answer:A.total, tol:2, tolPro:0.5, unit:'$'},
+        hints:['Order matters: discount first, then check free shipping, then add tax.',`$${p} × 0.85 = ${m2(s)}. Is that $50 or more?`], choices:opts }; }
+    const p=pick(P.ep,k);
+    const A=calc([{t:'item',n:it.n,amt:p},{t:'pct',n:'Sale: 20% off',pct:20},{t:'off',n:'$10 coupon (expired!)',amt:10,min:99999},{t:'tax'},{t:'ship',amt:5.99,free:50}]);
+    const B=calc([{t:'item',n:it.n,amt:p},{t:'off',n:'$10 coupon',amt:10,min:50},{t:'pct',n:'Sale: 20% off',pct:20},{t:'tax'},{t:'ship',amt:5.99,free:40}]);
+    const C=calc([{t:'item',n:`${it.n} (mall)`,amt:r2(p-7)},{t:'tax'}]);
+    const opts=markBest([{l:'ClickCart: sale first, then coupon',p:'?',...A,trap:'ClickCart’s coupon expired on Nov 15. Today is Nov 16!'},{l:'ShopZoom: coupon first, then sale',p:'?',...B},{l:'Mall store, no deals',p:m2(p-7),...C}],60);
+    return { wallet:60, walletLbl:'Gift card', budget:60,
+      scene:{art:it.art, av:'$$', from:'Two stores, same deals?', head:`${it.n}: ${m2(p)}. 20% off + a $10 coupon!`, body:`You have a $60 gift card. ClickCart takes 20% off FIRST, then the $10 coupon. ShopZoom uses the coupon FIRST, then 20% off. The mall sells it for ${m2(p-7)}.`, fine:'*Today is Nov 16. ClickCart coupon valid through Nov 15. ShopZoom coupon valid through Nov 30. $10 coupons only on orders of $50 or more at that moment. Shipping $5.99: ClickCart free at $50+, ShopZoom free at $40+ (after discounts, before tax).'},
+      predict:{q:'What’s the ShopZoom total?', min:30, max:70, step:0.01, start:50, answer:B.total, tol:2, unit:'$'},
+      hints:['Do each step in order and check the coupon and shipping rules at each step.','—'], choices:opts }; },
+  lesson:{title:'The price tag isn’t what you pay, and the ORDER of discounts matters.', words:[['Sales tax','Extra money added at checkout. Maryland’s is 6%.'],['Fine print','Small words with big rules'],['Order of operations','Which discount comes first changes the total']]},
+  why:'Almost every online order has extra costs and rules. Now you’ll spot them before you tap Buy.'},
+
+/* ---- Level 2: unit price (+ unit conversion, deals, coupons) ---- */
+{ id:'l2', title:'Bigger Isn’t Always Cheaper', short:'Unit price',
+  pools:{
+    r:[{n:'chips',art:'chips',need:18,unit:'oz',big:{oz:18,p:5.49},small:{oz:9,p:2.50},deal:{n:3,p:7.00},range:[15,45,0.5],tol:1},
+       {n:'popcorn',art:'popcorn',need:12,unit:'oz',big:{oz:12,p:4.29},small:{oz:6,p:1.99},deal:{n:3,p:5.49},range:[20,50,0.5],tol:1},
+       {n:'juice',art:'juice',need:64,unit:'fl oz',big:{oz:64,p:3.99},small:{oz:32,p:1.79},deal:{n:3,p:4.99},range:[2,12,0.1],tol:0.3}],
+    p:[{n:'trail mix',art:'chips',need:'32 oz (2 lb)',unit:'oz',opts:[['A 2-lb bag',5.49,32,'2 lb = 32 oz'],['Two 16-oz bags, “$1 off when you buy 2”',4.98,32,'2 × $2.99 − $1'],['A 48-oz club-size bag',7.49,48,'more than you need',[10,'Club prices need a $10 day pass. That’s way over budget.','Club day pass']]],fine:'*Club-size prices require a $10 club day pass.'},
+       {n:'rice',art:'popcorn',need:'64 oz (4 lb)',unit:'oz',opts:[['A 4-lb bag',3.96,64,'4 lb = 64 oz'],['Two 2-lb bags, “buy 2, save 50¢”',4.08,64,'2 × $2.29 − $0.50'],['A 10-lb bag',7.99,160,'more than you need',[10,'The 10-lb price needs a $10 club day pass.','Club day pass']]],fine:'*Bulk bags are sold at the club counter: $10 day pass required.'},
+       {n:'pasta',art:'popcorn',need:'48 oz (3 lb)',unit:'oz',opts:[['Three 1-lb boxes',4.47,48,'3 × $1.49 (1 lb = 16 oz)'],['A 3-lb family pack',4.29,48,'3 lb = 48 oz'],['A 5-lb bulk box',6.49,80,'more than you need',[10,'Bulk prices need a $10 club day pass.','Club day pass']]],fine:'*Bulk boxes require a $10 club day pass.'}],
+    e:[{n:'juice',art:'juice',need:'1 gallon (128 fl oz)',unit:'fl oz',coupon:'$1 off any order of $5.25 or more',fine:'*“2 for $5” requires a purchase of 4 bottles.',opts:[['A 1-gallon jug',4.29,128,'$5.29 − $1 coupon (over $5.25 ✓)'],['Two 64-oz bottles, “2 for $5”',5.00,128,'$5.00 is under $5.25: no coupon',[5,'“2 for $5” means you must buy 4 bottles. You paid $10.','2 more bottles (must buy 4)']],['Two 6-packs of 16.9-oz bottles',7.98,202.8,'2 × $4.49 − $1 coupon']]},
+       {n:'cereal',art:'chips',need:'36 oz',unit:'oz',coupon:'$1 off when you buy 3 boxes of the 12-oz size',fine:'*Club box price shown is the member price. Non-members add $2.',opts:[['Two 18-oz boxes, “buy 1, get 1 50% off”',6.74,36,'$4.49 + $2.25'],['One 36-oz club box',6.99,36,'no deal',[2,'The $6.99 price is for members. Non-members pay $2 more.','Non-member charge']],['Three 12-oz boxes at $2.50',6.50,36,'3 × $2.50 − $1 coupon']]},
+       {n:'granola bars',art:'chips',need:'24 bars',unit:'bar',coupon:'none',fine:'*30-pack price shown after a $10 mail-in rebate.',opts:[['Two 12-packs at $5.49',10.98,24,'2 × $5.49'],['One 30-pack at $11.99',11.99,30,'6 more than you need',[10,'$11.99 was the price AFTER a $10 mail-in rebate. You pay $21.99 today.','Before the mail-in rebate']],['Three 8-packs, “3 for $9”',9.00,24,'deal price']]}]},
+  build(k,T){
+    if(T==='r'){ const s=pick(this.pools.r,k), f=pick([['Jada','J','Sleepover tonight!'],['Marcus','M','Movie night at my place!'],['Priya','P','Game day Saturday!']],k,1);
+      const uBig=s.big.p/s.big.oz*100, uSmall=s.small.p/s.small.oz*100, dealOz=s.deal.n*s.small.oz, uDeal=s.deal.p/dealOz*100, two=r2(s.small.p*2);
+      const opts=[{l:`Big pack, ${s.big.oz} ${s.unit}`,p:m2(s.big.p),lines:[[`Big pack, ${s.big.oz} ${s.unit}`,s.big.p],[`Per ${s.unit}`,null,`${m2(s.big.p)} ÷ ${s.big.oz} = ${c1(uBig)}`]],total:s.big.p},
+        {l:`Two ${s.small.oz}-${s.unit} packs, ${m2(s.small.p)} each`,p:m2(two),lines:[[`2 × ${s.small.oz}-${s.unit} packs`,two,`2 × ${m2(s.small.p)}`],[`Per ${s.unit}`,null,`${m2(s.small.p)} ÷ ${s.small.oz} = ${c1(uSmall)}`]],total:two},
+        {l:`“${s.deal.n} for ${m0(s.deal.p)}” ${s.small.oz}-${s.unit} packs`,p:m2(s.deal.p),lines:[[`${s.deal.n} packs (${dealOz} ${s.unit})`,s.deal.p,`You needed ${s.need}`],['FreshCard sign-up',5,'Deal price is for card members only*','plus'],[`Per ${s.unit}`,null,`${m2(s.deal.p)} ÷ ${dealOz} = ${c1(uDeal)}`]],total:r2(s.deal.p+5),trap:'The deal price needs a FreshCard, and that costs $5 to join.'}];
+      markBest(opts,10);
+      return { wallet:10, walletLbl:'Snack money', budget:10,
+        scene:{art:s.art, av:f[1], from:f[0], head:f[2], body:`Can you grab ${s.n}? We need ${s.need} ${s.unit} for everybody. You have $10.`, fine:'*Multi-buy deals are for FreshCard members only. Joining costs $5.'},
+        predict:{q:`How much does ONE ${s.unit==='oz'?'ounce':'fluid ounce'} cost in the big ${s.big.oz}-${s.unit} pack (${m2(s.big.p)})?`, min:s.range[0], max:s.range[1], step:s.range[2], start:Math.round((s.range[0]+s.range[1])/2), answer:Math.round(uBig*10)/10, tol:s.tol, unit:'¢'},
+        hints:[`Look at the ${s.unit}, not just the price.`,`Price ÷ ${s.unit} = the cost of one ${s.unit}. Then compare.`], choices:opts }; }
+    const s=pick(T==='p'?this.pools.p:this.pools.e,k), budget=T==='p'?10:12;
+    const opts=s.opts.map(([l,tot,qty,note,tr])=>({l,p:'?',total:r2(tot+(tr?tr[0]:0)),per:tot/qty*100,trap:tr?tr[1]:undefined,lines:[[l,tot,note],...(tr?[[tr[2],tr[0],'Hidden in the fine print*','plus']]:[]),[`Per ${s.unit}`,null,`${m2(tot)} ÷ ${qty} = ${c1(tot/qty*100)}`]]}));
+    markBest(opts,budget);
+    const a=opts[0];
+    return { wallet:budget, walletLbl:'Snack money', budget,
+      scene:{art:s.art, av:'🛒', from:'Shopping list', head:`Buy ${s.need} of ${s.n}`, body:`You have $${budget}. Get exactly what you need for the LEAST money.${s.coupon&&s.coupon!=='none'?` Coupon: ${s.coupon}.`:''}`, fine:s.fine},
+      predict:{q:`What does ONE ${s.unit} cost with “${a.l}”? (in cents)`, min:0, max:60, step:0.1, start:10, answer:Math.round(a.per*10)/10, tol:1, tolPro:0.2, unit:'¢'},
+      hints:['Change pounds to ounces first: 1 lb = 16 oz. Then price ÷ amount.','—'], choices:opts }; },
+  lesson:{title:'Compare the unit price, then buy only what you need.', words:[['Unit price','The price for one ounce, one item or one pound'],['1 pound','16 ounces'],['1 gallon','128 fluid ounces']]},
+  why:'Comparing unit prices saves real money on groceries, whether you’re shopping for yourself or helping your family.'},
+
+/* ---- Level 3: percent off (+ stacked discounts, markup tricks) ---- */
+{ id:'l3', title:'“UP TO 70% OFF!”', short:'Percent off',
+  pools:{ r:[{n:'sneakers',art:'shoe',p:90,sign:20,coup:30},{n:'backpack',art:'backpack',p:60,sign:10,coup:25},{n:'jacket',art:'jacket',p:80,sign:15,coup:30}],
+    p:[{n:'sneakers',art:'shoe',p:80,c:[40,5]},{n:'jacket',art:'jacket',p:120,c:[60,8]},{n:'backpack',art:'backpack',p:60,c:[28,4]}],
+    e:[{n:'headphones',art:'shoe',p:60,up:25,off:25,alt:[30,8]},{n:'video game',art:'backpack',p:40,up:20,off:20,alt:[25,6]},{n:'bike',art:'jacket',p:100,up:50,off:40,alt:[5,4]}]},
+  build(k,T){
+    if(T==='r'){ const it=pick(this.pools.r,k), st=pick([['KickStore','KS','UP TO 70% OFF!'],['MegaMart','MM','UP TO 60% OFF EVERYTHING*!'],['StyleHub','SH','SALE: UP TO 75% OFF!']],k,1), N=it.n[0].toUpperCase()+it.n.slice(1);
+      const A={lines:[[N,it.p],[`${it.sign}% off`,0,'Not on sale: new arrivals are excluded*']],total:it.p}, A0=calc([{t:'item',n:N,amt:it.p},{t:'pct',n:`${it.sign}% off`,pct:it.sign}]), B={lines:[[`${N} online`,r2(it.p*(1-it.sign/100)+3),'No discount']],total:r2(it.p*(1-it.sign/100)+3)}, C=calc([{t:'item',n:N,amt:it.p},{t:'pct',n:`${it.coup}% coupon`,pct:it.coup}]);
+      const opts=markBest([{l:`Buy at ${st[0]} (${it.sign}% off)`,p:'?',...A,trap:`Yours is a new arrival, and the sale excludes new arrivals. You paid the full $${it.p}.`},{l:'Order online at the flat price',p:m0(B.total),...B},{l:`Last season’s color + ${it.coup}% coupon`,p:'?',...C}],100);
+      return { wallet:100, walletLbl:'Saved', budget:100,
+        scene:{art:it.art, av:st[1], from:`${st[0]} sign`, head:st[2], body:`The ${it.n} you want cost $${it.p}. The tag on yours says ${it.sign}% off.`, fine:'*Sale excludes new arrivals (look for the green NEW sticker). Yours has one.'},
+        predict:{q:`If the ${it.sign}% off applied, what would the ${it.n} cost at ${st[0]}?`, min:0, max:it.p, step:1, start:Math.round(it.p*0.3), answer:A0.total, tol:3, unit:'$'},
+        hints:['“Up to” means only a few things get the big discount. And read the details!',`Find the discount: $${it.p} × ${it.sign/100}. Subtract it from $${it.p}.`], choices:opts, note:'Prices before tax.' }; }
+    if(T==='p'){ const it=pick(this.pools.p,k), N=it.n[0].toUpperCase()+it.n.slice(1);
+      const A=calc([{t:'item',n:N,amt:it.p},{t:'pct',n:'30% off',pct:30},{t:'pct',n:'Extra 20% off at the register',pct:20}]), B0=calc([{t:'item',n:N,amt:it.p},{t:'pct',n:'45% off',pct:45}]), B={lines:[...B0.lines,['Shipping (online only)',9.99,'Hidden in the fine print*','plus']],total:r2(B0.total+9.99)}, C={lines:[[`${N} (clearance site)`,it.c[0]],['Shipping',it.c[1],null,'plus']],total:r2(it.c[0]+it.c[1])};
+      const opts=markBest([{l:'Store A: 30% off + extra 20% off',p:'?',...A},{l:'Store B: 45% off',p:'?',...B,trap:'The 45% deal is online only, with $9.99 shipping.'},{l:`Clearance site: $${it.c[0]} + $${it.c[1]} shipping`,p:'?',...C}],it.p);
+      return { wallet:it.p, walletLbl:'Budget', budget:it.p,
+        scene:{art:it.art, av:'%', from:'Three deals', head:`${N}: $${it.p}. Which deal is best?`, body:`Store A: 30% off, then an EXTRA 20% off at the register. Store B: 45% off. Clearance site: $${it.c[0]} plus $${it.c[1]} shipping.`, fine:'*Store B: 45% off is for online orders only. Shipping $9.99.'},
+        predict:{q:'What’s the price at Store A?', min:0, max:it.p, step:0.01, start:it.p/2, answer:A.total, tol:2, tolPro:0.5, unit:'$'},
+        hints:['30% then 20% is NOT 50%. The second discount is taken from the NEW price.','—'], choices:opts, note:'Prices before tax.' }; }
+    const it=pick(this.pools.e,k), N=it.n[0].toUpperCase()+it.n.slice(1), was=r2(it.p*(1+it.up/100));
+    const A0=calc([{t:'item',n:`“Was” price`,amt:was},{t:'pct',n:`${it.off}% off`,pct:it.off}]), A={lines:[...A0.lines,['Rewards membership',15,'Sale price is members-only*','plus']],total:r2(A0.total+15)}, B=calc([{t:'item',n:N,amt:it.p},{t:'pct',n:'5% off',pct:5}]), C=calc([{t:'item',n:`Last year’s ${it.n}`,amt:it.p},{t:'pct',n:`${it.alt[0]}% off`,pct:it.alt[0]},{t:'item',n:'Shipping',amt:it.alt[1]}]);
+    const opts=markBest([{l:`Store A: “WAS ${m0(was)}, now ${it.off}% OFF!”`,p:'?',...A,trap:'The sale price is for Rewards members only. Joining costs $15.'},{l:'Store B: 5% off the regular price',p:'?',...B},{l:`Last year’s model: ${it.alt[0]}% off${it.alt[1]?` + $${it.alt[1]} shipping`:''}`,p:'?',...C}],it.p*1.2);
+    return { wallet:Math.round(it.p*1.2), walletLbl:'Budget', budget:it.p*1.2,
+      scene:{art:it.art, av:'?!', from:'Price detective', head:`Last week: ${N} for $${it.p}.`, body:`Today Store A’s tag says “WAS ${m0(was)}! NOW ${it.off}% OFF!” Store B sells it for $${it.p} with 5% off. Last year’s model is ${it.alt[0]}% off $${it.p}${it.alt[1]?` plus $${it.alt[1]} shipping`:''}.`, fine:'*Store A sale prices are for Rewards members only ($15 a year).'},
+      predict:{q:'What’s Store A’s “sale” price, before any fees?', min:0, max:Math.round(was), step:0.01, start:10, answer:A0.total, tol:2, unit:'$'},
+      hints:['Some stores raise the price first, then put it “on sale.”','—'], choices:opts, note:'Prices before tax.' }; },
+  lesson:{title:'Big signs pull you in. Do the math for YOUR item.', words:[['Discount','Money taken off the price'],['Stacked discounts','Each one comes off the NEW price, so 30% + 20% ≠ 50%'],['Fake sale','A price raised first, then marked “off”']]},
+  why:'Stores use big signs and “was” prices to get you in the door. Doing the math yourself means nobody fools you.'},
+
+/* ---- Level 4: opportunity cost (+ fees, rounding up, time cost) ---- */
+{ id:'l4', title:'The Trade-Off', short:'Opportunity cost',
+  pools:{ event:[{n:'concert',art:'ticket',full:30,half:15,halfName:'cheaper lawn seats',head:'Concert Saturday?? 🎶'},{n:'theme park',art:'coaster',full:40,half:20,halfName:'a half-day pass',head:'Theme park this weekend! 🎢'},{n:'movie + snacks',art:'movie',full:20,half:10,halfName:'the matinee, no snacks',head:'Movies Friday? 🍿'}],
+    friend:[['Maya','M'],['Andre','A'],['Sofia','S']], goal:['headphones','skateboard','art tablet'], save:[12,15,9], rate:[14,12,15]},
+  build(k,T){ const e=pick(this.pools.event,k), f=pick(this.pools.friend,k,2), g=pick(this.pools.goal,k,1), wk=n=>`${n} week${n===1?'':'s'}`, hr=n=>`${n} hour${n===1?'':'s'}`;
+    if(T==='r'){ const w=e.full/10, wh=e.half/10, ff=r2(e.full*1.2), wf=ceil(ff/10), hf=r2(e.half*1.2), whf=ceil(hf/10);
+      const opts=[{l:`Go to the ${e.n}`,p:`$${e.full}`,trap:`A 20% service fee made it ${m2(ff)}. That’s ${wk(wf)} of saving, and your trip is in ${wk(w)}!`,lines:[['Saved',150],['Ticket',-e.full,null,'minus'],['Service fee (20%)',-r2(ff-e.full),'Added at checkout*','minus'],['Wait',null,`${m2(ff)} ÷ $10 a week → ${wk(wf)}`]],total:wk(wf),tl:'Extra wait',spend:ff},
+        {l:`Skip it, buy the ${g} now`,p:'$150',best:true,banner:`${g[0].toUpperCase()+g.slice(1)} today! You missed the fun.`,lines:[['Saved',150],[g,-150,null,'minus']],total:'0 weeks',tl:'Extra wait',spend:150},
+        {l:`Go, but get ${e.halfName} ($${e.half})`,p:`$${e.half}`,best:true,banner:`Some fun, and the ${g} is ready in time (${wk(whf)}).`,lines:[['Saved',150],['Cheaper option',-e.half,null,'minus'],['Service fee (20%)',-r2(hf-e.half),'Added at checkout*','minus'],['Wait',null,`${m2(hf)} ÷ $10 a week → ${wk(whf)}`]],total:wk(whf),tl:'Extra wait',spend:hf}];
+      return { wallet:150, walletLbl:'Saved',
+        scene:{art:e.art, av:f[1], from:f[0], head:e.head, body:`It costs $${e.full}. You just saved $150 for a $150 ${g}, and you need it for a trip in ${wk(w)}. You save $10 a week.`, fine:'*All tickets have a 20% service fee added at checkout.'},
+        predict:{q:`If you go, how many MORE weeks until you can buy the ${g}?`, min:0, max:6, step:0.5, start:1, answer:w, tol:0, unit:'wk'},
+        hints:['How much would you need to earn back?','Money spent ÷ $10 a week = weeks you wait.'], choices:opts }; }
+    const sv=pick(this.pools.save,k), fee=x=>r2(x*1.15), full=fee(e.full), half=fee(e.half), wF=ceil(full/sv), wH=ceil(half/sv), pi4=r2(full+5);
+    if(T==='p'){ const opts=[{l:`Go: $${e.full} + 15% ticket fee`,p:'?',best:true,banner:`Fun! But the fee made it ${m2(full)}: ${wk(wF)} of saving.`,lines:[['Ticket',e.full],['Service fee (15%)',r2(full-e.full),`$${e.full} × 0.15`,'plus'],['Weeks to earn it back',null,`${m2(full)} ÷ $${sv} = ${Math.round(full/sv*100)/100} → round UP to ${wF}`]],total:wk(wF),tl:'Extra wait',spend:full},
+        {l:`Go with ${e.halfName} + 15% fee`,p:'?',best:true,banner:`Less fun, less wait: ${wk(wH)}.`,lines:[['Ticket',e.half],['Service fee (15%)',r2(half-e.half),`$${e.half} × 0.15`,'plus'],['Weeks',null,`${m2(half)} ÷ $${sv} → round UP to ${wH}`]],total:wk(wH),tl:'Extra wait',spend:half},
+        {l:'Go now with a pay-in-4 app ($5 fee)',p:'?',trap:`Your payday comes after the 2nd due date: $10 late fee on top of the $5. That’s ${m2(pi4+10)} for one night.`,lines:[['Ticket + fee',full],['App fee',5,null,'plus'],['Weeks',null,`${m2(pi4)} ÷ $${sv} → round UP to ${ceil(pi4/sv)}`]],total:wk(ceil(pi4/sv)),tl:'Extra wait',spend:pi4},
+        {l:`Skip it, buy the ${g} now`,p:'$150',best:true,banner:'No fees, no wait. Just no concert.',lines:[['Saved',150],[g,-150,null,'minus']],total:'0 weeks',tl:'Extra wait',spend:150}];
+      return { wallet:150, walletLbl:'Saved',
+        scene:{art:e.art, av:f[1], from:f[0], head:e.head, body:`Tickets are $${e.full}, plus a 15% service fee. You have exactly $150 for a $150 ${g}. You save $${sv} a week.`, fine:'*Pay-in-4: payments due every 2 weeks. Missed payment: $10 late fee. (Your payday is every 3 weeks.)'},
+        predict:{q:`If you go (full ticket + fee), how many WHOLE weeks until you can buy the ${g} again?`, min:0, max:10, step:1, start:1, answer:wF, tol:0, unit:'wk'},
+        hints:['Add the 15% fee first. Then divide by your weekly savings, and round UP. A partial week still counts as a week.','—'], choices:opts }; }
+    const rt=pick(this.pools.rate,k), hF=ceil(full/rt);
+    const opts=[{l:`Go, and babysit extra hours to pay for it`,p:'?',trap:`Tickets must be paid TODAY, but babysitting pays next Friday. You’d have to borrow from your ${g} money anyway.`,lines:[['Ticket + 15% fee',full,`$${e.full} × 1.15`],['Babysitting pay',null,`$${rt} an hour`],['Hours needed',null,`${m2(full)} ÷ $${rt} = ${Math.round(full/rt*100)/100} → ${hF} hours`]],total:hr(hF),tl:'Time cost',spend:0},
+      {l:'Go, and wait to rebuild your savings',p:'?',best:true,banner:`Your ${g} waits ${wk(wF)}.`,lines:[['Ticket + 15% fee',full],['Weeks',null,`${m2(full)} ÷ $${sv} → round UP to ${wF}`]],total:wk(wF),tl:'Time cost',spend:full},
+      {l:'Go now with a pay-in-4 app ($5 fee)',p:'?',trap:`Pay-in-4 adds $5, and a missed payment adds $10. That’s ${m2(pi4+10)}.`,lines:[['Ticket + fee',full],['App fee',5,null,'plus']],total:pi4,tl:'Cost',spend:pi4},
+      {l:`Skip it, buy the ${g} now`,p:'$150',best:true,banner:'Simple and free. Sometimes skipping is the right call.',lines:[['Saved',150],[g,-150,null,'minus']],total:'0 hours',tl:'Time cost',spend:150}];
+    return { wallet:150, walletLbl:'Saved',
+      scene:{art:e.art, av:f[1], from:f[0], head:e.head, body:`Tickets: $${e.full} + 15% fee. You have $150 for a $150 ${g}. You save $${sv} a week, OR you can babysit extra for $${rt} an hour.`, fine:'*Tickets must be paid today. Babysitting pays every Friday. Today is Monday.'},
+      predict:{q:'How many WHOLE hours of babysitting would pay for the full ticket + fee?', min:0, max:10, step:1, start:1, answer:hF, tol:0, unit:'h'},
+      hints:['—','—'], choices:opts }; },
+  lesson:{title:'Every “yes” is a “no” to something else, including your time.', words:[['Opportunity cost','What you give up when you choose'],['Service fee','Extra money added to a ticket'],['Round up','A partial week or hour still counts']]},
+  why:'There’s no single right answer. Knowing the real cost in money AND time lets you pick what matters most.'},
+
+/* ---- Level 5: subscriptions (+ annual plans, sharing, trials, price hikes) ---- */
+{ id:'l5', title:'Little Things Add Up', short:'Monthly costs',
+  pools:{ r:[[['Music',5.99],['Game pass',9.99],['Avatar club',4.99]],[['Video streaming',7.99],['Cloud storage',2.99],['Sticker club',3.99]],[['Game pass',9.99],['Music',5.99],['Comic app',3.99]]],
+    p:[{mo:5.99,yr:59.99,fam:16.99,ppl:4,other:[['Game pass',9.99],['Avatar club',4.99]]},{mo:10.99,yr:109.99,fam:16.99,ppl:3,other:[['Game pass',9.99],['Cloud storage',2.99]]},{mo:7.99,yr:79.99,fam:19.99,ppl:5,other:[['Sticker club',3.99],['Comic app',3.99]]}],
+    e:[{P:12.99,ad:4.99,yr:119.99},{P:9.99,ad:3.99,yr:89.99},{P:14.99,ad:5.99,yr:139.99}]},
+  build(k,T){
+    if(T==='r'){ const s=pick(this.pools.r,k), mo=r2(s.reduce((a,x)=>a+x[1],0)), yr=r2(mo*12), keep=s[0], ky=r2(keep[1]*12);
+      const hk=r2(s[1][1]+5), yrH=r2(yr+5*11);
+      const opts=[{l:'Keep all three',p:`${m2(mo)}/mo`,trap:`${s[1][0]} goes up $5 next month (it was in the email). That’s ${m2(yrH)} a year.`,lines:[['Each month',mo,s.map(x=>m2(x[1])).join(' + ')],['Months',null,'× 12'],[`${s[1][0]} price hike`,r2(5*11),'$5 more for 11 months*','plus']],total:yrH,tl:'Per year'},
+        {l:`Keep ${keep[0].toLowerCase()}, cancel the other two`,p:`${m2(keep[1])}/mo`,best:true,banner:`Smart! You keep what you use and save ${m2(yr-ky)}.`,lines:[[`${keep[0]} each month`,keep[1]],['Months',null,'× 12'],['You save',r2(yr-ky),`${m2(yr)} − ${m2(ky)}`,'save']],total:ky,tl:'Per year'},
+        {l:'Cancel all three',p:'$0',banner:`You saved the most, but lost the ${keep[0].toLowerCase()} you love.`,lines:[['Each month',0],['You save',yr,null,'save']],total:0,tl:'Per year'}];
+      return { wallet:null, scene:{art:'phone', av:'📱', from:'Your phone', head:'3 subscriptions renew this month', body:`${s.map(x=>`${x[0]} ${m2(x[1])}`).join(' · ')}. You use ${keep[0].toLowerCase()} every day. The other two? Almost never.`, fine:`*Email from ${s[1][0]}: “Starting next month, your price goes up by $5.”`},
+        predict:{q:'How much do all three cost in ONE year?', min:50, max:400, step:5, start:100, answer:yr, tol:20, unit:'$'},
+        hints:['How many months are in a year?','Add the three prices, then × 12.'], choices:opts }; }
+    if(T==='p'){ const s=pick(this.pools.p,k), oth=r2(s.other.reduce((a,x)=>a+x[1],0)), allMo=r2((s.mo+oth)*12), annual=s.yr, fam=r2(s.fam/s.ppl*12), save=r2(s.mo*12-s.yr);
+      const opts=[{l:'Keep everything, pay monthly',p:'?',total:allMo,lines:[['Music monthly',r2(s.mo*12),`${m2(s.mo)} × 12`],['Other two',r2(oth*12),`${m2(oth)} × 12`]]},
+        {l:'Music on the yearly plan, cancel the rest',p:'?',total:r2(annual+9.99),trap:'The yearly plan has a $9.99 activation fee.',lines:[['Yearly music plan',annual,`vs. ${m2(s.mo*12)} monthly`],['Activation fee',9.99,'In the fine print*','plus']]},
+        {l:`Split a family plan with ${s.ppl-1} cousins, cancel the rest`,p:'?',total:fam,lines:[['Family plan',r2(s.fam*12),`${m2(s.fam)} × 12`],['Your share',fam,`÷ ${s.ppl} people`]]}];
+      markBest(opts); opts.forEach(o=>{ o.tl='Per year'; o.banner=o.best?`Cheapest way to keep your music: ${m2(o.total)} a year.`:`That’s ${m2(o.total-Math.min(...opts.map(x=>x.total)))} more than the best plan.`; });
+      return { wallet:null, scene:{art:'phone', av:'📱', from:'Your phone', head:'Time to rethink your subscriptions', body:`Music: ${m2(s.mo)}/month OR ${m2(s.yr)}/year. ${s.other.map(x=>`${x[0]} ${m2(x[1])}/month`).join(', ')} (you rarely use these). Your cousins want to split a ${s.ppl}-person family music plan: ${m2(s.fam)}/month total.`, fine:'*Yearly plans include a one-time $9.99 activation fee.'},
+        predict:{q:'Before any fees, how much does the YEARLY music plan save compared with paying monthly for a year?', min:0, max:40, step:0.01, start:5, answer:save, tol:2, tolPro:0.5, unit:'$'},
+        hints:['Monthly price × 12, then subtract the yearly price.','—'], choices:opts }; }
+    const s=pick(this.pools.e,k), hike=r2(s.P*1.2), prem=r2(5*s.P+6*hike), adp=r2(11*s.ad), yr=s.yr;
+    const opts=[{l:'Keep premium after the free month',p:'?',total:prem,trap:'The price jumps 20% after month 6. The fine print said so.',lines:[['Month 1','0','Free trial'],['Months 2–6',r2(5*s.P),`5 × ${m2(s.P)}`],['Months 7–12 (+20%)',r2(6*hike),`6 × ${m2(hike)}`]].map(x=>x[1]==='0'?[x[0],0,x[2]]:x)},
+      {l:'Switch to the ad-supported plan after the trial',p:'?',total:adp,lines:[['Month 1',0,'Free trial'],['Months 2–12',adp,`11 × ${m2(s.ad)}`]]},
+      {l:'Pay for a full year upfront',p:'?',total:yr,lines:[['Yearly plan',yr,'Locked price, no hike']]}];
+    markBest(opts); opts.forEach(o=>{ o.tl='First year'; o.banner=o.best?`Smart: ${m2(o.total)} for the year. You watch on weekends, ads are fine.`:`That costs ${m2(o.total-Math.min(...opts.map(x=>x.total)))} more than the cheapest plan.`; });
+    return { wallet:null, scene:{art:'phone', av:'📺', from:'StreamMax', head:'FREE for 30 days!*', body:`Then ${m2(s.P)}/month. You only watch on weekends. There’s also an ad-supported plan for ${m2(s.ad)}/month, or ${m2(s.yr)} for a full year upfront.`, fine:'*After 6 months, the premium price goes up 20%.'},
+      predict:{q:'If you keep PREMIUM, what’s your total for the first 12 months? (Read the fine print!)', min:0, max:250, step:0.01, start:50, answer:prem, tol:5, tolPro:1, unit:'$'},
+      hints:['—','—'], choices:opts }; },
+  lesson:{title:'Small monthly costs become big yearly costs. Read the plan rules.', words:[['Subscription','A charge that repeats every month'],['Free trial','Free at first, then it charges you automatically'],['Annual plan','Pay once for a year, often cheaper']]},
+  why:'Phone plans, apps and streaming charge every month. Spotting them, and the price hikes, keeps your money for what you care about.'},
+
+/* ---- Boss ---- */
+{ id:'boss', boss:true, title:'The Final Round', short:'Party planner',
+  pools:{
+    r:[{art:'pizza',who:['Ms. Rivera, your teacher','MR'],head:'Plan our class party!',budget:60,keep:15,body:'10 people. Everyone gets 2 slices and 1 drink. Budget: $60, and 6% tax is added. Whatever is left goes to our class trip fund!',
+        need:[['Slices','s',20],['Cups','c',10]],
+        items:[{id:'large',name:'Large pizza',sub:'8 slices',price:12,s:8},{id:'deal',name:'Party deal',sub:'2 large pizzas + a two-liter (8 cups)',price:25,s:16,c:8},{id:'soda',name:'Two-liter drink',sub:'8 cups',price:2.5,c:8},{id:'cans',name:'12-pack of cans',sub:'12 cups',price:6,c:12},{id:'cake',name:'“Today only” fancy cake',sub:'Not on the list…',price:22,trap:true}],
+        hints:['10 people × 2 slices = 20 slices. 10 drinks = 10 cups.','Compare the price per slice. The party deal includes a drink!']},
+       {art:'sub',who:['Coach Taylor','CT'],head:'Snacks for the team party!',budget:50,keep:5,body:'12 players. Everyone gets 1 sandwich and 1 drink. Budget: $50, and 6% tax is added. Leftover money buys new soccer balls!',
+        need:[['Sandwiches','s',12],['Drinks','c',12]],
+        items:[{id:'platter',name:'Sandwich platter',sub:'6 sandwiches',price:18,s:6},{id:'single',name:'Single sandwich',sub:'1 sandwich',price:4,s:1},{id:'combo',name:'Team combo',sub:'6 sandwiches + 12 drinks',price:26,s:6,c:12},{id:'water',name:'12-pack of water',sub:'12 drinks',price:4,c:12},{id:'juice',name:'8-pack of juice',sub:'8 drinks',price:5,c:8},{id:'cookie',name:'“Today only” giant cookie',sub:'Not on the list…',price:15,trap:true}],
+        hints:['12 players: 12 sandwiches and 12 drinks.','Price per sandwich: platter $18 ÷ 6 = $3. Compare it with the others.']}],
+    p:[{art:'pizza',who:['Ms. Rivera, your teacher','MR'],head:'A bigger class party!',budget:60,body:'14 people, 2 slices each, and 3 are vegetarian (they need at least 6 cheese slices). 1 drink each. Budget: $60. Coupon: 10% off orders of $50 or more (before tax). Then 6% tax.',
+        need:[['Slices','s',28],['Cheese','v',6],['Cups','c',14]], coupon:{type:'pct',pct:10,min:50},
+        items:[{id:'pep',name:'Large pepperoni',sub:'8 slices',price:13,s:8},{id:'cheese',name:'Large cheese',sub:'8 cheese slices',price:11,s:8,v:8},{id:'deal',name:'Party deal',sub:'2 large pepperoni + a two-liter (8 cups)',price:27,s:16,c:8},{id:'soda',name:'Two-liter drink',sub:'8 cups',price:2.5,c:8},{id:'cans',name:'12-pack of cans',sub:'12 cups',price:6,c:12},{id:'cake',name:'“Today only” fancy cake',sub:'Not on the list…',price:22,trap:true}],
+        hints:['28 slices, at least 6 cheese, 14 cups. Then check: does your subtotal reach $50 for the coupon?','—']}],
+    e:[{art:'pizza',who:['Principal Grant','PG'],head:'Plan the whole grade’s party!',budget:85,body:'20 people, 2 slices each. 5 are vegetarian (at least 10 cheese or veggie slices). 1 drink each. Budget: $85 with tax. Coupon: $15 off orders of $90 or more (before tax). Then 6% tax.',
+        need:[['Slices','s',40],['Veggie','v',10],['Cups','c',20]], coupon:{type:'off',amt:15,min:90},
+        items:[{id:'pep',name:'Large pepperoni',sub:'8 slices',price:13,s:8},{id:'cheese',name:'Large cheese',sub:'8 cheese slices',price:11,s:8,v:8},{id:'veg',name:'Large veggie',sub:'8 veggie slices',price:14,s:8,v:8},{id:'deal',name:'Party deal',sub:'2 large pepperoni + a two-liter (8 cups)',price:27,s:16,c:8},{id:'soda',name:'Two-liter drink',sub:'8 cups',price:2.5,c:8},{id:'cans',name:'12-pack of cans',sub:'12 cups',price:6,c:12},{id:'cake',name:'“Today only” fancy cake',sub:'Not on the list…',price:22,trap:true}],
+        hints:['—','—']}]},
+  build(k,T){ const P=pick(this.pools[T],k);
+    const its=P.items.filter(i=>!i.trap); let best=-1, bestCart=null; const q=new Array(its.length).fill(0);
+    (function rec(i){ if(i===its.length){ const c={}; its.forEach((it,j)=>c[it.id]=q[j]); const t=partyT(P,c); if(t.ok&&t.tot<=P.budget&&t.left>best){ best=t.left; bestCart=c; } return; } for(let n=0;n<=5;n++){ q[i]=n; rec(i+1);} q[i]=0; })(0);
+    const keep=T==='r'?P.keep:T==='p'?Math.floor(best-2):r2(best-0.5);
+    return { wallet:P.budget, walletLbl:'Budget', scene:{art:P.art, av:P.who[1], from:P.who[0], head:P.head, body:P.body}, party:{...P,keep}, best, hints:P.hints }; },
+  lesson:{title:'Plan first: what you need, the best deal, coupons, then tax.', words:[['Budget','A plan for how to spend money'],['Per item','Price ÷ how many you get, to compare deals'],['Coupon threshold','Sometimes spending a bit more unlocks a bigger discount']]},
+  why:'Planning a budget for a group is what event planners, coaches and families do every week.'}
+];
+/* party math shared by the boss and its brute-force solver */
+function partyT(P,cart){ let sub=0,trap=0; const got={s:0,v:0,c:0}; P.items.forEach(it=>{ const q=cart[it.id]||0; sub+=q*it.price; got.s+=q*(it.s||0); got.v+=q*(it.v||0); got.c+=q*(it.c||0); if(it.trap) trap+=q; }); sub=r2(sub);
+  let disc=0; if(P.coupon&&sub>=P.coupon.min) disc=P.coupon.type==='pct'?r2(sub*P.coupon.pct/100):P.coupon.amt;
+  const tax=r2((sub-disc)*TAX), tot=r2(sub-disc+tax); const ok=P.need.every(([l,key,n])=>got[key]>=n);
+  return {sub,disc,tax,tot,got,trap,ok,left:r2(P.budget-tot)}; }
+
+/* =========================== STATE =========================== */
+const KEY='fp-w1-progress', RKEY='fp-w1-rotation', PKEY='fp-prefs';
+let prog={}, rot={}, PREFS={size:'m',easy:false,sound:true,voice:false};
+try{prog=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+try{rot=JSON.parse(localStorage.getItem(RKEY))||{};}catch(e){}
+try{PREFS={...PREFS,...(JSON.parse(localStorage.getItem(PKEY))||{})};}catch(e){}
+for(const id in prog){ if(prog[id]&&prog[id].stars!=null&&prog[id].r==null) prog[id]={r:prog[id].stars}; }  /* migrate old saves */
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let view='world', li=0, L=null, tier='r', ph='scene', guess=null, choice=null, fails=0, firstTry=true, hintN=0, fineOpen=false, cart={}, timers=[], hostLine='', hostId='', lastWallet=null, justUnlocked=null;
+const later=(fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); };
+const clearT=()=>{ timers.forEach(clearTimeout); timers=[]; };
+const unlocked=i=>i===0||prog[CONTENT[i-1].id]?.r!=null;
+const tierOpen=(id,t)=>t==='r'||(t==='p'&&prog[id]?.r!=null)||(t==='e'&&prog[id]?.p!=null);
+const topTier=id=>tierOpen(id,'e')?'e':tierOpen(id,'p')?'p':'r';
+const totalStars=()=>CONTENT.reduce((a,l)=>a+TORDER.reduce((b,t)=>b+(prog[l.id]?.[t]||0),0),0);
+const fmtG=(v,u)=>v==null||isNaN(v)?'—':u==='$'?m2(v):u==='¢'?`${v}¢`:u==='h'?`${v} h`:`${v} wk`;
+function tolFor(P){ if(tier==='r') return P.tol; if(tier==='p') return P.tolPro??(P.unit==='$'?0.5:P.unit==='¢'?0.2:0); return P.unit==='$'?0.01:P.unit==='¢'?0.05:0; }
+const maxHints=()=>TIERS[tier].hints;
+
+/* ---------- host: speech bubble + voice ---------- */
+function say(group, extra){
+  const lines=HOST[group]; const i=Math.floor(Math.random()*lines.length);
+  hostId=`${group}_${i}`; hostLine=lines[i]+(extra?' '+extra:'');
+  if(PREFS.voice) voice();
+}
+function voice(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(AUDIO[hostId]){ try{ const a=new Audio(AUDIO[hostId]); a.play(); talk(2500); return; }catch(e){} }
+  if(!('speechSynthesis' in window)) return;
+  const u=new SpeechSynthesisUtterance(hostLine.replace(/[“”]/g,'')); u.rate=1.08; u.pitch=1.15;
+  const vs=speechSynthesis.getVoices(); const pref=vs.find(v=>/en-US/.test(v.lang)&&/(Male|Guy|David|Daniel|Alex|Fred|Google US)/i.test(v.name))||vs.find(v=>/^en/.test(v.lang));
+  if(pref) u.voice=pref;
+  u.onstart=()=>document.querySelector('.host')?.classList.add('talk'); u.onend=()=>document.querySelector('.host')?.classList.remove('talk');
+  speechSynthesis.speak(u);
+}
+function talk(ms){ const h=document.querySelector('.host'); if(!h) return; h.classList.add('talk'); setTimeout(()=>h.classList.remove('talk'),ms); }
+
+/* ---------- sound effects ---------- */
+let AC=null;
+function sfx(kind){ if(!PREFS.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime;
+  const tone=(f,d,s,type='sine',v=.12,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+s+d);g.gain.setValueAtTime(v,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g).connect(AC.destination);o.start(t+s);o.stop(t+s+d);};
+  if(kind==='buzz'){tone(150,.5,0,'sawtooth',.07,90);}
+  else if(kind==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,.22,i*.1,'triangle',.1));}
+  else if(kind==='lock'){tone(660,.08,0,'square',.05);tone(990,.12,.07,'square',.05);}
+  else if(kind==='flip'){tone(1200,.03,0,'square',.03);}
+  else if(kind==='ding'){tone(1318,.4,0,'sine',.08);}
+  else if(kind==='drum'){for(let i=0;i<10;i++) tone(110+Math.random()*30,.05,i*.06,'triangle',.06);} }catch(e){} }
+function confetti(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c=document.createElement('div'); c.className='confetti'; const cols=['#FFC23D','#FF4D8D','#18C7B4','#7C5CFF','#fff'];
+  for(let i=0;i<60;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'%'; p.style.background=cols[i%cols.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+'s'; p.style.animationDelay=(Math.random()*.4)+'s'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3800); }
+function flash(){ const f=document.createElement('div'); f.className='flash'; document.body.appendChild(f); setTimeout(()=>f.remove(),700); }
+
+/* =========================== FLOW =========================== */
+function openLevel(i,t){
+  clearT(); li=i; const C=CONTENT[i]; tier=t&&tierOpen(C.id,t)?t:topTier(C.id);
+  const rk=C.id+tier, k=(rot[rk]??-1)+1; rot[rk]=k; store(RKEY,rot);       /* a new variation every visit */
+  const built=C.build(k,tier);
+  if(built.choices){ built.choices.forEach((c,j)=>c.orig=j); built.choices=shuffleBy(built.choices,k+i); }   /* the best answer moves around */
+  L={...built, id:C.id, title:C.title, short:C.short, boss:C.boss, lesson:C.lesson, why:C.why};
+  ph=C.boss?'cart':'scene'; guess=null; choice=null; fails=0; firstTry=true; hintN=0; fineOpen=false; cart={}; view='level'; lastWallet=L.wallet; fresh=true; justUnlocked=null;
+  say(C.boss?'boss':tier==='e'?'expert':'intro');
+  if(!C.boss) later(()=>{ if(view==='level'&&ph==='scene'){ ph='predict'; guess=TIERS[tier].typed?null:L.predict.start; if(tier!=='e') say('predict'); render(); } },2200);
+  render();
+}
+function lockGuess(){ ph='choose'; sfx('lock'); say('choose'); render(); }
+function choose(k){ const c=L.choices[k]; choice=k; ph='reveal'; sfx('drum');
+  const n=c.lines.length;
+  for(let i=0;i<=n;i++) later(()=>sfx('flip'),600+i*500);
+  if(c.fail||c.trap){ fails++; firstTry=false; say('trap'); later(()=>{ sfx('buzz'); flash(); },600+n*500);
+    later(()=>{ if(view==='level'&&ph==='reveal'){ ph='choose'; choice=null; if(fails>=2&&hintN<1&&maxHints()>0) hintN=1; render(); } },600+n*500+3400); }
+  else { if(!c.best) firstTry=false; say(c.best?'win':'ok'); later(()=>{ sfx(c.best?'win':'ding'); if(c.best) confetti(); },600+n*500+200); save1(starsFor().filter(Boolean).length); }
+  render(); }
+function starsFor(){ const c=L.choices[choice]; return [true, !!c.best&&firstTry, guess!=null&&Math.abs(guess-L.predict.answer)<=tolFor(L.predict)+1e-9]; }
+function save1(n){ const was=prog[L.id]?{...prog[L.id]}:{}; const prev=was[tier]; prog[L.id]={...was,[tier]:Math.max(prev||0,n)};
+  if(prev==null){ const nt=tier==='r'?'p':tier==='p'?'e':null; if(nt) justUnlocked=nt; }
+  store(KEY,prog); }
+/* boss */
+function bossT(){ return partyT(L.party,cart); }
+function bossStars(){ const t=bossT(), P=L.party; return [t.tot<=P.budget, t.ok, t.tot<=P.budget&&t.ok&&t.left>=P.keep-1e-9]; }
+function checkout(){ const t=bossT(), st=bossStars(), ok=st[0]&&st[1]; ph='reveal'; sfx('drum');
+  const n=Object.values(cart).filter(Boolean).length+1;
+  for(let i=0;i<=n;i++) later(()=>sfx('flip'),600+i*450);
+  if(!ok){ fails++; firstTry=false; say('trap'); later(()=>{ sfx('buzz'); flash(); },600+n*450);
+    later(()=>{ if(view==='level'&&ph==='reveal'){ ph='cart'; fresh=true; if(fails>=2&&hintN<1&&maxHints()>0) hintN=1; render(); } },600+n*450+3800); }
+  else { say('win'); later(()=>{ sfx('win'); confetti(); },600+n*450+300); save1(st.filter(Boolean).length); }
+  render(); }
+
+/* =========================== RENDER =========================== */
+function topHTML(){
+  return `<div class="top">
+    ${view==='level'?`<button class="ib" data-act="world" aria-label="Back to World 1">${ICON.x}</button>`:` <button class="ib" data-act="town" aria-label="Back to Money Town">${ICON.back}</button>`}
+    <span class="crumb">${view==='level'?`World 1 · ${L.boss?'Final round':`Level ${li+1} of 5`} · ${TIERS[tier].name}`:'Money Town · World 1 of 6'}</span>
+    <button class="ib ${PREFS.voice?'on':''}" data-act="voice" aria-pressed="${PREFS.voice}" aria-label="Host voice ${PREFS.voice?'on':'off'}">${PREFS.voice?ICON.speak:ICON.mute}</button>
+    <details class="settings"><summary class="ib" aria-label="Settings">${ICON.gear}</summary><div class="setpanel">${setHTML()}</div></details>
+  </div>`;
+}
+function setHTML(){ const seg=(lbl,act,opts,cur)=>`<div class="setrow">${lbl}<div class="seg">${opts.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div></div>`;
+  return seg('Text size','size',[['m','A'],['l','A+'],['xl','A++']],PREFS.size)+seg('Font','easy',[['0','Standard'],['1','Easy to read']],PREFS.easy?1:0)+seg('Host voice','voiceset',[['0','Off'],['1','On']],PREFS.voice?1:0)+seg('Sound effects','sound',[['0','Off'],['1','On']],PREFS.sound?1:0); }
+function hostHTML(){ return `<div class="host">${HOST_SVG}<div class="bubble" aria-live="polite"><span class="who">${HOST_NAME}</span><span class="say">${hostLine}</span>${'speechSynthesis' in window||Object.keys(AUDIO).length?`<button class="rep" data-act="replay-voice" aria-label="Hear ${HOST_NAME}">${ICON.speak}</button>`:''}</div></div>`; }
+function tierBar(){ return `<div class="tierbar" role="group" aria-label="Difficulty">${TORDER.map(t=>{ const open=tierOpen(L.id,t), s=prog[L.id]?.[t];
+  return `<button class="tchip ${t===tier?'on':''}" data-act="tier" data-t="${t}" ${open?'':'disabled'} aria-pressed="${t===tier}">${open?'':ICON.lock}${TIERS[t].name}${s!=null?` <span>${'★'.repeat(s)}</span>`:''}</button>`; }).join('')}</div>`; }
+function boardHTML(){
+  const steps=['scene','predict','choose','reveal'], idx=L.boss?(ph==='reveal'?3:1):steps.indexOf(ph);
+  let wv='', wl='';
+  if(L.boss){ const t=bossT(); wl='Budget left'; wv=m2(L.party.budget-t.tot); }
+  else if(L.wallet!=null){ wl=L.walletLbl; const c=ph==='reveal'&&choice!=null?L.choices[choice]:null; const sp=c&&!c.fail?(c.spend!=null?c.spend:typeof c.total==='number'?c.total:null):null; wv=m2(sp!=null?L.wallet-sp:L.wallet); }
+  else { wl='Topic'; wv=`<b class="small">${L.short}</b>`; }
+  return tierBar()+`<div class="board"><div class="led"><span>${wl}</span>${wv.startsWith('<b')?wv:`<b id="wallet">${wv}</b>`}</div>
+    ${!L.boss&&ph!=='scene'&&ph!=='predict'?`<div class="led" style="flex:.8"><span>Your answer</span><b>${fmtG(guess,L.predict.unit)}</b></div>`:''}</div>
+    <div class="pips" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<=idx?'on':''}"></i>`).join('')}</div>`;
+}
+function worldHTML(){
+  const next=CONTENT.findIndex((l,i)=>prog[l.id]?.r==null&&unlocked(i));
+  return `<section class="marquee"><div class="logo"><small>WORLD 1 · SMART CHOICES</small>THE REAL<br>PRICE</div><span class="stdchip">${WORLD.std}</span></section>
+  ${hostHTML()}
+  <div class="doors">${CONTENT.map((l,i)=>{ const p=prog[l.id]||{}, open=unlocked(i), tt=topTier(l.id);
+    const rows=TORDER.map(t=>`<span class="tr ${tierOpen(l.id,t)?'':'lk'}">${TIERS[t].name[0]} ${p[t]!=null?'★'.repeat(p[t])+'☆'.repeat(3-p[t]):tierOpen(l.id,t)?'☆☆☆':'🔒'}</span>`).join('');
+    return `<button class="door ${l.boss?'boss':''} ${p.r!=null?'done':''} ${i===next?'next':''}" data-act="open" data-i="${i}" ${open?'':'disabled'} aria-label="${l.boss?'Final round':`Door ${i+1}`}: ${l.title}. ${open?`Plays ${TIERS[tt].name}.`:'Locked.'}">
+      <b>${l.boss?'FINAL ROUND':i+1}</b>${open?(p.r!=null?`<span class="tiers">${rows}</span>`:`<small>${l.boss?'Plan the party':l.short}</small>`):ICON.lock}</button>`; }).join('')}</div>
+  <div class="stats"><span>Stars in World 1 (Rookie, Pro, Expert)</span><b>${totalStars()} / 54</b></div>
+  ${next>=0?`<button class="go" data-act="open" data-i="${next}">${!Object.keys(prog).length?'Start the show!':CONTENT[next].boss?'Play the Final Round!':`Open door ${next+1}!`}</button>`:`<button class="go" data-act="open" data-i="0">Take on the harder rounds!</button>`}`;
+}
+function hintsHTML(glow){
+  const mx=maxHints();
+  if(mx===0) return `<p class="nohint">Expert round: no hints. You’ve got this.</p>`;
+  return `<div class="hints">${hintN>=1?`<div class="hint pop"><b>Hint 1</b><span>${L.hints[0]}</span></div>`:''}${hintN>=2&&mx>=2?`<div class="hint pop"><b>Hint 2</b><span>${L.hints[1]}</span></div>`:''}
+    ${hintN<mx?`<button class="hintbtn ${glow?'glow':''}" data-act="hint">${ICON.bulb}${hintN===0?'Need a hint?':'Show me how'}</button>`:''}</div>`;
+}
+function sceneHTML(){ const s=L.scene;
+  return `<div class="pedestal">${ART[s.art]}<div class="base"></div></div>
+  <div class="card ${ph==='scene'||(ph==='cart'&&fresh)?'pop':''}" style="animation-delay:.3s"><div class="from"><span class="av">${s.av}</span>${s.from}</div><h2 id="ttl" tabindex="-1">${s.head}</h2><p>${s.body}</p>
+  ${s.fine?`<button class="fine ${fineOpen?'open':''} ${tier==='r'&&fails>=1&&!fineOpen?'glow':''}" data-act="fine">${fineOpen?s.fine:'*See details'}</button>`:''}</div>`;
+}
+function predictHTML(){ const P=L.predict;
+  if(!TIERS[tier].typed) return `<section class="card pop"><span class="tag">Predict</span><h3>${P.q}</h3>
+      <div class="guessled"><b id="gv">${fmtG(guess,P.unit)}</b></div>
+      <label class="sr" for="slider">Your guess</label><input id="slider" type="range" min="${P.min}" max="${P.max}" step="${P.step}" value="${guess}">
+      <div class="ends"><span>${fmtG(P.min,P.unit)}</span><span>${fmtG(P.max,P.unit)}</span></div>
+      ${hintsHTML(false)}</section>
+      <button class="go pop" data-act="lock">Lock it in!</button>`;
+  const pre=P.unit==='$'?'$':'', suf=P.unit==='¢'?'¢':P.unit==='wk'?'weeks':P.unit==='h'?'hours':'';
+  return `<section class="card pop"><span class="tag">Work it out · ${TIERS[tier].name}</span><h3>${P.q}</h3>
+      <div class="numrow"><label for="numin" class="sr">Your answer</label>${pre?`<span class="unit">${pre}</span>`:''}<input id="numin" class="numin" inputmode="decimal" autocomplete="off" placeholder="0" value="${guess??''}">${suf?`<span class="unit">${suf}</span>`:''}</div>
+      <p class="muted" style="font-size:13px;color:var(--muted)">Type the exact answer${P.unit==='$'?' to the cent':''}. ${tier==='e'?'Exact answers only.':`Within ${P.unit==='$'?m2(tolFor(P)):tolFor(P)+(P.unit==='¢'?'¢':'')} earns a star.`}</p>
+      ${hintsHTML(false)}</section>
+      <button class="go pop" data-act="lock" id="lockbtn" ${guess==null?'disabled':''}>Lock it in!</button>`;
+}
+function levelHTML(){
+  if(L.boss) return bossHTML();
+  let h=hostHTML()+boardHTML();
+  if(ph!=='reveal') h+=sceneHTML();
+  if(ph==='predict') h+=predictHTML();
+  if(ph==='choose'){
+    h+=`<section class="podiums pop">${L.choices.map((c,k)=>`<button class="pod ${'abcd'[k]}" data-act="choose" data-k="${k}"><span class="k" aria-hidden="true">${'ABCD'[k]}</span><span class="l">${c.l}</span><span class="p">${c.p}</span></button>`).join('')}</section>
+      ${hintsHTML(fails>=2)}`; }
+  if(ph==='reveal') h+=revealHTML();
+  return h;
+}
+function nextRow(){ const nt=justUnlocked;
+  return `${nt?`<button class="go pop up" data-act="open" data-i="${li}" data-t="${nt}">⬆ ${TIERS[nt].name} round unlocked: try it!</button>`:''}
+  <div class="row2 pop"><button class="ghost" data-act="open" data-i="${li}" data-t="${tier}">Replay ${TIERS[tier].name}</button><button class="${nt?'ghost':'go'}" data-act="next">${li<CONTENT.length-2?'Next door!':li===CONTENT.length-2?'Final round!':'Back to the stage'}</button></div>`; }
+function revealHTML(){
+  const c=L.choices[choice], P=L.predict, n=c.lines.length, d0=.6;
+  const lines=c.lines.map((x,i)=>{ const [lab,amt,note,cls]=x; const shown=amt==null?'':(cls==='plus'&&amt>0?'+ ':'')+(amt<0?'− '+m2(-amt):m2(amt));
+    return `<div class="pl" style="animation-delay:${d0+i*.5}s"><div class="r"><span>${lab}</span><span class="${cls||''}">${shown}</span></div>${note?`<span class="note">${note}</span>`:''}</div>`; }).join('');
+  const dT=d0+n*.5, tol=tolFor(P), hit=guess!=null&&Math.abs(guess-P.answer)<=tol+1e-9;
+  const banner=c.trap?`💥 HIDDEN TRAP! ${c.trap}`:c.banner||(c.fail?`Declined! That’s over your ${m0(L.budget)}.`:c.best?`Best deal: ${typeof c.total==='number'?m2(c.total):c.total}!`:`It works, but it’s not the cheapest. The best option was ${m2(Math.min(...L.choices.filter(x=>x.best).map(x=>x.total)))}.`);
+  let h=`<section class="priceboard"><span class="tag">The real price</span>${lines}<div class="pl total" style="animation-delay:${dT}s"><div class="r"><span>${c.tl||'Total'}</span><span>${typeof c.total==='number'?m2(c.total):c.total}</span></div></div>${L.note?`<span class="pl note" style="animation-delay:${dT}s;font-size:12px">${L.note}</span>`:''}</section>
+  <div class="banner ${c.fail||c.trap?'bad shake':c.best?'good':'ok'} pop" style="animation-delay:${dT+.3}s">${c.fail||c.trap?ICON.bad:ICON.good}<span id="ttl" tabindex="-1">${banner}</span></div>
+  <div class="vs pop" style="animation-delay:${dT+.45}s"><div class="vbox ${hit?'hit':''}"><span>Your answer</span><b>${fmtG(guess,P.unit)}</b></div><div class="vbox"><span>Real answer</span><b>${fmtG(P.answer,P.unit)}</b></div></div>`;
+  if(c.fail||c.trap) return h+`<div class="retry pop" style="animation-delay:${dT+.6}s"><div class="track"><i style="animation-delay:${dT+.6}s"></i></div><span>New try coming up… ${c.trap?'Read the details before you choose.':''}</span></div>`;
+  const st=starsFor(), tl=tier==='e'?'exact':P.unit==='$'?`within ${m2(tol)}`:P.unit==='¢'?`within ${tol}¢`:tol===0?'exact':`within ${tol}`;
+  const others=L.choices.length>1?`<section class="priceboard" style="gap:6px"><span class="tag">Every option</span>${L.choices.map((o,j)=>`<div class="pl" style="opacity:1;animation:none"><div class="r"><span>${o.l}${j===choice?' ← you':''}</span><span class="${o.best?'save':o.fail?'minus':''}">${typeof o.total==='number'?m2(o.total):o.total}${o.fail?' ✗':''}</span></div></div>`).join('')}</section>`:'';
+  return h+`<div class="stars pop" style="animation-delay:${dT+.6}s">${st.map((g,i)=>ICON.star.replace('class="big"',`class="big ${g?'got':''}" style="animation-delay:${dT+.8+i*.2}s"`)).join('')}</div>
+  ${others}
+  <section class="card pop" style="animation-delay:${dT+.7}s">
+    <div class="learn"><span class="tag">Money 101</span><b>${L.lesson.title}</b><dl>${L.lesson.words.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+    <div class="why"><span class="tag">Why it matters</span><p>${L.why}</p></div>
+    <div class="slist">${[['Finished the round',st[0],'Got it'],['Best choice, first try',st[1],st[1]?'Got it':'Replay to try'],[`Answer ${tl}`,st[2],st[2]?'Got it':guess==null?'No answer':`${fmtG(r2(Math.abs(guess-P.answer)),P.unit)} off`]].map(([t,g,m])=>`<div class="${g?'got':''}"><span class="s">★</span><span>${t}</span><span class="m">${m}</span></div>`).join('')}</div>
+  </section>${nextRow()}`;
+}
+function bossHTML(){
+  const P=L.party, t=bossT();
+  let h=hostHTML()+tierBar();
+  const meters=`<div class="meters" style="grid-template-columns:repeat(${P.need.length+1},minmax(0,1fr))">${P.need.map(([lab,key,need])=>`<div class="meter ${t.got[key]>=need?'ok':''}"><span>${lab}</span><b>${t.got[key]} / ${need}</b></div>`).join('')}<div class="meter ${t.tot<=P.budget?'ok':''}"><span>Total</span><b>${m2(t.tot)}</b></div></div>`;
+  if(ph==='cart'){
+    return h+`<div class="board"><div class="led"><span>Budget left</span><b>${m2(P.budget-t.tot)}</b></div>${P.coupon?`<div class="led" style="flex:.9"><span>Coupon</span><b class="small">${t.disc?`−${m2(t.disc)} ✓`:'not yet'}</b></div>`:''}</div>`+sceneHTML()+meters+
+    `<div class="items ${fresh?'pop':''}" style="animation-delay:.5s">${P.items.map(it=>`<div class="item ${it.trap?'trap':''}"><div class="t"><b>${it.name} · ${m2(it.price)}</b><span>${it.sub}</span></div>
+      <div class="stepper"><button data-act="dec" data-id="${it.id}" aria-label="Remove one ${it.name}" ${(cart[it.id]||0)===0?'disabled':''}>−</button><output>${cart[it.id]||0}</output><button data-act="inc" data-id="${it.id}" aria-label="Add one ${it.name}">+</button></div></div>`).join('')}</div>
+    ${hintsHTML(fails>=2)}
+    <button class="go" data-act="checkout" ${t.sub===0?'disabled':''}>Check out · ${m2(t.tot)}</button>`;
+  }
+  const st=bossStars(), ok=st[0]&&st[1];
+  const rows=P.items.filter(it=>cart[it.id]).map(it=>[`${cart[it.id]} × ${it.name}`,r2(cart[it.id]*it.price),`${cart[it.id]} × ${m2(it.price)}`]);
+  if(P.coupon) rows.push(['Coupon',t.disc?-t.disc:0,t.disc?(P.coupon.type==='pct'?`${m2(t.sub)} × ${P.coupon.pct/100}`:`$${P.coupon.amt} off`):`Subtotal ${m2(t.sub)} is under $${P.coupon.min}`,t.disc?'save':'']);
+  rows.push(['Sales tax (6%)',t.tax,`${m2(t.sub-t.disc)} × 0.06`,'plus']);
+  const d0=.6, lines=rows.map((x,i)=>`<div class="pl" style="animation-delay:${d0+i*.45}s"><div class="r"><span>${x[0]}</span><span class="${x[3]||''}">${x[3]==='plus'?'+ ':''}${x[1]<0?'− '+m2(-x[1]):m2(x[1])}</span></div><span class="note">${x[2]}</span></div>`).join('');
+  const dT=d0+rows.length*.45;
+  const miss=P.need.find(([l,key,n])=>t.got[key]<n);
+  const msg=!ok?(t.tot>P.budget?`Over budget by ${m2(t.tot-P.budget)}!`:`Only ${t.got[miss[1]]} ${miss[0].toLowerCase()}. You need ${miss[2]}.`):t.trap?'Everyone’s fed, but that “today only” treat ate your savings!':st[2]?`Great plan! ${m2(t.left)} left over!`:`Everyone’s fed! ${m2(t.left)} left over.`;
+  h+=`<section class="priceboard"><span class="tag">The real price</span>${lines}<div class="pl total" style="animation-delay:${dT}s"><div class="r"><span>Total</span><span>${m2(t.tot)}</span></div></div>
+    <div class="pl" style="animation-delay:${dT+.2}s"><div class="r"><span>Left over</span><span class="${t.left>=0?'save':'minus'}">${m2(t.left)}</span></div><span class="note">${m2(P.budget)} − ${m2(t.tot)}</span></div></section>
+  <div class="banner ${ok?(st[2]?'good':'ok'):'bad shake'} pop" style="animation-delay:${dT+.4}s">${ok?ICON.good:ICON.bad}<span id="ttl" tabindex="-1">${msg}</span></div>`;
+  if(!ok) return h+`<div class="retry pop" style="animation-delay:${dT+.6}s"><div class="track"><i style="animation-delay:${dT+.6}s"></i></div><span>Back to your cart in a moment…</span></div>`;
+  return h+`<div class="vs pop" style="animation-delay:${dT+.5}s"><div class="vbox ${st[2]?'hit':''}"><span>You saved</span><b>${m2(t.left)}</b></div><div class="vbox"><span>Best possible</span><b>${m2(L.best)}</b></div></div>
+  <div class="stars pop" style="animation-delay:${dT+.6}s">${st.map((g,i)=>ICON.star.replace('class="big"',`class="big ${g?'got':''}" style="animation-delay:${dT+.8+i*.2}s"`)).join('')}</div>
+  <section class="card pop" style="animation-delay:${dT+.7}s">
+    <div class="learn"><span class="tag">Money 101</span><b>${L.lesson.title}</b><dl>${L.lesson.words.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+    <div class="why"><span class="tag">Why it matters</span><p>${L.why}</p></div>
+    <div class="slist">${[[`Stayed under ${m0(P.budget)}`,st[0]],[`Everyone got what they need`,st[1]],[tier==='r'?`Saved ${m0(P.keep)} or more`:`Within ${tier==='p'?'$2':'50¢'} of the best possible`,st[2]]].map(([a,g])=>`<div class="${g?'got':''}"><span class="s">★</span><span>${a}</span><span class="m">${g?'Got it':'Replay to try'}</span></div>`).join('')}</div>
+  </section>${nextRow()}`;
+}
+let fresh=true;
+function render(){
+  $('#app').dataset.size=PREFS.size; document.body.classList.toggle('easy',!!PREFS.easy);
+  const openSet=document.querySelector('.settings')?.open;
+  $('#root').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${topHTML()}${view==='world'?worldHTML():levelHTML()}</div>`;
+  if(openSet){ const d=document.querySelector('.settings'); if(d) d.open=true; }
+  fresh=false;
+  const w=$('#wallet'); if(w&&view==='level'&&L.wallet!=null){ const now=parseFloat(w.textContent.replace(/[^0-9.\-]/g,''))*(w.textContent.includes('−')?-1:1);
+    if(lastWallet!=null&&Math.abs(now-lastWallet)>0.004){ const d=r2(now-lastWallet), chip=document.createElement('span'); chip.className='delta '+(d>0?'pos':'neg'); chip.textContent=(d>0?'+':'−')+'$'+Math.abs(d).toFixed(2); w.parentElement.appendChild(chip); }
+    lastWallet=now; }
+}
+function focusTitle(){ const h=document.getElementById('ttl'); if(h) h.focus({preventScroll:true}); }
+
+/* =========================== EVENTS =========================== */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const a=b.dataset.act;
+  if(a==='town'){ clearT&&clearT(); location.href='index.html'; return; }
+  if(a==='size'){ PREFS.size=b.dataset.v; store(PKEY,PREFS); return render(); }
+  if(a==='easy'){ PREFS.easy=b.dataset.v==='1'; store(PKEY,PREFS); return render(); }
+  if(a==='sound'){ PREFS.sound=b.dataset.v==='1'; store(PKEY,PREFS); return render(); }
+  if(a==='voice'||a==='voiceset'){ PREFS.voice=a==='voice'?!PREFS.voice:b.dataset.v==='1'; store(PKEY,PREFS); if(PREFS.voice) voice(); else if('speechSynthesis' in window) speechSynthesis.cancel(); return render(); }
+  if(a==='replay-voice'){ voice(); return; }
+  if(a==='world'){ clearT(); view='world'; say('hello'); render(); window.scrollTo({top:0}); return; }
+  if(a==='open'){ openLevel(+b.dataset.i,b.dataset.t); window.scrollTo({top:0}); focusTitle(); return; }
+  if(a==='tier'){ openLevel(li,b.dataset.t); window.scrollTo({top:0}); return; }
+  if(a==='fine'){ fineOpen=!fineOpen; return render(); }
+  if(a==='hint'){ if(hintN>=maxHints()) return; hintN++; hostLine=HOST.hint[(hintN-1)%HOST.hint.length]+' '+L.hints[hintN-1]; hostId=''; if(PREFS.voice) voice(); render(); return; }
+  if(a==='lock'){ if(guess==null) return; lockGuess(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a==='choose'){ choose(+b.dataset.k); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+  if(a==='next'){ if(li<CONTENT.length-1&&unlocked(li+1)) openLevel(li+1); else { view='world'; say('hello'); render(); } window.scrollTo({top:0}); focusTitle(); return; }
+  if(a==='inc'||a==='dec'){ const id=b.dataset.id; cart[id]=Math.max(0,(cart[id]||0)+(a==='inc'?1:-1)); render(); const nb=document.querySelector(`[data-act="${a}"][data-id="${id}"]`); if(nb&&!nb.disabled) nb.focus({preventScroll:true}); return; }
+  if(a==='checkout'){ checkout(); window.scrollTo({top:0,behavior:'smooth'}); focusTitle(); return; }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='slider'){ guess=+e.target.value; const gv=$('#gv'); if(gv) gv.textContent=fmtG(guess,L.predict.unit); }
+  if(e.target.id==='numin'){ const v=e.target.value.replace(/[^0-9.]/g,''); if(v!==e.target.value) e.target.value=v; guess=v===''||isNaN(+v)?null:+v; const lb=$('#lockbtn'); if(lb) lb.disabled=guess==null; }
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='numin'&&e.key==='Enter'){ e.preventDefault(); if(guess!=null) $('#lockbtn')?.click(); return; }
+  if(e.target.closest('input,summary')||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k='abcd'.indexOf(e.key.toLowerCase()); if(k>=0&&e.key.length===1&&view==='level'&&ph==='choose'){ const o=document.querySelectorAll('[data-act=choose]')[k]; if(o){ e.preventDefault(); o.click(); } } });
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>{};
+say('hello'); render();
+</script>
+<footer class="sitefoot" style="display:block;width:fit-content;max-width:calc(100% - 24px);margin:18px auto 14px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.88);color:#25333a;font:500 12px/1.4 Inter,system-ui,sans-serif;text-align:center">© 2026 EndsideOut, Inc. All rights reserved. · <a href="../THIRD-PARTY-NOTICES.txt" style="color:inherit">Third-party notices</a></footer>

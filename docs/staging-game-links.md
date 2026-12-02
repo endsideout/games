@@ -16,6 +16,8 @@ Use your staging base URL in place of `https://staging-endsideoutgames.netlify.a
 - `https://staging-endsideoutgames.netlify.app/body-image-game`
 - `https://staging-endsideoutgames.netlify.app/financial-literacy`
 - `https://staging-endsideoutgames.netlify.app/budgeting-game`
+- `https://staging-endsideoutgames.netlify.app/first-paycheck/money-town/`
+- `https://staging-endsideoutgames.netlify.app/first-paycheck/on-your-own/`
 
 ## Optional query-param links (LMS style testing)
 
