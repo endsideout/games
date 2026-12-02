@@ -1,0 +1,16 @@
+# Pretty URLs for the static labs. Netlify already serves an existing file
+# before applying redirects, so these only make the intent explicit and keep
+# the bare directory form (no trailing slash) working in links we hand out.
+# They do not apply to the Vite dev server, which answers "/spike-lab/" with
+# the SPA shell — in-app links therefore point at the file itself.
+/spike-lab     /spike-lab/index.html   200
+/spike-lab/    /spike-lab/index.html   200
+
+# First Paycheck: Money Town and On Your Own (public/first-paycheck/).
+/first-paycheck/money-town      /first-paycheck/money-town/index.html    200
+/first-paycheck/money-town/     /first-paycheck/money-town/index.html    200
+/first-paycheck/on-your-own     /first-paycheck/on-your-own/index.html   200
+/first-paycheck/on-your-own/    /first-paycheck/on-your-own/index.html   200
+
+# SPA fallback for every React route. Must stay last.
+/*    /index.html   200
