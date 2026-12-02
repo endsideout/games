@@ -3,6 +3,33 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../../../components";
 
+// ── First Paycheck ───────────────────────────────────────────────────────────
+// Static apps under public/first-paycheck/, served the same way as Spike Lab:
+// outside the router and outside RequirePlayerProfile, because they collect
+// nothing (progress stays in the browser's localStorage).
+// `href` must be a plain <a>: a router <Link> would intercept the click and land
+// on a blank screen. The path names index.html on purpose, because Vite's dev
+// server answers the bare directory with the SPA shell; public/_redirects keeps
+// the pretty URLs working in production.
+const FIRST_PAYCHECK_LABS = [
+  {
+    name: "Money Town",
+    href: "/first-paycheck/money-town/index.html",
+    icon: "🏙️💵",
+    tagline: "Six worlds, one Maryland money standard each",
+    description:
+      "Game-show host Rico Price runs every round. Real math, a hidden trap in the fine print, Rookie, Pro and Expert levels, and a boss to finish each world.",
+  },
+  {
+    name: "On Your Own",
+    href: "/first-paycheck/on-your-own/index.html",
+    icon: "📱🏠",
+    tagline: "12 weeks of adult life at 18",
+    description:
+      "Paychecks, rent, bills and choices that come back weeks later. Balance money and mood on a Chromebook or a phone.",
+  },
+];
+
 export function FinancialLiteracy(): React.JSX.Element {
   const games = [
     {
@@ -145,6 +172,35 @@ export function FinancialLiteracy(): React.JSX.Element {
               </div>
             </Link>
           ))}
+        </div>
+
+        {/* First Paycheck */}
+        <div className="mt-12 bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-teal-300">
+          <h2 className="text-3xl font-bold text-center text-teal-900 mb-2">
+            First Paycheck
+          </h2>
+          <p className="text-lg text-gray-700 text-center mb-8 max-w-3xl mx-auto">
+            Practice money before it's real. Two apps built on Maryland's financial literacy standards.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {FIRST_PAYCHECK_LABS.map((lab) => (
+              // A plain <a>, not a router <Link>: these are static pages under
+              // public/first-paycheck/, outside the router. See FIRST_PAYCHECK_LABS.
+              <a
+                key={lab.href}
+                href={lab.href}
+                className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-8 border-4 border-teal-300 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block text-center"
+              >
+                <div className="text-6xl mb-4">{lab.icon}</div>
+                <h3 className="text-3xl font-bold mb-2 text-teal-900">{lab.name}</h3>
+                <p className="text-base font-semibold text-teal-700 mb-4">{lab.tagline}</p>
+                <p className="text-lg text-gray-700 mb-6 leading-relaxed">{lab.description}</p>
+                <div className="inline-block px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white text-lg font-bold rounded-full shadow-lg">
+                  Open {lab.name}
+                </div>
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Learning Objectives */}
