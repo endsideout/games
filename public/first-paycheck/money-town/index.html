@@ -101,7 +101,10 @@ const WORLDS=[
   {n:5,file:'world5.html',name:'Money Garden',place:'The garden',std:'Standard 5 · Create and build wealth',learn:'Savings goals, insured accounts, the Rule of 72, starting early and investing.',color:'#3FA34D',key:'fp-w5-progress',tiered:true,icon:'sprout'},
   {n:6,file:'world6.html',name:'Troll Town',place:'Safety office',std:'Standard 6 · Manage risks and protect wealth',learn:'Scam popups, fake links, gift-card tricks, privacy and insurance.',color:'#E5484D',key:'fp-w6-progress',tiered:false,icon:'shield'}];
 const LEVEL_IDS=['l1','l2','l3','l4','l5','boss'];
+/* the optional starter world: math basics with money (world0.html, its own progress key) */
+const STARTER={file:'world0.html',key:'fp-w0-progress',color:'#1E8A6E',jobs:8};
 const ICONS={
+  store:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 16 9 8h26l3 8z" fill="#fff"/><path d="M9 8 6 16h7l2-8zM21 8l-1 8h7l-1-8zM33 8l2 8h3l-3-8z" fill="#FFD54A"/><rect x="8" y="16" width="28" height="20" rx="2" fill="#fff"/><rect x="12" y="21" width="9" height="7" rx="1" fill="#1E8A6E"/><rect x="25" y="21" width="7" height="15" rx="1" fill="#1E8A6E"/></svg>',
   show:'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="14" width="32" height="22" rx="4" fill="#fff"/><path d="M6 18h32" stroke="#1B1E2B" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="#FFD54A"/><circle cx="22" cy="8" r="3" fill="#FFD54A"/><circle cx="32" cy="10" r="3" fill="#FFD54A"/><text x="22" y="32" text-anchor="middle" font-family="Bowlby One,Arial Black,sans-serif" font-size="12" fill="#7C5CFF">$?</text></svg>',
   stand:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 16 10 8h24l4 8z" fill="#fff"/><path d="M10 8l-4 8h8zM18 8l-2 8h6l-1-8zM26 8l2 8h6l-4-8z" fill="#FFD54A"/><rect x="9" y="16" width="26" height="20" rx="2" fill="#fff"/><rect x="14" y="22" width="16" height="8" rx="2" fill="#FF8A1F"/></svg>',
   blocks:'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="26" width="14" height="10" rx="2" fill="#fff"/><rect x="22" y="26" width="16" height="10" rx="2" fill="#FFD54A"/><rect x="6" y="14" width="22" height="10" rx="2" fill="#FFD54A"/><rect x="30" y="14" width="8" height="10" rx="2" fill="#fff"/><rect x="14" y="4" width="12" height="8" rx="2" fill="#fff"/></svg>',
@@ -147,7 +150,15 @@ function setHTML(){ const seg=(lbl,act,opts,cur)=>`<div class="setrow">${lbl}<di
   return seg('Text size','size',[['m','A'],['l','A+'],['xl','A++']],PREFS.size)+seg('Font','easy',[['0','Standard'],['1','Easy to read']],PREFS.easy?1:0)+seg('Host voice','voiceset',[['0','Off'],['1','On']],PREFS.voice?1:0)+seg('Sound effects','sound',[['0','Off'],['1','On']],PREFS.sound?1:0)
    +seg('Teacher: open all worlds','all',[['0','In order'],['1','All open']],TOWN.all?1:0)
    +`<p class="note">These settings apply in every world. Progress is saved only in this browser.</p>`
-   +(confirmReset?`<div class="confirm"><b style="font-size:14px">Erase all stars in all six worlds?</b><div><button data-act="resetno" style="background:#fff">Keep them</button><button data-act="resetyes" style="background:#B3261E;color:#fff">Erase</button></div></div>`:`<button class="danger" data-act="reset">Start over (erase progress)</button>`); }
+   +(confirmReset?`<div class="confirm"><b style="font-size:14px">Erase all stars in Money Town, including the Corner Store?</b><div><button data-act="resetno" style="background:#fff">Keep them</button><button data-act="resetyes" style="background:#B3261E;color:#fff">Erase</button></div></div>`:`<button class="danger" data-act="reset">Start over (erase progress)</button>`); }
+function starterHTML(){ const p=read(STARTER.key,{})||{}, z=p.z||{};
+  const stars=Object.values(z).reduce((a,l)=>a+['rookie','pro','expert','boss'].reduce((b,k)=>b+(l&&l[k]||0),0),0), started=stars>0||Object.keys(p.seen||{}).length>0, max=STARTER.jobs*12;
+  return `<article class="stop" style="--wc:${STARTER.color}">
+    <div class="shead"><span class="sign">${ICONS.store}</span><div class="stitle"><span class="wn">Starter world · Main Street</span><h2>Corner Store</h2><span class="std">Math basics for every world</span></div></div>
+    <p class="learn">Counting, adding, subtracting, negative numbers, fractions and decimals, all with money. Start here if the math feels shaky, or skip ahead to World 1.</p>
+    <div class="sfoot"><span class="chip ${started?'prog':''}">${started?'In progress':'Optional'}</span><span class="stars"><b>★</b> ${stars} / ${max} stars</span>
+      <a class="play" href="${STARTER.file}" data-world="0">${started?'Keep playing':'Play'} <span aria-hidden="true">→</span></a></div>
+  </article>`; }
 function stopHTML(W,i,S){ const s=S[i], open=isOpen(i,S), next=open&&!s.bossDone&&S.findIndex((x,j)=>isOpen(j,S)&&!x.bossDone)===i;
   const chip=!open?['Locked',''] : s.complete?['All tiers done','done'] : s.bossDone?['Boss beaten','done'] : next?['Next up','go'] : s.started?['In progress','prog'] : ['Open',''];
   const tierNames=W.tiered?['Rookie','Pro','Expert']:['Levels'];
@@ -169,7 +180,7 @@ function render(){
   <section class="hero"><span class="small">A FIRST PAYCHECK MONEY GAME</span><h1>MONEY TOWN</h1><p>Six worlds. Each one teaches a Maryland money standard with real math, and every round hides a trap in the fine print. Read carefully.</p></section>
   <div class="host">${HOST_SVG}<div class="bubble" aria-live="polite"><span class="who">${HOST_NAME}</span><span>${hostLine}</span>${'speechSynthesis' in window?`<button class="rep" data-act="speak" aria-label="Hear ${HOST_NAME}">${ICON.speak}</button>`:''}</div></div>
   <div class="tally"><div><span>Stars</span><b>${total} / ${max}</b></div><div><span>Bosses beaten</span><b>${bosses} / 6</b></div></div>
-  <section class="road" aria-label="Worlds in Money Town">${WORLDS.map((W,i)=>stopHTML(W,i,S)).join('')}</section>
+  <section class="road" aria-label="Worlds in Money Town">${starterHTML()}${WORLDS.map((W,i)=>stopHTML(W,i,S)).join('')}</section>
   <section class="why"><b>Why it matters</b><p>Every world ends with a boss that mixes everything you learned. Rookie rounds teach the idea. Pro and Expert rounds unlock after, with harder math and no hints.</p></section>`;
   if(openSet){ const d=document.querySelector('.settings'); if(d) d.open=true; }
 }
@@ -183,7 +194,7 @@ document.addEventListener('click',e=>{
   if(a==='speak'){ voice(); return; }
   if(a==='reset'){ confirmReset=true; return render(); }
   if(a==='resetno'){ confirmReset=false; return render(); }
-  if(a==='resetyes'){ WORLDS.forEach(W=>{ try{ localStorage.removeItem(W.key); localStorage.removeItem(W.key.replace('progress','rotation')); }catch(err){} }); confirmReset=false; hostLine=''; render(); document.getElementById('live').textContent='Progress erased.'; return; }
+  if(a==='resetyes'){ try{ localStorage.removeItem(STARTER.key); }catch(err){} WORLDS.forEach(W=>{ try{ localStorage.removeItem(W.key); localStorage.removeItem(W.key.replace('progress','rotation')); }catch(err){} }); confirmReset=false; hostLine=''; render(); document.getElementById('live').textContent='Progress erased.'; return; }
 });
 window.addEventListener('pageshow',()=>render());
 render();
