@@ -72,6 +72,73 @@ test.describe("First Paycheck", () => {
     await expect(page).toHaveURL(/\/first-paycheck\/money-town\/index\.html$/);
   });
 
+  test("the Corner Store works from the keyboard", async ({ page }) => {
+    await page.goto("/first-paycheck/money-town/world0.html");
+    await page.evaluate(() => localStorage.setItem("fp-w0-progress", JSON.stringify({ z: {}, f: {}, seen: { natural: true }, teacher: true })));
+    await page.reload();
+    await page.locator('[data-a="zone"][data-z="register"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("h1.crumb")).toBeFocused();
+
+    // Enter presses the focused button instead of submitting an answer.
+    await page.locator('[data-a="level"][data-l="rookie"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".story")).toBeFocused();
+    await page.locator('[data-a="hop"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".vis .vlabel").last()).toContainText("1 jump");
+    await expect(page.locator('[data-a="hop"]')).toBeFocused();
+
+    // The blank number line can be started without a mouse.
+    await page.locator('[data-a="quit"]').click();
+    await page.locator('[data-a="level"][data-l="pro"]').click();
+    await page.locator("#scstart").fill("5");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".scratch .vlabel").first()).toContainText("You're on $5");
+    await expect(page.locator('.scratch [data-a="sj"]:not([disabled])').first()).toBeFocused();
+  });
+
+  test("every Corner Store screen can be listened to, and money words explain themselves", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/first-paycheck/money-town/world0.html");
+    await page.evaluate(() => localStorage.setItem("fp-w0-progress", JSON.stringify({ z: {}, f: {}, seen: { natural: true, integers: true }, teacher: true })));
+    await page.reload();
+    await expect(page.locator('.bubble [data-a="listen"]')).toBeVisible();
+    await expect(page.locator('.sechd [data-a="listen"]')).toHaveCount(5);
+
+    await page.locator('[data-a="zone"][data-z="tab"]').click();
+    await page.locator('[data-a="level"][data-l="pro"]').click();
+    await expect(page.locator('.q > .row [data-a="listen"]')).toBeVisible();
+    await expect(page.locator('.trick [data-a="listen"]')).toBeVisible();
+    await page.locator('.q > .row [data-a="listen"]').click();
+    await expect(page.locator(".story .w").first()).toBeVisible();
+
+    // Tricky money words in a question open a plain-language meaning.
+    const word = page.locator(".story .vw").first();
+    await expect(word).toBeVisible();
+    await word.click();
+    await expect(page.locator(".vdef")).toBeVisible();
+
+    await page.locator('[data-a="key"][data-k="1"]').click();
+    await page.locator('[data-a="submit"]').click();
+    await expect(page.locator('.fb [data-a="listen"]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("the Corner Store timer can be relaxed or turned off", async ({ page }) => {
+    await page.goto("/first-paycheck/money-town/world0.html");
+    await page.evaluate(() => localStorage.setItem("fp-w0-progress", JSON.stringify({ z: {}, f: {}, seen: { natural: true }, teacher: true, timer: "off" })));
+    await page.reload();
+    await page.locator('[data-a="zone"][data-z="register"]').click();
+    await page.locator('[data-a="level"][data-l="expert"]').click();
+    await expect(page.getByText("Timer off: take your time.")).toBeVisible();
+    await expect(page.locator("#pat")).toHaveCount(0);
+    await page.locator('[data-a="key"][data-k="1"]').click();
+    await page.locator('[data-a="submit"]').click();
+    await expect(page.locator('[data-a="next"]')).toBeVisible();
+  });
+
   test("shows the copyright notice on every page", async ({ page }) => {
     const pages = [TOWN, OWN, ...[0, 1, 2, 3, 4, 5, 6].map((w) => `/first-paycheck/money-town/world${w}.html`)];
     for (const url of pages) {

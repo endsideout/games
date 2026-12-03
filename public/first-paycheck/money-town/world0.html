@@ -20,7 +20,7 @@
   --cash:light-dark(#2E9E5B,#5FCB8A);--cashbg:light-dark(#E3F4E9,#173326);
   --gold:#E9B949;--goldink:#3B2700;--accent:light-dark(#1E7A62,#5FD1AE);--accentink:light-dark(#FFFFFF,#0B2A22);
   --pos:light-dark(#1E7A44,#5DD493);--neg:light-dark(#B8322A,#FF8A7D);--posbg:light-dark(#E3F6EA,#123222);--negbg:light-dark(#FDE8E5,#3C1A1F);
-  --a:light-dark(#6B4EE6,#A996FF);--b:light-dark(#C9561A,#FF9A5C);
+  --a:light-dark(#6B4EE6,#A996FF);--b:light-dark(#A8460F,#FF9A5C);--focus:light-dark(#1F3C88,#FFD166);
   --display:"Bowlby One","Arial Black",system-ui,sans-serif;--body:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -29,7 +29,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default;opacity:.5}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
 .app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -57,22 +58,22 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .btn.sm{min-height:44px;font-size:15px;padding:0 14px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns .btn{flex:1}
 .sec{display:flex;flex-direction:column;gap:10px}
-.sechd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:6px}
+.sechd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px}
 .sechd h2{font-size:20px}.sechd p{font-size:14px;color:var(--muted)}
 .sechd .num{font-size:14px}
-.link{border:none;background:none;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;padding:8px 0;white-space:nowrap}
+.link{border:none;background:none;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;padding:12px 0;min-height:44px;white-space:nowrap}
 .sec.soon{opacity:.62}
 .jobs{display:flex;flex-direction:column;gap:10px}
 .job{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;position:relative}
 .job .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--zc);color:#fff}
 .job .ic svg{width:28px;height:28px}
-.job h3{font-size:17px}.job p{font-size:14px;color:var(--muted)}
+.job .t{display:block;font-weight:700;font-size:17px}.job .d{display:block;font-size:14px;color:var(--muted)}
 .job .st{font-size:14px;font-weight:700;white-space:nowrap;color:var(--muted)}
 .flag{position:absolute;top:-9px;left:70px;background:var(--gold);color:var(--goldink);font-size:12px;font-weight:800;padding:2px 8px;border-radius:9px}
 .stars{color:var(--gold);letter-spacing:2px;white-space:nowrap}.stars i{font-style:normal;color:var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .lvl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-.lvl h3{font-size:18px}.lvl p{font-size:14px;color:var(--muted);grid-column:1}
+.lvl .t{display:block;font-weight:700;font-size:18px}.lvl .d{display:block;font-size:14px;color:var(--muted);grid-column:1}
 .lvl .go{grid-row:1/3;grid-column:2;font-weight:800;color:var(--accent);white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--card2);color:var(--muted)}
@@ -91,7 +92,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .pad .ok{background:var(--accent);color:var(--accentink);border-color:var(--accent);font-size:17px;grid-column:4;grid-row:3/5}
 .fb{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .fb.good{background:var(--posbg)}.fb.bad{background:var(--negbg)}
-.fb h3{font-size:19px}.fb.good h3{color:var(--pos)}.fb.bad h3{color:var(--neg)}
+.fb h2{font-size:19px}.fb.good h2{color:var(--pos)}.fb.bad h2{color:var(--neg)}
 .math{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;list-style:none;counter-reset:s}
 .math li{display:flex;gap:10px;font-size:16px;line-height:1.4}
 .math li::before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--accentink);font-size:13px;font-weight:800;display:grid;place-items:center;margin-top:1px}
@@ -138,6 +139,19 @@ button.arow:disabled{opacity:1;cursor:default}
 .bar{display:grid;width:100%;border:3px solid var(--ink);border-radius:10px;overflow:hidden}
 .bar>*{min-height:58px;display:grid;place-items:center;font:inherit;font-size:13px;font-weight:800;text-align:center;border:none;border-right:2px solid var(--ink);background:var(--card);color:var(--ink);padding:4px 0;line-height:1.25}
 .bar>*:last-child{border-right:none}.bar.tight>*{font-size:11px;letter-spacing:-.02em}.bar .on{background:var(--a);color:#fff}button.bar,.bar button{cursor:pointer}
+.setstart{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:700;font-size:15px}
+.setstart input{width:104px;min-height:44px;border-radius:12px;border:2px solid var(--muted);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;padding:0 10px}
+.lis{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--accent);display:inline-grid;place-items:center;flex:none;padding:0}
+.lis svg{width:20px;height:20px}
+.bubble .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px -4px 2px 0}
+.sechd{align-items:center}
+.reading{outline:3px dashed var(--accent);outline-offset:4px;border-radius:10px}
+.w.hl{background:var(--gold);color:var(--goldink);border-radius:4px;box-shadow:0 0 0 2px var(--gold)}
+.instr{font-size:15px;font-weight:700;text-align:center;margin:0}
+.ansline{font-size:17px;font-weight:600}
+.vw{border:none;background:none;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline dotted 2px;text-decoration-color:var(--accent);text-underline-offset:4px;cursor:pointer;min-height:0}
+.vdef{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.45}
+.muted{color:var(--muted)}
 .rule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rule div{background:var(--card2);border-radius:14px;padding:12px;font-size:14px;line-height:1.4}
 .rule b{display:block;font-size:15px;margin-bottom:2px}
@@ -154,7 +168,7 @@ button.arow:disabled{opacity:1;cursor:default}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.intro h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.05}
+.intro h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.05}
 .intro .ex{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--accent)}
 .foot{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
 .pop{animation:pop .35s ease-out}
@@ -174,7 +188,7 @@ body.easy{--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
 @media (max-width:420px){.can{width:18px;height:18px}.rule{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<div class="app" id="app"></div>
+<main class="app" id="app"></main>
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script>
@@ -225,16 +239,16 @@ const IC={
 
 /* ---------- number types, jobs, levels ---------- */
 const SECTIONS=[
-  {id:'natural',name:'Natural numbers',ex:'1, 2, 3, 4, 5 …',def:'The counting numbers. You use them to count bills, customers and cans.',op:'Adding means jumping right on the number line. Multiplying is the same jump again and again.',
-    dot:'Natural numbers are where every cashier starts: counting.',demo:{min:0,max:10,start:3,hops:[4,5,6,7],plain:1},demoEq:'3 + 4 = 7',zones:['coins','register','stock']},
-  {id:'whole',name:'Whole numbers',ex:'0, 1, 2, 3, 4 …',def:'The counting numbers plus zero. Zero means nothing is left.',op:'Subtracting means starting at the first number and jumping left. You can land on zero, but not below it.',
+  {id:'natural',name:'Natural numbers',ex:'1, 2, 3, 4, 5, and on and on',def:'These are the counting numbers. You use them to count bills, customers and cans.',op:'Adding means jumping right on the number line. Multiplying is the same jump again and again.',
+    dot:'Every cashier starts here: counting.',demo:{min:0,max:10,start:3,hops:[4,5,6,7],plain:1},demoEq:'3 + 4 = 7',zones:['coins','register','stock']},
+  {id:'whole',name:'Whole numbers',ex:'0, 1, 2, 3, 4, and on and on',def:'These are the counting numbers plus zero. Zero means nothing is left.',op:'Subtracting means you start at the first number and jump left. You can land on zero, but not below it.',
     dot:'Zero matters at the register: exact cash means zero change.',demo:{min:0,max:10,start:7,hops:[6,5,4,3,2,1,0],plain:1},demoEq:'7 − 7 = 0',zones:['change']},
-  {id:'integers',name:'Integers',ex:'… −3, −2, −1, 0, 1, 2, 3 …',def:'Whole numbers and their negatives. Below zero means you owe money.',op:'Keep jumping left past zero, and you are in debt. Once the jumps make sense, you learn the sign rules.',
+  {id:'integers',name:'Integers',ex:'… −3, −2, −1, 0, 1, 2, 3 …',def:'These are whole numbers and their negatives. Below zero means you owe money.',op:'Keep jumping left past zero, and you are in debt. Once the jumps make sense, you learn the sign rules.',
     dot:'Some customers buy now and pay later. The tab tells us who owes what.',demo:{min:-5,max:5,start:2,hops:[1,0,-1,-2,-3],signs:1},demoEq:'$2 − $5 = −$3',zones:['tab']},
-  {id:'fractions',name:'Fractions',ex:'½, ⅓, ¼, ¾ …',def:'Parts of a whole, like splitting the tips or a paycheck into equal shares.',op:'The bottom number says how many equal parts to split into. The top number says how many parts you take.',
-    dot:'Payday is about fair shares. Split it equal, then count the parts you need.',bar:{k:'bar',total:12,d:4,n:3},demoEq:'¾ of $12 = $9',zones:['payday']},
-  {id:'decimals',name:'Decimals',ex:'$0.25, $0.50, $1.75 …',def:'Numbers with parts smaller than one. In money, the part after the dot is cents: 100 cents make $1.',op:'$0.75 means 75 cents. Line up the dollars and the cents, and jump the same way you always have.',
-    dot:'Coins are where decimals live. A quarter is a quarter of a dollar: $0.25.',demo:{min:0,max:100,start:0,hops:[25,50,75],cents:1},demoEq:'3 quarters = $0.75',zones:['cents','sale']}];
+  {id:'fractions',name:'Fractions',ex:'½, ⅓, ¼, ¾ …',def:'These are parts of a whole, like splitting the tips or a paycheck into equal shares.',op:'The bottom number says how many equal parts to split into. The top number says how many parts you take.',
+    dot:'Payday is about fair shares. Split it equally, then count the parts you need.',bar:{k:'bar',total:12,d:4,n:3},demoEq:'¾ of $12 = $9',zones:['payday']},
+  {id:'decimals',name:'Decimals',ex:'$0.25, $0.50, $1.75 …',def:'These are numbers with parts smaller than one. In money, the part after the dot is cents, and 100 cents make $1.',op:'$0.75 means 75 cents. Line up the dollars and the cents, and jump the same way you always have.',
+    dot:'Coins are where decimals live. A quarter is one quarter of a dollar: $0.25.',demo:{min:0,max:100,start:0,hops:[25,50,75],cents:1},demoEq:'3 quarters = $0.75',zones:['cents','sale']}];
 const ZONES=[
   {id:'coins',sec:'natural',name:'Coin Counter',job:'Sort the tip jar',math:'Counting money',c:'#9A6A00',T:14,fast:5000},
   {id:'register',sec:'natural',name:'The Register',job:'Ring up customers',math:'Adding: jump right',c:'#6B4EE6',T:10,fast:3000},
@@ -249,7 +263,7 @@ const PLAY=ZONES.filter(z=>!z.soon);
 const LEVELS=[
   {id:'rookie',name:'Rookie',sub:'Watch the jumps, then make them yourself',n:6},
   {id:'pro',name:'Pro',sub:'Learn the trick, then use the line on your own',n:6},
-  {id:'expert',name:'Expert',sub:'Speed round: customers are waiting',n:8},
+  {id:'expert',name:'Expert',sub:'Timed round: customers are waiting. You can relax or turn off the timer in settings.',n:8},
   {id:'boss',name:'Boss',sub:'',n:5}];
 const BOSS={coins:'End of shift',register:'Lunch rush',change:'Big bills day',stock:'Delivery day',tab:'End of the month',payday:'Rent day',cents:'Coin rush',sale:'Big sale day'};
 const modeFor=(lv,i)=>lv==='rookie'?(i<3?'count':'picture'):lv==='pro'?(i<3?'trick':'scratch'):lv==='expert'?'speed':'scratch';
@@ -375,12 +389,56 @@ const starsOf=(id,lv)=>(zp(id)[lv]||0);
 const zStars=id=>LEVELS.reduce((s,l)=>s+starsOf(id,l.id),0);
 const totalStars=()=>PLAY.reduce((s,z)=>s+zStars(z.id),0);
 const unlocked=(id,li)=>li===0||P.teacher||starsOf(id,LEVELS[li-1].id)>=(li===2?2:1);
-const starHtml=n=>`<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+const starHtml=n=>`<span class="stars" role="img" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
 
-/* ---------- voice ---------- */
-function say(t){if(!P.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(String(t).replace(/−\$(\d+(?:\.\d+)?)/g,'negative $1 dollars').replace(/\$(\d+(?:\.\d+)?)/g,'$1 dollars').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/\?/g,' what?'));
-  u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+/* ---------- voice: Ms. Dot's recorded lines, the device voice for everything else ---------- */
+const LINES={"map-welcome": "Welcome to my store! I'm Ms. Dot. We start with counting numbers and work up, one job at a time. Take the 3-minute check, or start at the top.", "map-check": "Your check is done. Look for the gold “Start here” tag. That's your first job.", "map-back": "Welcome back! Every star you earn brings the store closer to its next upgrade.", "map-done": "The whole store is upgraded. You're ready for World 1!", "shelves": "Every fact is a spot on my shelves. Get it right, and it's stocked. Get it fast, and it earns a gold tag.", "intro-natural": "Natural numbers. 1, 2, 3, 4, 5, and on and on. These are the counting numbers. You use them to count bills, customers and cans. 3 + 4 = 7. Adding means jumping right on the number line. Multiplying is the same jump again and again. Every cashier starts here: counting.", "intro-whole": "Whole numbers. 0, 1, 2, 3, 4, and on and on. These are the counting numbers plus zero. Zero means nothing is left. 7 − 7 = 0. Subtracting means you start at the first number and jump left. You can land on zero, but not below it. Zero matters at the register: exact cash means zero change.", "intro-integers": "Integers. … −3, −2, −1, 0, 1, 2, 3 … These are whole numbers and their negatives. Below zero means you owe money. $2 − $5 = −$3. Keep jumping left past zero, and you are in debt. Once the jumps make sense, you learn the sign rules. Same signs: add the sizes and keep the sign. Different signs: subtract the smaller from the bigger, and keep the sign of the bigger one. Some customers buy now and pay later. The tab tells us who owes what.", "intro-fractions": "Fractions. ½, ⅓, ¼, ¾ … These are parts of a whole, like splitting the tips or a paycheck into equal shares. ¾ of $12 = $9. The bottom number says how many equal parts to split into. The top number says how many parts you take. Payday is about fair shares. Split it equally, then count the parts you need.", "intro-decimals": "Decimals. $0.25, $0.50, $1.75 … These are numbers with parts smaller than one. In money, the part after the dot is cents, and 100 cents make $1. 3 quarters = $0.75. $0.75 means 75 cents. Line up the dollars and the cents, and jump the same way you always have. Coins are where decimals live. A quarter is one quarter of a dollar: $0.25.", "job-coins": "First job: the tip jar. Count the big bills first, then the small ones.", "job-register": "Adding is jumping right. Start at the first price and jump the second one.", "job-stock": "Multiplying is the same jump, again and again. 3 × 4 is three jumps of 4.", "job-change": "Change is subtraction. Start at what they paid and jump left by the price.", "job-tab": "Some customers pay later. Spending moves left, paying moves right, and below zero means they owe us.", "job-payday": "Payday means fair shares. Split the money into equal parts, then count the parts you need.", "job-cents": "Cents are parts of a dollar. 100 cents make $1, so a quarter is $0.25.", "job-sale": "Price tags have dollars and cents. Sale signs use percent: 10% means 10 cents of every dollar.", "do-jump": "Start at the first number. Tap Jump to make each jump.", "do-bills": "Tap each bill to count it. Start with the biggest.", "do-coins": "Tap each coin to count it. Start with the biggest coins.", "do-rows": "Tap each row to count by rows.", "do-deal": "Tap Deal to give each worker one dollar at a time.", "do-line": "Tap the line where you start, or type it below. Then jump.", "do-bar": "Tap parts of the bar to shade them.", "do-watch": "Watch the jumps. Then type where they land.", "trick-intro": "Here's my trick, on a different example.", "your-turn": "Your turn. Use the trick, or the line if it helps.", "right-1": "That's right!", "right-2": "Nailed it.", "right-3": "You got it!", "right-4": "Exactly.", "wrong": "Not quite. Let's see how to get it.", "timeout": "The customer had to go. Let's look at it together.", "hurry": "A few seconds left!", "res-3": "Three stars! You're running this counter now.", "res-good": "Good work. Every try makes the next one faster.", "res-tough": "That one was tough. Go back to Rookie and watch the jumps again. Understanding beats speed.", "res-warm": "Shift done! The facts you got fast earned a gold tag on the shelves.", "check-done": "You know the basics! Earn your stars anyway, or head to World 1.", "check-start": "Let's start you where the gold tag is. Every job after that builds on it."};
+const CLIP_DIR='audio/ms-dot/';
+const VOCAB={'ring up':'Add up what a customer is buying.',total:'All the amounts added together.',change:'Money you give back when someone pays more than the price.',tab:'A list of what a customer owes the store.',balance:'How much money someone has, or owes, right now.',credit:'Money the store owes you, to spend later.',owes:'Has to pay money back.',tips:'Extra money customers give to workers.',equally:'In parts that are all the same size.',save:'Keep money instead of spending it.',percent:'Out of 100. 10% means 10 out of every 100.',case:'A big box of the same item.',rows:'Lines of things going across.',quarter:'A coin worth 25 cents, or one of 4 equal parts.',dime:'A coin worth 10 cents.',nickel:'A coin worth 5 cents.',penny:'A coin worth 1 cent.',pennies:'Coins worth 1 cent each.',combo:'A meal deal with a few items together.',rent:'Money you pay to live in a home.',sale:'A time when prices are lower.'};
+const FRW={'½':'one half','⅓':'one third','¼':'one quarter','¾':'three quarters','⅔':'two thirds','⅕':'one fifth','⅖':'two fifths','⅗':'three fifths','⅘':'four fifths','⅒':'one tenth'};
+function sp(t){return String(t).replace(/−\$(\d+)\.(\d\d)/g,(m,d,c)=>`negative ${d} dollars and ${+c} cents`).replace(/−\$(\d+)/g,'negative $1 dollars')
+  .replace(/\$(\d+)\.(\d\d)/g,(m,d,c)=>d==='0'?`${+c} cents`:`${d} dollar${d==='1'?'':'s'} and ${+c} cents`).replace(/\$(\d+)/g,(m,d)=>d==='1'?'1 dollar':d+' dollars')
+  .replace(/[½⅓¼¾⅔⅕⅖⅗⅘⅒]/g,m=>' '+FRW[m]+' ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/=/g,' equals ').replace(/…|✗|★|◀|▶/g,' ')}
+const NAR={q:[],audio:null,gen:0};
+function stopRead(){NAR.gen++;NAR.q=[];try{speechSynthesis.cancel()}catch(e){}if(NAR.audio){try{NAR.audio.pause()}catch(e){}NAR.audio=null}
+  document.querySelectorAll('.reading').forEach(e=>e.classList.remove('reading'));document.querySelectorAll('.w.hl').forEach(e=>e.classList.remove('hl'))}
+function read(items){stopRead();NAR.q=items.filter(Boolean);nextRead(NAR.gen)}
+const elOf=x=>typeof x==='string'?document.querySelector(x):x;
+function nextRead(g){if(g!==NAR.gen)return;document.querySelectorAll('.reading').forEach(e=>e.classList.remove('reading'));document.querySelectorAll('.w.hl').forEach(e=>e.classList.remove('hl'));
+  const it=NAR.q.shift();if(!it)return;const el=elOf(it.el);if(it.el&&!el&&!it.clip)return nextRead(g);
+  if(it.clip&&LINES[it.clip]){if(el)el.classList.add('reading');let done=false;
+    const fallback=()=>{if(done||g!==NAR.gen)return;done=true;NAR.audio=null;NAR.q.unshift(...(it.fb||[el?{el}:{text:LINES[it.clip]}]));nextRead(g)};
+    try{const a=new Audio(CLIP_DIR+it.clip+'.mp3');a.playbackRate=P.slow?.85:1;NAR.audio=a;a.onended=()=>{if(done)return;done=true;nextRead(g)};a.onerror=fallback;const pr=a.play();if(pr&&pr.catch)pr.catch(fallback)}catch(e){fallback()}return}
+  speakText(it.text,el,g)}
+function wrapWords(el){if(el.dataset.wrapped)return[...el.querySelectorAll('.w')];const skip=n=>n.parentElement.closest('svg,[aria-hidden="true"],.sr,.lis,.btn,.hintbtn,.tag');
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode()){const n=tw.currentNode;if(n.textContent.trim()&&!skip(n))nodes.push(n)}
+  nodes.forEach(n=>{const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.appendChild(document.createTextNode(t));else{const s=document.createElement('span');s.className='w';s.textContent=t;f.appendChild(s)}});n.replaceWith(f)});
+  el.dataset.wrapped='1';return[...el.querySelectorAll('.w')]}
+function speakText(text,el,g){if(!('speechSynthesis' in window))return nextRead(g);let toks=null,spoken;
+  if(el){toks=wrapWords(el);let pos=0;const parts=toks.map(t=>{const s=sp(t.textContent).trim()||' ';t._a=pos;t._b=pos+s.length;pos+=s.length+1;return s});spoken=parts.join(' ');el.classList.add('reading')}else spoken=sp(text);
+  if(!spoken.trim())return nextRead(g);
+  try{const u=new SpeechSynthesisUtterance(spoken);u.rate=P.slow?.75:.95;
+    u.onboundary=e=>{if(!toks||g!==NAR.gen)return;const t=toks.find(t=>e.charIndex>=t._a&&e.charIndex<t._b);toks.forEach(x=>x.classList.toggle('hl',x===t))};
+    u.onend=u.onerror=()=>nextRead(g);speechSynthesis.speak(u)}catch(e){nextRead(g)}}
+function say(t){if(!P.voice)return;read([{text:t}])}
+const lis=(r,label)=>`<button class="lis" data-a="listen" data-r="${r}" aria-label="Listen: ${label}">${IC.speak}</button>`;
+function readFor(r){
+  if(r==='dot')return[{clip:S.dotId,el:'.bubble p'}];
+  if(r==='zone')return[{clip:S.dotId,el:'.bubble p'},{el:'.jobs'}];
+  if(r==='intro')return[{clip:'intro-'+S.sec,el:'.intro',fb:[{el:'.intro'},{el:'.bubble p'}]}];
+  if(r==='q')return[{el:'.story'},{el:'.eq'},S.instr?{clip:S.instr,el:'.instr'}:null];
+  if(r==='trick')return[{clip:'trick-intro',el:'.trickhd'},{el:'.trick .vtotal'},{el:'.trick .math'},{clip:'your-turn',el:'.yourturn'}];
+  if(r==='fb')return[{clip:S.fb&&S.fb.clip,el:'.fb .fbh'},{el:'.fb .ansline'},{el:'.fb .math'}];
+  if(r==='res')return[{el:'.res .big'},{clip:S.dotId,el:'.bubble p'}];
+  if(r.startsWith('sec:'))return[{el:'#sec-'+r.slice(4)}];
+  return[]}
+function autoRead(){const v=S.view;if(!P.voice)return;
+  if(v==='map'||v==='shelves')read(readFor('dot'));else if(v==='zone')read(readFor('dot'));else if(v==='intro')read(readFor('intro'));
+  else if(v==='play')read(S.fb?readFor('fb'):readFor('q'));else if(v==='result')read(readFor('res'))}
+function storyHTML(t){let h=esc(t);const used=new Set();
+  for(const w of Object.keys(VOCAB).sort((a,b)=>b.length-a.length)){if(used.has(w))continue;const re=new RegExp('\\b('+w+')\\b','i');
+    h=h.split(/(<[^>]+>)/).map(seg=>{if(seg.startsWith('<')||used.has(w))return seg;const m=seg.match(re);if(!m)return seg;used.add(w);return seg.replace(re,`<button class="vw" data-a="vocab" data-w="${w}" aria-label="${m[1]}: what does it mean?">$1</button>`)}).join('')}
+  return h}
 const live=t=>{const l=$('#live');if(l)l.textContent=t};
 
 /* ---------- the number line ---------- */
@@ -418,33 +476,35 @@ function scratchSVG(sc){const v={min:sc.min,max:sc.max,signs:sc.signs,plain:sc.p
   return lineSVG(v,{from:S.scSeen})}
 function scratchHTML(q){const sc=q.scr,cur=S.sc.length?S.sc[S.sc.length-1]:null,fmt=n=>F(sc,n);
   const html=`<div class="scratch" role="group" aria-label="Number line you can use">
-    <span class="vlabel">${cur===null?'Tap the line where you start.':`You're on <span class="num">${fmt(cur)}</span>. Jump, or tap where you land.`}</span>
+    ${cur===null?instr('do-line'):''}<span class="vlabel">${cur===null?'':`You're on <span class="num">${fmt(cur)}</span>. Jump, or tap where you land.`}</span>
     ${scratchSVG(sc)}
+    ${cur===null?`<form class="setstart" data-scform><label for="scstart">Start at</label><input id="scstart" inputmode="decimal" autocomplete="off" placeholder="${sc.cents?'1.00':'0'}"><button type="submit" class="tog">Set start</button></form>`:''}
     <div class="jumps">${[...sc.jumps].sort((a,b)=>b-a).map(j=>`<button class="l" data-a="sj" data-j="${-j}" ${cur===null||cur-j<sc.min?'disabled':''} aria-label="Jump left ${sc.cents?cl(j):j}">◀ ${sc.cents?cl(j):j}</button>`).join('')}${[...sc.jumps].sort((a,b)=>a-b).map(j=>`<button class="r" data-a="sj" data-j="${j}" ${cur===null||cur+j>sc.max?'disabled':''} aria-label="Jump right ${sc.cents?cl(j):j}">${sc.cents?cl(j):j} ▶</button>`).join('')}</div>
     <div class="jumps"><button data-a="sundo" ${S.sc.length?'':'disabled'}>Undo</button><button data-a="sclear" ${S.sc.length?'':'disabled'}>Clear</button></div></div>`;
   S.scSeen=Math.max(0,S.sc.length-1);return html}
 
 /* ---------- other pictures ---------- */
+function instr(id){S.instr=id;return`<p class="instr">${esc(LINES[id])}</p>`}
 function visHTML(v,count){
   if(v.k==='cash'){const bills=[...seq(1,v.t).map(()=>['',10]),...seq(1,v.f||0).map(()=>['five',5]),...seq(1,v.o).map(()=>['one',1])];
     if(count){const tot=S.done.reduce((s,i)=>s+bills[i][1],0);
-      return`<div class="vis"><div class="vlabel">Tap each bill to count it. Start with the biggest.</div><div class="cash">${bills.map((b,i)=>`<button class="bill ${b[0]} ${S.done.includes(i)?'done':''}" data-a="bill" data-i="${i}" ${S.done.includes(i)?'disabled':''} aria-label="${money(b[1])} bill">${money(b[1])}</button>`).join('')}</div><div class="vtotal num">${money(tot)}</div></div>`}
+      return`<div class="vis">${instr('do-bills')}<div class="cash">${bills.map((b,i)=>`<button class="bill ${b[0]} ${S.done.includes(i)?'done':''}" data-a="bill" data-i="${i}" ${S.done.includes(i)?'disabled':''} aria-label="${money(b[1])} bill">${money(b[1])}</button>`).join('')}</div><div class="vtotal num">${money(tot)}</div></div>`}
     return`<div class="vis"><div class="frames"><div class="grp"><div class="cash">${seq(1,v.t).map(()=>'<span class="bill">$10</span>').join('')}</div><div class="vlabel num">${money(10*v.t)}</div></div>${v.f?`<div class="grp"><div class="cash"><span class="bill five">$5</span></div><div class="vlabel">$5</div></div>`:''}<div class="grp"><div class="cash">${seq(1,v.o).map(()=>'<span class="bill one">$1</span>').join('')}</div><div class="vlabel num">${money(v.o)}</div></div></div></div>`}
   if(v.k==='array'){let h='';for(let i=0;i<v.rows;i++){const on=i<S.cnt,cans=`<span class="cans">${seq(1,v.cols).map(()=>'<span class="can"></span>').join('')}</span><span class="rt num">${on?(i+1)*v.cols:''}</span>`;
       h+=`<button class="arow ${on?'on':''}" data-a="row" ${i!==S.cnt?'disabled':''} aria-label="Count row ${i+1}">${cans}</button>`}
-    return`<div class="vis"><div class="vlabel">${v.rows} rows of ${v.cols} · tap each row to count by ${v.cols}s</div><div class="arr">${h}</div><div class="vtotal num">${S.cnt*v.cols}</div></div>`}
+    return`<div class="vis">${instr('do-rows')}<div class="vlabel">${v.rows} rows of ${v.cols}. Count by ${v.cols}s.</div><div class="arr">${h}</div><div class="vtotal num">${S.cnt*v.cols}</div></div>`}
   if(v.k==='coins'){const c=k=>`cn ${CN[k][0]}`;
     if(count){const tot=S.done.reduce((s,i)=>s+v.list[i],0);
-      return`<div class="vis"><div class="vlabel">Tap each coin to count it. Biggest coins first.</div><div class="cash">${v.list.map((k,i)=>`<button class="${c(k)} ${S.done.includes(i)?'done':''}" data-a="coin" data-i="${i}" ${S.done.includes(i)?'disabled':''} aria-label="${CN[k][0]}">${CN[k][2]}</button>`).join('')}</div><div class="vtotal num">${mc(tot)}</div></div>`}
+      return`<div class="vis">${instr('do-coins')}<div class="cash">${v.list.map((k,i)=>`<button class="${c(k)} ${S.done.includes(i)?'done':''}" data-a="coin" data-i="${i}" ${S.done.includes(i)?'disabled':''} aria-label="${CN[k][0]}">${CN[k][2]}</button>`).join('')}</div><div class="vtotal num">${mc(tot)}</div></div>`}
     return`<div class="vis"><div class="frames">${[25,10,5,1].filter(k=>v.list.includes(k)).map(k=>{const n=v.list.filter(x=>x===k).length;return`<div class="grp"><div class="cash">${seq(1,n).map(()=>`<span class="${c(k)}">${CN[k][2]}</span>`).join('')}</div><div class="vlabel num">${mc(n*k)}</div></div>`}).join('')}</div></div>`}
   if(v.k==='deal'){const per=S.cnt,done=per*v.d>=v.total;
-    return`<div class="vis"><div class="piles" style="grid-template-columns:repeat(${v.d},minmax(0,1fr))">${seq(1,v.d).map(i=>`<div class="pile"><b>Worker ${i}</b><span class="num" style="font-weight:800">${money(per)}</span>${seq(1,per).map(()=>'<i></i>').join('')}</div>`).join('')}</div>
+    return`<div class="vis">${instr('do-deal')}<div class="piles" style="grid-template-columns:repeat(${v.d},minmax(0,1fr))">${seq(1,v.d).map(i=>`<div class="pile"><b>Worker ${i}</b><span class="num" style="font-weight:800">${money(per)}</span>${seq(1,per).map(()=>'<i></i>').join('')}</div>`).join('')}</div>
       <button class="btn gold sm" data-a="deal" ${done?'disabled':''}>Deal one round ($1 each)</button><div class="vlabel">Dealt <span class="num">${money(per*v.d)}</span> of <span class="num">${money(v.total)}</span>${done?' · all shared out':''}</div></div>`}
   return''}
 function barHTML(v,mode){const pic=mode==='pic',part=v.total/v.d;
   const cells=seq(0,v.d-1).map(i=>{const on=pic?i<(v.n||0):S.bar.includes(i),lab=pic?(v.pct?`${100/v.d}%<br>${money(part)}`:`${fr(1,v.d)}<br>${money(part)}`):(v.pct?`${100/v.d}%`:fr(1,v.d));
     return pic?`<span class="${on?'on':''}">${lab}</span>`:`<button class="${on?'on':''}" data-a="part" data-i="${i}" aria-pressed="${on}" aria-label="Part ${i+1}">${lab}</button>`}).join('');
-  return`<div class="vis" style="width:100%"><div class="vlabel">${pic?'':'Tap parts to shade them. '}The whole bar is <span class="num">${money(v.total)}</span>${pic?'':`, split into ${v.d} equal parts`}.</div><div class="bar${v.d>=10?' tight':''}" style="grid-template-columns:repeat(${v.d},minmax(0,1fr))">${cells}</div></div>`}
+  return`<div class="vis" style="width:100%">${pic?'':instr('do-bar')}<div class="vlabel">The whole bar is <span class="num">${money(v.total)}</span>${pic?'':`, split into ${v.d} equal parts`}.</div><div class="bar${v.d>=10?' tight':''}" style="grid-template-columns:repeat(${v.d},minmax(0,1fr))">${cells}</div></div>`}
 function storeSVG(){const T=totalStars(),lit=PLAY.map(z=>zStars(z.id)>0),neon=T>=6,flowers=T>=12,star=T>=24,NM={coins:'COINS',register:'ADD',stock:'TIMES',change:'CHANGE',tab:'TABS',payday:'PAY',cents:'CENTS',sale:'SALE'};
   const icon=id=>({coins:'<circle cx="20" cy="22" r="8" fill="#E9B949"/><circle cx="13" cy="30" r="6" fill="#F2CF6B"/>',register:'<rect x="8" y="20" width="24" height="14" rx="2" fill="#6B4EE6"/><rect x="12" y="13" width="14" height="8" fill="#9F8CF5"/>',
     stock:'<rect x="7" y="18" width="13" height="16" fill="#D9622B"/><rect x="21" y="24" width="13" height="10" fill="#E88A55"/>',change:'<rect x="6" y="20" width="28" height="12" rx="2" fill="#2E9E5B"/><circle cx="20" cy="26" r="3.5" fill="#CDEBD6"/>',
@@ -471,88 +531,100 @@ function dotSVG(){return`<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx=
   <path d="M21.5 31c2.5 2.4 6.5 2.4 9 0" fill="none" stroke="#1E1B18" stroke-width="1.6" stroke-linecap="round"/><path d="M13 52c1-8 6-12 13-12s12 4 13 12" fill="#F4F1E6"/></svg>`}
 
 /* ---------- screens ---------- */
+const TM=()=>({normal:'Normal',relaxed:'Relaxed',off:'Off'})[P.timer||'normal'];
 function topbar(back,crumb){return`<div class="top">${back?`<button class="ib" data-a="${back}" aria-label="Back">${IC.back}</button>`:`<a class="ib" href="index.html" aria-label="Back to Money Town">${IC.back}</a>`}
-  <div class="crumb">${esc(crumb)}</div>
-  <button class="ib" data-a="voice" aria-pressed="${P.voice}" aria-label="Read questions aloud">${IC.speak}</button>
-  <details class="settings"><summary class="ib" aria-label="Settings">${IC.gear}</summary><div class="panel">
-   <div class="row"><span>Read questions aloud</span><button class="tog" data-a="voice" aria-pressed="${P.voice}">${P.voice?'On':'Off'}</button></div>
+  <h1 class="crumb" tabindex="-1" data-focus="1">${esc(crumb)}</h1>
+  <button class="ib" data-a="voice" aria-pressed="${P.voice}" aria-label="Read aloud automatically">${IC.speak}</button>
+  <details class="settings" ${S.setOpen?'open':''}><summary class="ib" aria-label="Settings">${IC.gear}</summary><div class="panel">
+   <div class="row"><span>Read aloud automatically</span><button class="tog" data-a="voice" aria-pressed="${P.voice}">${P.voice?'On':'Off'}</button></div>
+   <div class="row"><span>Slower reading voice</span><button class="tog" data-a="slow" aria-pressed="${!!P.slow}">${P.slow?'On':'Off'}</button></div>
+   <div class="row"><span>Timer in Expert rounds</span><button class="tog" data-a="timer" aria-label="Timer in Expert rounds: ${TM()}. Change it.">${TM()}</button></div>
    <div class="row"><span>Teacher preview: open every level</span><button class="tog" data-a="teacher" aria-pressed="${P.teacher}">${P.teacher?'On':'Off'}</button></div>
    ${S.confirmReset?`<div class="row"><span>Erase all store progress?</span><button class="tog" data-a="resetyes">Erase</button></div>`:`<div class="row"><span>Start the store over</span><button class="tog" data-a="reset">Reset</button></div>`}
   </div></details></div>`}
-const dot=(line,name='Ms. Dot')=>`<div class="dot">${dotSVG()}<div class="bubble"><small>${name}</small><p>${esc(line)}</p></div></div>`;
+const dot=(id,text,r='dot')=>{const t=id?LINES[id]:text;if(id)S.dotId=id;return`<div class="dot">${dotSVG()}<div class="bubble"><div class="bh"><small>Ms. Dot</small>${id?lis(r,'Ms. Dot'):''}</div><p>${esc(t)}</p></div></div>`};
 function weakKeys(){return Object.entries(P.f).filter(([k,v])=>{const z=k.startsWith('add')?'register':k.startsWith('mul')?'stock':'change';return v.w>0&&(!v.fast||v.fast>ZI[z].fast)}).map(([k])=>k)}
 function rMap(){const T=totalStars(),next=[6,12,24].find(n=>n>T),rec=P.rec,weak=weakKeys();
-  const line=T===0?(rec&&rec!=='done'?`Your check says start at ${ZI[rec].name}. Every job you learn lights up a window.`:'Welcome to my store! We start with counting numbers and work up. Take the 3-minute check, or start at the top.'):`${T} stars so far. ${next?`At ${next} stars the store gets an upgrade.`:'The whole store is upgraded. Ready for World 1!'}`;
+  const line=T===0?(rec&&rec!=='done'?'map-check':'map-welcome'):(next?'map-back':'map-done');
   return topbar(null,'Money Town · Starter world')+
   `<div class="store">${storeSVG()}<div class="storebar"><span><b class="num">${T}</b> stars</span><span>${next?`Next upgrade at ${next} ★: ${next===6?'neon OPEN sign':next===12?'flower boxes':'gold star sign'}`:'Store fully upgraded'}</span></div></div>`+dot(line)+
   `<div class="btns">${!rec?`<button class="btn" data-a="check">3-minute check</button>`:''}<button class="btn alt" data-a="shelves">Facts I know</button>${weak.length>=3?`<button class="btn gold" data-a="warm">Warm-up shift</button>`:''}</div>`+
-  SECTIONS.map((sec,k)=>`<section class="sec ${sec.soon?'soon':''}" aria-label="${sec.name}"><div class="sechd"><div><h2>${k+1}. ${sec.name}</h2><p><span class="num">${esc(sec.ex)}</span>${sec.soon?' · coming soon':''}</p></div>${sec.soon?'':`<button class="link" data-a="intro" data-s="${sec.id}">What are these?</button>`}</div>
+  SECTIONS.map((sec,k)=>`<section class="sec ${sec.soon?'soon':''}" id="sec-${sec.id}" aria-label="${sec.name}"><div class="sechd">${lis('sec:'+sec.id,sec.name)}<div style="flex:1"><h2>${k+1}. ${sec.name}</h2><p><span class="num">${esc(sec.ex)}</span>${sec.soon?' · coming soon':''}</p></div>${sec.soon?'':`<button class="link" data-a="intro" data-s="${sec.id}">What are these?</button>`}</div>
     <div class="jobs">${sec.zones.map(id=>{const z=ZI[id],st=z.soon?0:zStars(id);
-      return`<button class="job" data-a="zone" data-z="${id}" ${z.soon?'disabled':''} style="--zc:${z.c}">${rec===id?'<span class="flag">Start here</span>':''}<span class="ic">${IC[id]}</span><span><h3>${z.name}</h3><p>${z.job} · ${z.math}</p></span><span class="st">${z.soon?'Soon':`<span class="num">${st}</span>/12 ★`}</span></button>`}).join('')}</div></section>`).join('')+
+      return`<button class="job" data-a="zone" data-z="${id}" ${z.soon?'disabled':''} style="--zc:${z.c}">${rec===id?'<span class="flag">Start here</span>':''}<span class="ic">${IC[id]}</span><span><span class="t">${z.name}</span><span class="d">${z.job} · ${z.math}</span></span><span class="st">${z.soon?'Soon':`<span class="num">${st}</span>/12 ★`}</span></button>`}).join('')}</div></section>`).join('')+
   ''}
 function rIntro(){const sec=SI[S.sec],d=sec.demo;
-  return topbar(S.next?'map':'map',sec.name)+`<div class="card intro"><span class="vlabel" style="text-align:left">Number type ${SECTIONS.indexOf(sec)+1} of 5</span><h1>${sec.name}</h1><p class="ex">${esc(sec.ex)}</p><p style="font-size:17px">${esc(sec.def)}</p>
+  return topbar(S.next?'map':'map',sec.name)+`<div class="card intro"><div class="row"><span class="vlabel" style="text-align:left">Number type ${SECTIONS.indexOf(sec)+1} of 5</span>${lis('intro','this page')}</div><h2>${sec.name}</h2><p class="ex">${esc(sec.ex)}</p><p style="font-size:17px">${esc(sec.def)}</p>
     <div class="vis">${sec.bar?barHTML(sec.bar,'pic'):lineSVG(d,{from:0})}<p class="vtotal">${esc(sec.demoEq)}</p>${sec.bar?'':`<button class="btn alt sm" data-a="replayintro">${IC.play} Watch again</button>`}</div>
-    <p style="font-size:16px">${esc(sec.op)}</p>${sec.id==='integers'?ruleCard():''}</div>`+dot(sec.dot)+
+    <p style="font-size:16px">${esc(sec.op)}</p>${sec.id==='integers'?ruleCard():''}</div>`+dot(null,sec.dot)+
     `<button class="btn" data-a="introok">${S.next?`Start ${ZI[S.next].name}`:'Back to the store'}</button>`}
-const ruleCard=()=>`<div class="rule"><div><b>Same signs</b>Add the sizes, keep the sign.<br>Owe $3, owe $4 more: −$7</div><div><b>Different signs</b>Subtract the smaller from the bigger. Keep the bigger one's sign.<br>Owe $8, pay $5: −$3</div></div>`;
+const ruleCard=()=>`<div class="rule"><div><b>Same signs:</b> add the sizes and keep the sign.<br><span class="muted">Owe $3, owe $4 more: −$7</span></div><div><b>Different signs:</b> subtract the smaller from the bigger, and keep the sign of the bigger one.<br><span class="muted">Owe $8, pay $5: −$3</span></div></div>`;
 function rZone(){const z=ZI[S.zone],sec=SI[z.sec];
-  return topbar('map',z.name)+dot({coins:'First job: the tip jar. Count the big bills first, then the small ones.',register:'Adding is jumping right. Start at the first price and jump the second one.',stock:'Multiplying is the same jump, again and again. 3 × 4 is three jumps of 4.',change:'Change is subtraction. Start at what they paid and jump left by the price.',tab:'Some customers pay later. Spending moves left, paying moves right, and below zero means they owe us.',payday:'Payday means fair shares. Split the money into equal parts, then count the parts you need.',cents:'Cents are parts of a dollar. 100 cents make $1, so a quarter is $0.25.',sale:'Price tags have dollars and cents. Sale signs use percent: 10% means 10 cents of every dollar.'}[z.id])+
+  return topbar('map',z.name)+dot('job-'+z.id,null,'zone')+
   `<div class="chips" aria-label="How each level builds"><span>${sec.name}</span><span>Watch</span><span>Do it</span><span>Trick</span><span>Line as a tool</span><span>Timed</span><span>Real life</span></div>`+
   `<div class="jobs">${LEVELS.map((l,li)=>{const ok=unlocked(z.id,li),st=starsOf(z.id,l.id),need=li===2?'Get 2 stars in Pro to start the clock':`Get 1 star in ${LEVELS[li-1]?.name} first`;
-    return`<button class="lvl" data-a="level" data-l="${l.id}" ${ok?'':'disabled'}><h3>${l.name}${l.id==='boss'?': '+BOSS[z.id]:''}</h3><p>${ok?(l.id==='boss'?'Real-life problems. The line is there if you need it.':l.sub):need}</p><span class="go">${ok?starHtml(st):'Locked'}</span></button>`}).join('')}</div>`+
-  (z.id==='tab'?`<div class="card"><h3 style="font-size:17px">Sign rules (you learn these in Pro)</h3>${ruleCard()}</div>`:'')}
-function rPlay(){const q=S.qs[S.i],z=ZI[q.zone||S.zone],mode=S.mode,n=S.qs.length,isSpeed=mode==='speed';
+    return`<button class="lvl" data-a="level" data-l="${l.id}" ${ok?'':'disabled'}><span class="t">${l.name}${l.id==='boss'?': '+BOSS[z.id]:''}</span><span class="d">${ok?(l.id==='boss'?'Real-life problems. The line is there if you need it.':l.sub):need}</span><span class="go">${ok?starHtml(st):'Locked'}</span></button>`}).join('')}</div>`+
+  (z.id==='tab'?`<div class="card"><h2 style="font-size:17px">Sign rules (you learn these in Pro)</h2>${ruleCard()}</div>`:'')}
+function rPlay(){S.instr=null;const q=S.qs[S.i],z=ZI[q.zone||S.zone],mode=S.mode,n=S.qs.length,isSpeed=mode==='speed';
   const title=S.lv==='check'?'3-minute check':S.lv==='warm'?'Warm-up shift':`${z.name} · ${LEVELS.find(l=>l.id===S.lv).name}`;
-  let h=topbar('quit',title)+`<div class="prog" aria-label="Question ${S.i+1} of ${n}"><i style="width:${S.i/n*100}%"></i></div>`;
-  if(isSpeed)h+=`<div class="card" style="--zc:${z.c};gap:8px"><div class="row"><div class="queue" aria-label="${n-S.i} customers in line">${seq(S.i,n-1).map((x,k)=>`<span class="${k?'':'now'}"></span>`).join('')}</div><span class="vlabel">Best: ${zp(z.id).best?((zp(z.id).best/1000).toFixed(1)+'s avg'):'none yet'}</span></div><div class="pat" aria-hidden="true"><i id="pat" style="width:100%"></i></div></div>`;
+  let h=topbar('quit',title)+`<div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${S.i}" aria-valuetext="Question ${S.i+1} of ${n}"><i style="width:${S.i/n*100}%"></i></div>`;
+  if(isSpeed)h+=`<div class="card" style="--zc:${z.c};gap:8px"><div class="row"><div class="queue" role="img" aria-label="${n-S.i} customers in line">${seq(S.i,n-1).map((x,k)=>`<span class="${k?'':'now'}"></span>`).join('')}</div><span class="vlabel">Best: ${zp(z.id).best?((zp(z.id).best/1000).toFixed(1)+'s avg'):'none yet'}</span></div>${P.timer==='off'?'<span class="vlabel">Timer off: take your time.</span>':`<div class="pat" aria-hidden="true"><i id="pat" style="width:100%"></i></div>`}</div>`;
   const fact=q.key&&P.f[q.key]?.fast&&P.f[q.key].fast<=z.fast;
-  h+=`<div class="q"><div class="row"><span class="vlabel" style="text-align:left">${STAGE[mode]?STAGE[mode]+' · ':''}Question ${S.i+1} of ${n}</span>${fact?'<span class="tag" style="background:var(--gold);color:var(--goldink)">By heart</span>':''}</div>
-    <p class="story">${esc(q.story)}</p><p class="eq">${esc(q.eq)}</p>`;
+  h+=`<div class="q"><div class="row"><span class="vlabel" style="text-align:left">${STAGE[mode]?STAGE[mode]+' · ':''}Question ${S.i+1} of ${n}</span><span style="display:flex;gap:8px;align-items:center">${fact?'<span class="tag" style="background:var(--gold);color:var(--goldink)">By heart</span>':''}${lis('q','the question')}</span></div>
+    <p class="story" tabindex="-1" data-focus="2">${storyHTML(q.story)}</p>${S.vocab?`<p class="vdef" role="status"><b>${esc(S.vocab)}:</b> ${esc(VOCAB[S.vocab])}</p>`:''}<p class="eq">${esc(q.eq)}</p>`;
   if(!S.fb){
-    if(mode==='count'){if(q.vis)h+=visHTML(q.vis,true);else{const v=q.line,c=S.cnt;h+=`<div class="vis">${lineSVG(v,{shown:c,from:S.seen})}<div class="btns"><button class="btn gold sm" data-a="hop" ${c>=v.hops.length?'disabled':''}>Jump ${v.hops[c]!==undefined&&v.hops[c]<(c?v.hops[c-1]:v.start)?'left':'right'}</button><button class="btn alt sm" data-a="hopall" ${c>=v.hops.length?'disabled':''}>Jump the rest</button></div><div class="vlabel">${c?`${c} jump${c>1?'s':''} · you're on <span class="num">${F(v,v.hops[c-1])}</span>`:`Start at <span class="num">${F(v,v.start)}</span>. Tap Jump.`}</div></div>`;S.seen=c}}
-    else if(mode==='picture'){if(q.vis&&(q.vis.k==='cash'||q.vis.k==='coins'))h+=visHTML(q.vis,false);if(q.pic&&!q.line)h+=barHTML(q.pic,'pic');else{h+=`<div class="vis">${lineSVG(q.line,{from:S.seen})}<button class="btn alt sm" data-a="replay">${IC.play} Watch again</button></div>`;S.seen=q.line.hops.length}}
+    if(mode==='count'){if(q.vis)h+=visHTML(q.vis,true);else{const v=q.line,c=S.cnt;h+=`<div class="vis">${instr('do-jump')}${lineSVG(v,{shown:c,from:S.seen})}<div class="btns"><button class="btn gold sm" data-a="hop" ${c>=v.hops.length?'disabled':''}>Jump ${v.hops[c]!==undefined&&v.hops[c]<(c?v.hops[c-1]:v.start)?'left':'right'}</button><button class="btn alt sm" data-a="hopall" ${c>=v.hops.length?'disabled':''}>Jump the rest</button></div><div class="vlabel">${c?`${c} jump${c>1?'s':''} · you're on <span class="num">${F(v,v.hops[c-1])}</span>`:`Start at <span class="num">${F(v,v.start)}</span>.`}</div></div>`;S.seen=c}}
+    else if(mode==='picture'){if(q.vis&&(q.vis.k==='cash'||q.vis.k==='coins'))h+=visHTML(q.vis,false);if(q.pic&&!q.line)h+=barHTML(q.pic,'pic');else{h+=`<div class="vis">${instr('do-watch')}${lineSVG(q.line,{from:S.seen})}<button class="btn alt sm" data-a="replay">${IC.play} Watch again</button></div>`;S.seen=q.line.hops.length}}
     else if(mode==='trick'){const ex=q.ex||q;
-      h+=`<div class="card" style="background:var(--card2);border:none"><span class="vlabel" style="text-align:left">Ms. Dot's trick, on a different example</span><p class="vtotal">${esc(ex.eq.replace('?',money(ex.ans)))}</p><ol class="math">${ex.trick.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div><span class="vlabel" style="text-align:left">Your turn. Use the trick, or the line if it helps.</span>`;
+      h+=`<div class="card trick" style="background:var(--card2);border:none"><div class="row"><span class="vlabel trickhd" style="text-align:left">${esc(LINES['trick-intro'])}</span>${lis('trick',"Ms. Dot's trick")}</div><p class="vtotal">${esc(ex.eq.replace('?',money(ex.ans)))}</p><ol class="math">${ex.trick.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div><p class="instr yourturn">${esc(LINES['your-turn'])}</p>`;
       if(q.ref)h+=barHTML(q.ref,'ref');else if(q.vis&&q.vis.k==='cash')h+=S.reveal?visHTML(q.vis,false):`<button class="btn alt hintbtn" data-a="hint">${IC.bulb} Show me the bills</button>`;else h+=scratchHTML(q)}
     else if(mode==='scratch'){if(q.ref)h+=barHTML(q.ref,'ref');else if(q.vis&&q.vis.k==='cash')h+=S.reveal?visHTML(q.vis,false):`<button class="btn alt hintbtn" data-a="hint">${IC.bulb} Show me the bills</button>`;else h+=scratchHTML(q)}}
   h+=`</div>`;
   if(S.fb){const ok=S.fb.ok,showLine=q.line&&!(q.vis&&q.vis.k==='cash');
-    h+=`<div class="fb ${ok?'good':'bad'} pop" role="status"><h3>${ok?pick(['That’s right!','Nailed it.','You got it!','Exactly.']):S.fb.timeout?'The customer had to go.':'Not quite.'} ${ok?'':`It’s <span class="num">${money(q.ans)}</span>${q.tab?owes(q.ans):''}.`}</h3>
+    h+=`<div class="fb ${ok?'good':'bad'} pop"><div class="row"><h2 class="fbh" tabindex="-1" data-focus="3">${esc(LINES[S.fb.clip])}</h2>${lis('fb','feedback')}</div>${ok?'':`<p class="ansline">The answer is <span class="num">${money(q.ans)}</span>${q.tab?owes(q.ans):''}.</p>`}
       ${!isSpeed||!ok?`${showLine&&mode!=='picture'?`<div class="vis">${lineSVG(q.line,{from:mode==='count'?S.seen:0})}</div>`:''}${q.pic&&!q.line&&mode!=='picture'?barHTML(q.pic,'pic'):''}${!ok||mode!=='count'?`<span class="vlabel" style="text-align:left">Show the math</span><ol class="math">${q.trick.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}`:''}
-      ${isSpeed?'':`<button class="btn" data-a="next">${S.i+1<n?'Next customer':'Finish'}</button>`}</div>`;S.seen=q.line?q.line.hops.length:0}
+      ${isSpeed&&(P.timer||'normal')==='normal'?'':`<button class="btn" data-a="next">${S.i+1<n?'Next customer':'Finish'}</button>`}</div>`;S.seen=q.line?q.line.hops.length:0}
   else h+=`<div class="answer ${S.input?'':'empty'} num" aria-live="polite">${S.input?esc(S.input.replace('-','−')):'Type your answer'}</div>
     <div class="pad" role="group" aria-label="Number pad">${['7','8','9','⌫','4','5','6','−','1','2','3'].map(k=>`<button data-a="key" data-k="${k}" aria-label="${k==='⌫'?'Delete':k==='−'?'Minus sign':k}">${k}</button>`).join('')}<button class="ok" data-a="submit">Check</button><button data-a="key" data-k="0">0</button><button data-a="key" data-k="." aria-label="Decimal point">.</button><button data-a="key" data-k="C" aria-label="Clear" style="font-size:15px">Clear</button></div>`;
   return h}
 function rResult(){const n=S.qs.length,R=S.right;
   if(S.lv==='check'){const rec=P.rec;
-    return topbar('map','3-minute check')+`<div class="card res"><p class="big num">${R}/${n}</p>${dot(rec==='done'?'You know the basics! Earn your stars anyway, or head to World 1.':`Let’s start you at ${ZI[rec].name}. Every job after that builds on it.`)}<div class="btns" style="width:100%">${rec!=='done'?`<button class="btn" data-a="zone" data-z="${rec}">Go to ${ZI[rec].name}</button>`:''}<button class="btn alt" data-a="map">Back to the store</button></div></div>`}
+    return topbar('map','3-minute check')+`<div class="card res"><p class="big num">${R}/${n}</p>${dot(rec==='done'?'check-done':'check-start',null,'res')}<div class="btns" style="width:100%">${rec!=='done'?`<button class="btn" data-a="zone" data-z="${rec}">Go to ${ZI[rec].name}</button>`:''}<button class="btn alt" data-a="map">Back to the store</button></div></div>`}
   const st=R/n>=.95?3:R/n>=.8?2:R/n>=.6?1:0,avg=S.times.length?S.times.reduce((a,b)=>a+b,0)/S.times.length:0;
-  const line=S.lv==='warm'?'Shift done. The facts you got fast earned a gold tag on the shelves.':st===3?'Three stars! You’re running this counter now.':st>=1?'Good work. Every try makes the next one faster.':'That one was tough. Go back to Rookie and watch the jumps again: understanding beats speed.';
+  const line=S.lv==='warm'?'res-warm':st===3?'res-3':st>=1?'res-good':'res-tough';
   return topbar('map','Results')+`<div class="card res"><p class="big num">${R}/${n}</p>${S.lv!=='warm'?`<p style="font-size:30px">${starHtml(st)}</p>`:''}
     ${S.mode==='speed'?`<p class="vlabel">Average time <span class="num">${(avg/1000).toFixed(1)}s</span> · ${S.fastN} answered by heart</p>`:''}
-    ${dot(line)}<div class="btns" style="width:100%">${S.lv!=='warm'?`<button class="btn alt" data-a="level" data-l="${S.lv}">Play again</button>`:''}<button class="btn" data-a="${S.lv==='warm'?'map':'zone'}" data-z="${S.zone}">${S.lv==='warm'?'Back to the store':'Back to '+ZI[S.zone].name}</button></div></div>`}
+    ${dot(line,null,'res')}<div class="btns" style="width:100%">${S.lv!=='warm'?`<button class="btn alt" data-a="level" data-l="${S.lv}">Play again</button>`:''}<button class="btn" data-a="${S.lv==='warm'?'map':'zone'}" data-z="${S.zone}">${S.lv==='warm'?'Back to the store':'Back to '+ZI[S.zone].name}</button></div></div>`}
 function rShelves(){const t=S.shelf;let rows,cols,lab,op;
   if(t==='register'){rows=seq(1,9);cols=seq(1,9);op='+';lab=(a,b)=>`add:${a}+${b}`}else if(t==='stock'){rows=seq(2,9);cols=seq(2,9);op='×';lab=(a,b)=>`mul:${a}x${b}`}else{rows=[20];cols=seq(2,19);op='−';lab=(a,b)=>`sub:20-${b}`}
+  const ST={tried:['✗','missed, coming back'],got:['','right'],fast:['★','fast and right'],'':['','not tried']},cell=(k,txt,name)=>{const c=cls(k);return`<div class="${c}" title="${name}: ${ST[c][1]}">${ST[c][0]?`<span aria-hidden="true">${ST[c][0]}&nbsp;</span>`:''}${txt}<span class="sr">, ${name}, ${ST[c][1]}</span></div>`};
   const z=ZI[t],cls=k=>{const f=P.f[k];if(!f)return'';if(f.fast&&f.fast<=z.fast)return'fast';if(f.r>0)return'got';return'tried'};
-  const cells=t==='change'?`<div class="shelf" style="grid-template-columns:repeat(6,minmax(0,1fr))">${cols.map(b=>`<div class="${cls(lab(20,b))}" title="$20 − $${b}">$${b}</div>`).join('')}</div>`:
-    `<div class="shelf" style="grid-template-columns:repeat(${cols.length+1},minmax(0,1fr))"><div class="hd">${op}</div>${cols.map(c=>`<div class="hd">${c}</div>`).join('')}${rows.map(a=>`<div class="hd">${a}</div>${cols.map(b=>`<div class="${cls(lab(a,b))}">${P.f[lab(a,b)]?(op==='+'?a+b:a*b):''}</div>`).join('')}`).join('')}</div>`;
+  const cells=t==='change'?`<div class="shelf" style="grid-template-columns:repeat(6,minmax(0,1fr))">${cols.map(b=>cell(lab(20,b),'$'+b,'$20 − $'+b)).join('')}</div>`:
+    `<div class="shelf" style="grid-template-columns:repeat(${cols.length+1},minmax(0,1fr))"><div class="hd">${op}</div>${cols.map(c=>`<div class="hd">${c}</div>`).join('')}${rows.map(a=>`<div class="hd">${a}</div>${cols.map(b=>cell(lab(a,b),P.f[lab(a,b)]?(op==='+'?a+b:a*b):'',a+' '+op+' '+b)).join('')}`).join('')}</div>`;
   const all=rows.length*cols.length,fast=rows.reduce((s,a)=>s+cols.filter(b=>cls(lab(a,b))==='fast').length,0);
-  return topbar('map','Facts I know')+dot('Every fact is a spot on my shelves. Get it right and it’s stocked. Get it fast and it earns a gold tag.')+
+  return topbar('map','Facts I know')+dot('shelves')+
    `<div class="tabs" role="group" aria-label="Shelf">${[['register','Adding'],['stock','Times tables'],['change','Change from $20']].map(([k,nm])=>`<button data-a="shelf" data-s="${k}" aria-pressed="${t===k}">${nm}</button>`).join('')}</div>
-   <div class="card"><div class="row"><h3 style="font-size:18px">${t==='change'?'Change from a $20 bill':t==='stock'?'Times tables shelf':'Adding shelf'}</h3><span class="num" style="font-weight:800">${fast}/${all} gold</span></div>${cells}
-   <div class="legend"><span><i style="background:var(--card2)"></i>Not tried</span><span><i style="background:var(--negbg)"></i>Missed, coming back</span><span><i style="background:var(--cashbg)"></i>Right</span><span><i style="background:var(--gold)"></i>Fast and right</span></div></div>`}
-function render(){clearInterval(timer);timer=null;const v=S.view;
+   <div class="card"><div class="row"><h2 style="font-size:18px">${t==='change'?'Change from a $20 bill':t==='stock'?'Times tables shelf':'Adding shelf'}</h2><span class="num" style="font-weight:800">${fast}/${all} gold</span></div>${cells}
+   <div class="legend"><span><i style="background:var(--card2)"></i>Not tried</span><span><i style="background:var(--negbg)"></i>✗ Missed, coming back</span><span><i style="background:var(--cashbg)"></i>Right</span><span><i style="background:var(--gold)"></i>★ Fast and right</span></div></div>`}
+let lastKey=null;
+const sig=el=>el&&el.dataset?(el.closest('.panel')?'p:':'')+el.dataset.a+'|'+(el.dataset.i??el.dataset.j??el.dataset.k??el.dataset.l??el.dataset.z??el.dataset.s??''):null;
+function render(){clearInterval(timer);timer=null;stopRead();const v=S.view,prev=S.screen;
+  S.screen=[v,S.i,S.fb?1:0,S.lv,S.zone,S.sec].join('|');
   $('#app').innerHTML=v==='map'?rMap():v==='intro'?rIntro():v==='zone'?rZone():v==='play'?rPlay():v==='result'?rResult():rShelves();
+  if(S.started){let el=null;
+    if(prev===S.screen&&lastKey)el=[...document.querySelectorAll('[data-a]')].find(e=>sig(e)===lastKey&&!e.disabled)||(lastKey.startsWith('sj|')||lastKey.startsWith('hop|')?document.querySelector('.pad [data-k="1"]'):null);
+    if(!el)el=[...document.querySelectorAll('[data-focus]')].sort((a,b)=>b.dataset.focus-a.dataset.focus)[0];
+    if(el)el.focus({preventScroll:prev===S.screen})}
+  lastKey=null;S.setOpen=false;if(prev!==S.screen&&S.started)autoRead();
   if(v==='play'&&S.mode==='speed'&&!S.fb)startTimer()}
 
 /* ---------- play logic ---------- */
 function startLevel(lv){S.lv=lv;S.view='play';S.i=0;S.right=0;S.times=[];S.fastN=0;
   S.qs=seq(0,LEVELS.find(l=>l.id===lv).n-1).map(i=>{const q={...GEN[S.zone](lv,i),mode:modeFor(lv,i)};
     if(q.mode==='trick'){let e;for(let k=0;k<8;k++){e=GEN[S.zone](lv,i);if(e.ans!==q.ans&&e.eq!==q.eq)break}q.ex=e}return q});startQ()}
-function startQ(){const q=S.qs[S.i];S.mode=q.mode;S.input='';S.fb=null;S.reveal=false;S.hinted=false;S.cnt=0;S.done=[];S.seen=0;S.sc=[];S.scSeen=0;S.bar=[];S.t0=performance.now();render();say(q.story);window.scrollTo({top:0})}
-function startTimer(){const T=ZI[S.qs[S.i].zone||S.zone].T*1000;
-  timer=setInterval(()=>{const left=1-(performance.now()-S.t0)/T,el=$('#pat');if(el){el.style.width=Math.max(0,left*100)+'%';el.classList.toggle('low',left<.3)}if(left<=0)submit(true)},100)}
+function startQ(){const q=S.qs[S.i];S.mode=q.mode;S.input='';S.fb=null;S.reveal=false;S.hinted=false;S.cnt=0;S.done=[];S.seen=0;S.sc=[];S.scSeen=0;S.bar=[];S.warned=false;S.vocab=null;S.t0=performance.now();render();window.scrollTo({top:0})}
+function startTimer(){if(P.timer==='off')return;const T=ZI[S.qs[S.i].zone||S.zone].T*1000*(P.timer==='relaxed'?2:1);
+  timer=setInterval(()=>{const left=1-(performance.now()-S.t0)/T,el=$('#pat');if(el){el.style.width=Math.max(0,left*100)+'%';el.classList.toggle('low',left<.3)}if(left<.3&&!S.warned){S.warned=true;live('A few seconds left.');if(P.voice)read([{clip:'hurry'}])}if(left<=0)submit(true)},100)}
 function record(q,ok,ms){if(!q.key)return;const f=P.f[q.key]||(P.f[q.key]={r:0,w:0});if(ok){f.r++;if(!S.hinted&&ms<9e8&&(!f.fast||ms<f.fast))f.fast=Math.round(ms)}else f.w++}
 function submit(timeout){const q=S.qs[S.i];if(S.fb)return;
   const v=parseFloat(S.input);if(!timeout&&(S.input===''||isNaN(v)))return;
@@ -560,9 +632,8 @@ function submit(timeout){const q=S.qs[S.i];if(S.fb)return;
   if(ok){S.right++;if(S.mode==='speed'){S.times.push(ms);if(ms<=z.fast)S.fastN++}}
   if(S.lv!=='check')record(q,ok,S.mode==='speed'||(S.mode==='scratch'&&!S.sc.length)?ms:9e9);
   if(S.lv==='check'&&!ok&&!P.rec)P.rec=q.zone;
-  S.fb={ok,timeout};save();render();
-  live(ok?'Correct.':'Not quite. The answer is '+money(q.ans));say(ok?'Correct!':'The answer is '+money(q.ans));
-  if(S.mode==='speed')setTimeout(()=>{if(S.view==='play'&&S.fb)next()},ok?650:2200)}
+  S.fb={ok,timeout,clip:ok?pick(['right-1','right-2','right-3','right-4']):timeout?'timeout':'wrong'};save();render();
+  if(S.mode==='speed'&&(P.timer||'normal')==='normal')setTimeout(()=>{if(S.view==='play'&&S.fb)next()},ok?650:2200)}
 function next(){S.i++;if(S.i<S.qs.length)return startQ();
   if(S.lv==='check'){if(!P.rec)P.rec='done';save()}
   else if(S.lv!=='warm'){const n=S.qs.length,st=S.right/n>=.95?3:S.right/n>=.8?2:S.right/n>=.6?1:0,zz=zp(S.zone);zz[S.lv]=Math.max(zz[S.lv]||0,st);
@@ -579,6 +650,10 @@ function act(a,d){const q=S.qs[S.i];
   if(a==='quit'){S.view=S.lv==='check'||S.lv==='warm'?'map':'zone';return render()}
   if(a==='voice'){P.voice=!P.voice;save();if(!P.voice&&'speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}return render()}
   if(a==='teacher'){P.teacher=!P.teacher;save();return render()}
+  if(a==='slow'){P.slow=!P.slow;save();return render()}
+  if(a==='listen')return read(readFor(d.r));
+  if(a==='vocab'){S.vocab=S.vocab===d.w?null:d.w;render();if(S.vocab)read([{el:'.vdef'}]);return}
+  if(a==='timer'){const o=['normal','relaxed','off'];P.timer=o[(o.indexOf(P.timer||'normal')+1)%3];save();live('Timer: '+TM());return render()}
   if(a==='reset'){S.confirmReset=true;return render()}
   if(a==='resetyes'){P={z:{},f:{},seen:{},voice:P.voice,teacher:P.teacher,rec:null};save();S.confirmReset=false;S.view='map';live('Store progress erased.');return render()}
   if(a==='shelves'){S.view='shelves';return render()}
@@ -606,9 +681,17 @@ document.addEventListener('click',e=>{const sv=e.target.closest('.scratch svg');
   if(sv&&S.view==='play'&&!S.fb){const q=S.qs[S.i],sc=q.scr,b=sv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*NW;
     const g=sc.cents?5:1,n=Math.round((sc.min+(px-NP)/(NW-2*NP)*(sc.max-sc.min))/g)*g;if(n<sc.min||n>sc.max)return;
     if(S.sc[S.sc.length-1]!==n){S.sc.push(n);S.hinted=true;render();say(F(sc,n))}return}
-  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();act(b.dataset.a,b.dataset)});
-document.addEventListener('keydown',e=>{if(S.view!=='play')return;
-  if(S.fb){if(e.key==='Enter'&&S.mode!=='speed'){e.preventDefault();next()}return}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();S.started=true;lastKey=sig(b);if(b.closest('.panel'))S.setOpen=true;act(b.dataset.a,b.dataset)});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-scform]');if(!f)return;e.preventDefault();S.started=true;
+  const q=S.qs[S.i],sc=q.scr,raw=parseFloat(String(f.querySelector('input').value).replace(/[−–]/g,'-').replace(/[$,\s]/g,''));
+  if(isNaN(raw))return live('Type a number to start from.');
+  let n=sc.cents?(raw>sc.max/100&&raw<=sc.max&&Number.isInteger(raw)?raw:Math.round(raw*100)):Math.round(raw);
+  if(n<sc.min||n>sc.max)return live(`Pick a start from ${F(sc,sc.min)} to ${F(sc,sc.max)}.`);
+  S.sc=[n];S.hinted=true;lastKey=null;render();const j=document.querySelector('.scratch [data-a="sj"]:not([disabled])');if(j)j.focus();live('Start set at '+F(sc,n)+'.')});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' ')S.started=true;if(S.view!=='play')return;
+  if(e.target.closest('input,textarea,select'))return;
+  if(e.key==='Enter'&&e.target.closest('button,a,summary'))return;
+  if(S.fb){if(e.key==='Enter'&&(S.mode!=='speed'||(P.timer||'normal')!=='normal')){e.preventDefault();next()}return}
   if(/^[0-9]$/.test(e.key))act('key',{k:e.key});else if(e.key==='Backspace')act('key',{k:'⌫'});else if(e.key==='-')act('key',{k:'−'});else if(e.key==='.')act('key',{k:'.'});else if(e.key==='Enter'){e.preventDefault();submit(false)}});
 render();
 }
