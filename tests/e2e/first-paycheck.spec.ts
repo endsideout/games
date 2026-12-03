@@ -48,8 +48,32 @@ test.describe("First Paycheck", () => {
     await expect(page).toHaveURL(/\/first-paycheck\/money-town\/index\.html$/);
   });
 
+  test("the Corner Store starter world is on the map, plays a question and links back", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(TOWN);
+    await page.locator('a.play[href="world0.html"]').click();
+    await expect(page).toHaveURL(/\/first-paycheck\/money-town\/world0\.html$/);
+    await expect(page).toHaveTitle(/Corner Store · First Paycheck/);
+
+    // First visit to a number type shows its intro, then the job's levels.
+    await page.locator('[data-a="zone"][data-z="register"]').click();
+    await page.locator('[data-a="introok"]').click();
+    await page.locator('[data-a="level"][data-l="rookie"]').click();
+    await page.locator('[data-a="hop"]').click();
+    await page.locator('[data-a="key"][data-k="9"]').click();
+    await page.locator('[data-a="submit"]').click();
+    await expect(page.locator(".fb")).toBeVisible();
+    expect(errors).toEqual([]);
+
+    await page.locator('[data-a="quit"]').click();
+    await page.locator('[data-a="map"]').first().click();
+    await page.getByRole("link", { name: "Back to Money Town" }).click();
+    await expect(page).toHaveURL(/\/first-paycheck\/money-town\/index\.html$/);
+  });
+
   test("shows the copyright notice on every page", async ({ page }) => {
-    const pages = [TOWN, OWN, ...[1, 2, 3, 4, 5, 6].map((w) => `/first-paycheck/money-town/world${w}.html`)];
+    const pages = [TOWN, OWN, ...[0, 1, 2, 3, 4, 5, 6].map((w) => `/first-paycheck/money-town/world${w}.html`)];
     for (const url of pages) {
       await page.goto(url);
       await expect(page.locator(".sitefoot"), url).toContainText(COPYRIGHT);
@@ -64,7 +88,7 @@ test.describe("First Paycheck", () => {
       const u = new URL(r.url());
       if (u.protocol.startsWith("http") && u.origin !== origin) external.push(r.url());
     });
-    for (const url of [TOWN, OWN, "/first-paycheck/money-town/world1.html"]) {
+    for (const url of [TOWN, OWN, "/first-paycheck/money-town/world0.html", "/first-paycheck/money-town/world1.html"]) {
       await page.goto(url);
       await page.waitForLoadState("networkidle");
     }

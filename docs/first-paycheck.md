@@ -6,7 +6,7 @@ Spike Lab: outside the React router and outside `RequirePlayerProfile`.
 
 | App | Path | What it is |
 | --- | --- | --- |
-| Money Town | `/first-paycheck/money-town/` | Six worlds, one Maryland financial literacy standard each; five levels plus a boss per world; Rookie, Pro and Expert |
+| Money Town | `/first-paycheck/money-town/` | Six worlds, one Maryland financial literacy standard each; five levels plus a boss per world; Rookie, Pro and Expert. An optional starter world, the Corner Store (`world0.html`), teaches math basics with money first. |
 | On Your Own | `/first-paycheck/on-your-own/` | A 12-week life simulator: paychecks, rent, bills, money and mood |
 
 ## How it is served
@@ -39,3 +39,13 @@ Spike Lab: outside the React router and outside `RequirePlayerProfile`.
 loads without script errors and links back to the map, a season starts, the
 copyright notice is on every page, nothing loads from another origin, and the
 hub links use plain anchors.
+
+## Corner Store (Money Town starter world)
+
+`public/first-paycheck/money-town/world0.html` is an optional starter world for students who need math basics before World 1. It appears first on the Money Town road and does not lock any world.
+
+- Jobs are grouped by number type: natural numbers (Coin Counter, The Register, Stock Room), whole numbers (Change Drawer), integers (Tab Book), fractions (Payday) and decimals (Cents, Sale Rack). Each number type has an intro screen.
+- Every job has the same four levels. Rookie animates the number line (right to add, left to subtract, past zero to owe). Pro shows Ms. Dot's trick on a different example and gives a blank number line or bar the student uses themselves. Expert is timed and unlocks only after 2 stars in Pro. Boss is real-life mixed problems.
+- Whole dollars come first; cents and decimals come last.
+- Progress is saved in `localStorage` under `fp-w0-progress`. The Money Town reset also clears it. The "Easy to read" font setting from the map applies here too.
+- Teacher preview (settings) opens every level without earning stars.
