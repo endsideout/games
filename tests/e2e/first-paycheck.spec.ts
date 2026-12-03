@@ -1,4 +1,6 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 /**
@@ -124,6 +126,26 @@ test.describe("First Paycheck", () => {
     await page.locator('[data-a="submit"]').click();
     await expect(page.locator('.fb [data-a="listen"]')).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("every Ms. Dot line has a recorded clip that loads", async ({ page, request }) => {
+    const script = readFileSync(join(process.cwd(), "docs/ms-dot-voice-script.md"), "utf8");
+    const ids = [...script.matchAll(/\| \d+ \| `([a-z0-9-]+)` \|/g)].map((m) => m[1]);
+    expect(ids).toHaveLength(41);
+    for (const id of ids) {
+      const res = await request.get(`/first-paycheck/money-town/audio/ms-dot/${id}.mp3`);
+      expect(res.status(), id).toBe(200);
+      expect((await res.body()).byteLength, id).toBeGreaterThan(4000);
+    }
+    await page.goto("/first-paycheck/money-town/world0.html");
+    const seconds = await page.evaluate(
+      () => new Promise<number>((resolve) => {
+        const a = new Audio("audio/ms-dot/map-welcome.mp3");
+        a.onloadedmetadata = () => resolve(a.duration);
+        a.onerror = () => resolve(0);
+      }),
+    );
+    expect(seconds).toBeGreaterThan(5);
   });
 
   test("the Corner Store timer can be relaxed or turned off", async ({ page }) => {
