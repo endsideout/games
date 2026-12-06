@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 
 const GAME_ID        = "finish-race-game";
 const GAME_DURATION  = 120;
@@ -314,6 +315,7 @@ export function FinishRaceGame(): React.JSX.Element {
   const [answers,  setAnswers]  = useState<Answer[]>([]);
   const [score,    setScore]    = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  const { noTimeLimit } = useA11yPrefs();
   const [picked,   setPicked]   = useState<string | null>(null);
   const [correct,  setCorrect]  = useState(0);   // # correct (moves runner)
 
@@ -335,7 +337,7 @@ export function FinishRaceGame(): React.JSX.Element {
 
   // Timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -348,7 +350,7 @@ export function FinishRaceGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   // Speak question on change
   useEffect(() => {
@@ -480,7 +482,7 @@ export function FinishRaceGame(): React.JSX.Element {
               <div className="text-xs text-cyan-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correct} / {totalQ}</div>
+              <div className="text-2xl font-black text-green-700">{correct} / {totalQ}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
@@ -548,7 +550,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}s</span>
+            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
           </div>
         </div>
       </div>

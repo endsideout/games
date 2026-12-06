@@ -139,7 +139,7 @@ export function AdminDashboard(): React.JSX.Element {
         onLogout={handleLogout}
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <FiltersPanel
           allEventsCount={events.length}
           filteredEventsCount={filteredEvents.length}
@@ -211,7 +211,7 @@ export function AdminDashboard(): React.JSX.Element {
           recentEventsPagination={recentEventsPagination}
           setRecentEventsPage={setRecentEventsPage}
         />
-      </main>
+      </div>
     </div>
   );
 }

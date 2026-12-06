@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 const GAME_ID = "surya-namaskar";
 const GAME_DURATION = 120;
@@ -61,7 +62,7 @@ function PoseCard({ pose, compact = false }: { pose: Pose; compact?: boolean }) 
         <div className={`font-black text-gray-800 leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
           {pose.name}
         </div>
-        <div className={`text-orange-600 font-semibold leading-tight ${compact ? "text-[8px]" : "text-[10px]"}`}>
+        <div className={`text-orange-700 font-semibold leading-tight ${compact ? "text-[8px]" : "text-[10px]"}`}>
           {pose.subtitle}
         </div>
       </div>
@@ -147,6 +148,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
   const [pool,     setPool]     = useState<Pose[]>([]);
   const [slots,    setSlots]    = useState<(Pose | null)[]>(Array(12).fill(null));
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  const { noTimeLimit } = useA11yPrefs();
   const [dragSrc,  setDragSrc]  = useState<DragSrc>(null);
   const [overSlot, setOverSlot] = useState<number | null>(null);
   const [overPool, setOverPool] = useState(false);
@@ -171,7 +173,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
   }
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) { clearInterval(id); endGame(slotsRef.current); return 0; }
@@ -179,7 +181,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function calcScore(s: (Pose | null)[]) {
     return s.filter((p, i) => p?.id === i + 1).length * POINTS_PER_CORRECT;
@@ -304,11 +306,11 @@ export function SuryaNamaskarGame(): React.JSX.Element {
             <h2 className="text-3xl font-black text-gray-800 mb-4">{msg}</h2>
             <div className="flex justify-center gap-6 mb-6">
               <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-orange-600">{score}</div>
+                <div className="text-3xl font-black text-orange-700">{score}</div>
                 <div className="text-sm text-orange-800 font-bold">Points</div>
               </div>
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">{correctCount}/12</div>
+                <div className="text-3xl font-black text-green-700">{correctCount}/12</div>
                 <div className="text-sm text-green-800 font-bold">Correct</div>
               </div>
             </div>
@@ -341,7 +343,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
                     <div className="text-center pb-1 px-1">
                       <div className="text-[9px] font-black text-gray-700 leading-tight">{correct ? pose!.name : expected.name}</div>
                       {!correct && (
-                        <div className="text-[8px] text-orange-600 leading-tight">Should be: {expected.name}</div>
+                        <div className="text-[8px] text-orange-700 leading-tight">Should be: {expected.name}</div>
                       )}
                     </div>
                   </div>
@@ -382,7 +384,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
       </div>
       <div className="flex justify-between items-center px-6 py-1 flex-shrink-0">
         <span className="font-black" style={{ color: timeLeft <= 20 ? "#fca5a5" : "white" }}>
-          ⏱️ {timeLeft}s
+          ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
         </span>
         <span className="text-white/70 text-xs">Drag poses into the correct numbered step</span>
       </div>

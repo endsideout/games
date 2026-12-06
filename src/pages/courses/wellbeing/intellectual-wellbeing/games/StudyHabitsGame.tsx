@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 const GAME_ID = "study-habits-game";
 const GAME_TIME_SECONDS = 90;
@@ -66,6 +67,7 @@ export function StudyHabitsGame(): React.JSX.Element {
   const [connections, setConnections] = useState<Record<number, "good" | "bad">>({});
   const [submitted,   setSubmitted]   = useState(false);
   const [timeLeft,    setTimeLeft]    = useState(GAME_TIME_SECONDS);
+  const { noTimeLimit } = useA11yPrefs();
   const [dragFrom,    setDragFrom]    = useState<number | null>(null);
   const [mousePos,    setMousePos]    = useState<Pt | null>(null);
   const [hintOn,      setHintOn]      = useState(false);
@@ -103,10 +105,10 @@ export function StudyHabitsGame(): React.JSX.Element {
 
   // timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     timerRef.current = setInterval(() => setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current!); return 0; } return t - 1; }), 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   useEffect(() => {
     if (phase === "playing" && timeLeft === 0) endGame(connectionsRef.current, 0);
@@ -243,8 +245,8 @@ export function StudyHabitsGame(): React.JSX.Element {
         <div className="text-6xl mb-3">📚</div>
         <h1 className="text-4xl font-black text-indigo-800 mb-2">Study Habits Sort</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
-          Match each habit to <span className="font-bold text-green-600">Good Habit</span> or{" "}
-          <span className="font-bold text-red-600">Bad Habit</span> by drawing a line!
+          Match each habit to <span className="font-bold text-green-700">Good Habit</span> or{" "}
+          <span className="font-bold text-red-700">Bad Habit</span> by drawing a line!
         </p>
         <div className="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 mb-6 text-left text-sm text-indigo-800 space-y-1">
           <p className="font-black mb-1">How to play:</p>
@@ -317,7 +319,7 @@ export function StudyHabitsGame(): React.JSX.Element {
         <div className="flex items-center gap-4">
           <div className="bg-indigo-900/60 border border-indigo-400 rounded-xl px-4 py-1.5 font-bold text-white text-sm">✅ {score} / {habits.length}</div>
           <div className="font-black text-2xl px-5 py-1.5 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
-            {mins}:{secs.toString().padStart(2, "0")}
+            {noTimeLimit ? "No limit" : <>{mins}:{secs.toString().padStart(2, "0")}</>}
           </div>
         </div>
         <div className="text-white/70 text-sm font-semibold">{connectedCount} / 6 matched</div>
@@ -454,7 +456,7 @@ export function StudyHabitsGame(): React.JSX.Element {
           >
             <div className="text-6xl mb-3">🌟</div>
             <div className="font-black text-2xl text-green-800">Good Habit</div>
-            <div className="text-sm text-green-600 mt-1">Helps you learn better</div>
+            <div className="text-sm text-green-700 mt-1">Helps you learn better</div>
             <div className="mt-3 bg-green-100 text-green-700 font-bold text-sm rounded-full px-4 py-1">
               {Object.values(connections).filter(v => v === "good").length} matched
             </div>
@@ -480,7 +482,7 @@ export function StudyHabitsGame(): React.JSX.Element {
           >
             <div className="text-6xl mb-3">🚫</div>
             <div className="font-black text-2xl text-red-800">Bad Habit</div>
-            <div className="text-sm text-red-600 mt-1">Hurts your learning</div>
+            <div className="text-sm text-red-700 mt-1">Hurts your learning</div>
             <div className="mt-3 bg-red-100 text-red-700 font-bold text-sm rounded-full px-4 py-1">
               {Object.values(connections).filter(v => v === "bad").length} matched
             </div>

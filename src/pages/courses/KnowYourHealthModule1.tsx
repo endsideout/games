@@ -52,7 +52,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
             <div className="flex items-center justify-center mb-3">
               <Logo size="md" className="mr-4" />
               <div className="text-left">
-                <p className="text-sm font-bold text-green-600 uppercase tracking-widest">Know Your Health</p>
+                <p className="text-sm font-bold text-green-700 uppercase tracking-widest">Know Your Health</p>
                 <h1 className="text-3xl font-black text-gray-800">Module 1</h1>
               </div>
             </div>

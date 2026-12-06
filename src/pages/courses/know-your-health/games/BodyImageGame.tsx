@@ -241,8 +241,8 @@ export function BodyImageGame(): React.JSX.Element {
           <h1 className="text-3xl font-black text-gray-800 mt-3 mb-2">Body Image Quiz</h1>
           <p className="text-gray-600 text-sm leading-relaxed mb-6">
             Read each statement and decide — is it a{" "}
-            <span className="text-green-600 font-bold">Positive</span> or{" "}
-            <span className="text-red-500 font-bold">Negative</span> body image attitude?
+            <span className="text-green-700 font-bold">Positive</span> or{" "}
+            <span className="text-red-700 font-bold">Negative</span> body image attitude?
           </p>
           <div className="flex gap-3 justify-center mb-6 text-sm">
             <div className="flex items-center gap-2 bg-green-50 rounded-xl px-4 py-2 border border-green-300">
@@ -251,7 +251,7 @@ export function BodyImageGame(): React.JSX.Element {
             </div>
             <div className="flex items-center gap-2 bg-red-50 rounded-xl px-4 py-2 border border-red-300">
               <span className="text-2xl">👎</span>
-              <span className="text-red-600 font-bold">Negative</span>
+              <span className="text-red-700 font-bold">Negative</span>
             </div>
           </div>
           <button
@@ -261,7 +261,7 @@ export function BodyImageGame(): React.JSX.Element {
           >
             Let's Start! 🪞
           </button>
-          <Link to={backTo} className="mt-4 inline-block text-gray-400 hover:text-gray-600 text-sm">
+          <Link to={backTo} className="mt-4 inline-block text-gray-600 hover:text-gray-600 text-sm">
             ← Back
           </Link>
         </div>
@@ -416,7 +416,7 @@ export function BodyImageGame(): React.JSX.Element {
             <div
               className={`rounded-2xl p-4 mb-2 pop-animate ${correct ? "bg-green-50 border-2 border-green-400" : "bg-red-50 border-2 border-red-400"}`}
             >
-              <div className={`text-center font-black text-lg mb-1 ${correct ? "text-green-700" : "text-red-600"}`}>
+              <div className={`text-center font-black text-lg mb-1 ${correct ? "text-green-700" : "text-red-700"}`}>
                 {correct ? "✅ Correct!" : "❌ Not quite!"}
               </div>
               <p className="text-gray-700 text-sm text-center leading-relaxed">
@@ -465,7 +465,7 @@ export function BodyImageGame(): React.JSX.Element {
                   picked === "positive"
                     ? correct
                       ? "bg-green-100 border-green-500 text-green-700"
-                      : "bg-red-100 border-red-400 text-red-600 opacity-60"
+                      : "bg-red-100 border-red-400 text-red-700 opacity-60"
                     : "bg-white/30 border-white/30 text-white/50 opacity-40"
                 }`}
               >
@@ -477,7 +477,7 @@ export function BodyImageGame(): React.JSX.Element {
                   picked === "negative"
                     ? correct
                       ? "bg-green-100 border-green-500 text-green-700"
-                      : "bg-red-100 border-red-400 text-red-600 opacity-60"
+                      : "bg-red-100 border-red-400 text-red-700 opacity-60"
                     : "bg-white/30 border-white/30 text-white/50 opacity-40"
                 }`}
               >

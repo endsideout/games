@@ -141,7 +141,7 @@ export function ThreeDWellness(): React.JSX.Element {
                 </div>
                 <div className="flex gap-2 flex-wrap">
                   {TDW_SET1_GAMES.map((g, i) => (
-                    <span key={i} className="text-xs text-gray-500 bg-gray-100 rounded-full px-2 py-0.5 font-semibold">
+                    <span key={i} className="text-xs text-gray-600 bg-gray-100 rounded-full px-2 py-0.5 font-semibold">
                       {i + 1}. {g.name}
                     </span>
                   ))}

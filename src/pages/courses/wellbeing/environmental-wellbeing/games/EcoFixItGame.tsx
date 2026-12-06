@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 // Game configuration
 const GAME_ID = "eco-fix-it-game";
@@ -59,6 +60,7 @@ export function EcoFixItGame(): React.JSX.Element {
   const [remainingItems, setRemainingItems] = useState<EcoItem[]>([]);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
+  const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [ecoColumn, setEcoColumn] = useState<EcoItem[]>([]);
@@ -93,6 +95,7 @@ export function EcoFixItGame(): React.JSX.Element {
 
   // Timer effect
   useEffect(() => {
+    if (noTimeLimit) return;
     if (gameStarted && !gameOver && timeLeft > 0) {
       const timer = setTimeout(() => {
         setTimeLeft((prev) => prev - 1);
@@ -109,7 +112,7 @@ export function EcoFixItGame(): React.JSX.Element {
         moves: movesRef.current,
       });
     }
-  }, [gameStarted, gameOver, timeLeft, score, trackEvent]);
+  }, [gameStarted, gameOver, timeLeft, score, trackEvent, noTimeLimit]);
 
   // Handle drag start
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>): void => {
@@ -341,12 +344,12 @@ export function EcoFixItGame(): React.JSX.Element {
                   {percentage}% Correct!
                 </p>
                 {timeLeft > 0 && (
-                  <p className="text-xl text-green-600 mt-2">
-                    ⏰ Time Remaining: {timeLeft}s
+                  <p className="text-xl text-green-700 mt-2">
+                    ⏰ Time Remaining: {noTimeLimit ? "No limit" : `${timeLeft}s`}
                   </p>
                 )}
                 {timeLeft === 0 && (
-                  <p className="text-xl text-orange-600 mt-2">
+                  <p className="text-xl text-orange-700 mt-2">
                     ⏰ Time's Up!
                   </p>
                 )}
@@ -410,7 +413,7 @@ export function EcoFixItGame(): React.JSX.Element {
           <div className="flex items-center gap-4">
             <Logo size="sm" />
             <div className="bg-white bg-opacity-90 rounded-xl px-6 py-3 shadow-lg border-2 border-green-400">
-              <div className="text-sm font-bold text-green-600">SCORE</div>
+              <div className="text-sm font-bold text-green-700">SCORE</div>
               <div className="text-3xl font-black text-green-800">{score}</div>
             </div>
           </div>
@@ -423,7 +426,7 @@ export function EcoFixItGame(): React.JSX.Element {
             >
               <div
                 className={`text-sm font-bold ${
-                  timeLeft <= 10 ? "text-red-600" : "text-orange-600"
+                  timeLeft <= 10 ? "text-red-700" : "text-orange-700"
                 }`}
               >
                 TIME LEFT
@@ -433,12 +436,12 @@ export function EcoFixItGame(): React.JSX.Element {
                   timeLeft <= 10 ? "text-red-800" : "text-orange-800"
                 }`}
               >
-                {timeLeft}s
+                {noTimeLimit ? "No limit" : `${timeLeft}s`}
               </div>
             </div>
 
             <div className="bg-white bg-opacity-90 rounded-xl px-6 py-3 shadow-lg border-2 border-emerald-400">
-              <div className="text-sm font-bold text-emerald-600">ITEMS LEFT</div>
+              <div className="text-sm font-bold text-emerald-700">ITEMS LEFT</div>
               <div className="text-3xl font-black text-emerald-800">
                 {remainingItems.length}
               </div>

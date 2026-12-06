@@ -977,7 +977,7 @@ export function AdminDashboard(): React.JSX.Element {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Game & School Filters */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-8 border-2 border-gray-200">
           <div className="flex flex-col gap-6">
@@ -1283,7 +1283,7 @@ export function AdminDashboard(): React.JSX.Element {
           {selectedGamesSummary && (
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-green-50 p-4 rounded-lg">
-                <p className="text-sm text-green-600 font-medium">Games Completed</p>
+                <p className="text-sm text-green-700 font-medium">Games Completed</p>
                 <p className="text-2xl font-bold text-green-800">
                   {selectedGamesSummary.completed}
                 </p>
@@ -1562,7 +1562,7 @@ export function AdminDashboard(): React.JSX.Element {
             ) : null;
           })()}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

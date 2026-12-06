@@ -76,7 +76,7 @@ export function Home(): React.JSX.Element {
             </Link>
 
             {/* Coming Soon 2 */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 border-4 border-gray-300 shadow-lg opacity-75">
+            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 border-4 border-gray-300 shadow-lg">
               <div className="text-6xl mb-4">🌱</div>
               <h2 className="text-3xl font-bold mb-4 text-gray-600">
                 Coming Soon
@@ -85,7 +85,7 @@ export function Home(): React.JSX.Element {
                 More wellness dimensions and interactive experiences coming your way!
               </p>
               <div className="text-center">
-                <span className="inline-block px-6 py-3 bg-gray-300 text-gray-500 text-lg font-bold rounded-full shadow-lg cursor-not-allowed">
+                <span className="inline-block px-6 py-3 bg-gray-200 text-gray-700 text-lg font-bold rounded-full shadow-lg cursor-not-allowed">
                   Coming Soon
                 </span>
               </div>

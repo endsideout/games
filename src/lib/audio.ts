@@ -1,6 +1,12 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
 // Shared audio
 // One "voice channel" for mascot clips and text-to-speech
+// Respects the player's "Sound off" setting (src/lib/a11yPrefs.ts): with sound off,
+// spoken text goes to the screen-reader announcer instead, and clips and effects are silent.
+import { getA11yPrefs, setA11yPrefs } from "./a11yPrefs";
+import { announce } from "./announce";
+
+const soundOn = () => getA11yPrefs().soundOn;
 
 
 // This type is used for the callback a game passes in when a voice entry finishes.
@@ -46,7 +52,23 @@ function claim(stop: () => void, onEnd?: EndHandler): VoiceEntry {
   return entry;
 }
 
+// Turns all sound on or off, stopping anything that is playing now
+export function setSoundOn(on: boolean) {
+  if (!on) stopVoice();
+  setA11yPrefs({ soundOn: on });
+}
+
 export function speak(text: string, onEnd?: EndHandler, opts: SpeakOptions = {}) {
+  if (!soundOn()) {
+    // Sound off: hand the text to screen readers, and wait about as long as reading it
+    // would take so games that wait for narration keep a sensible pace
+    announce(text);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const entry = claim(() => clearTimeout(timer), onEnd);
+    opts.onStart?.();
+    timer = setTimeout(() => entry.end(false), Math.min(4000, Math.max(800, text.length * 45)));
+    return;
+  }
   if (!("speechSynthesis" in window)) {
     // No TTS support — fire callback anyway so the game still advances
     setTimeout(() => onEnd?.(false), 100);
@@ -109,6 +131,11 @@ export function getPreferredVoice(): SpeechSynthesisVoice | null {
 }
 
 export function playClip(src: string, opts: { onStart?: () => void; onEnd?: EndHandler } = {}) {
+  if (!soundOn()) {
+    const entry = claim(() => {}, opts.onEnd);
+    setTimeout(() => entry.end(false), 0);
+    return;
+  }
   const audio = new Audio(src);
   const entry = claim(() => { audio.pause(); audio.currentTime = 0; }, opts.onEnd);
   audio.onplay  = () => opts.onStart?.();
@@ -121,6 +148,7 @@ export function playClip(src: string, opts: { onStart?: () => void; onEnd?: EndH
 let ctx: AudioContext | null = null;
 
 function tone(freq: number, delay: number, length: number, type: OscillatorType, volume: number, endFreq?: number) {
+  if (!soundOn()) return;
   try {
     ctx ??= new AudioContext();
     const osc  = ctx.createOscillator();

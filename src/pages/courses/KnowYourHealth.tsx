@@ -76,7 +76,7 @@ export function KnowYourHealth(): React.JSX.Element {
                 </div>
                 <div className="flex gap-2 flex-wrap">
                   {SET1_GAMES.map((g, i) => (
-                    <span key={i} className="text-xs text-gray-500 bg-gray-100 rounded-full px-2 py-0.5 font-semibold">
+                    <span key={i} className="text-xs text-gray-600 bg-gray-100 rounded-full px-2 py-0.5 font-semibold">
                       {i + 1}. {g.name}
                     </span>
                   ))}
@@ -107,7 +107,7 @@ export function KnowYourHealth(): React.JSX.Element {
                   <div className="text-5xl mb-3">{c.icon}</div>
                   <h3 className={`text-xl font-black mb-2 ${c.text}`}>{mod.label}</h3>
                   <p className="text-gray-500 text-sm mb-4">More games coming soon!</p>
-                  <div className="inline-block px-4 py-2 bg-gray-300 text-gray-500 text-sm font-bold rounded-full cursor-not-allowed">
+                  <div className="inline-block px-4 py-2 bg-gray-200 text-gray-700 text-sm font-bold rounded-full cursor-not-allowed">
                     Coming Soon
                   </div>
                 </div>

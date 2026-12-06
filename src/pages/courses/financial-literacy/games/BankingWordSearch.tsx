@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 
 // Banking vocabulary words with definitions (Grade 5 level)
 interface BankingWord {
@@ -261,6 +262,7 @@ export function BankingWordSearch(): React.JSX.Element {
   const [gameComplete, setGameComplete] = useState(false);
   const [currentGameWords, setCurrentGameWords] = useState<BankingWord[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_TIME_SECONDS);
+  const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
 
   const gridRef = useRef<HTMLDivElement>(null);
@@ -289,7 +291,7 @@ export function BankingWordSearch(): React.JSX.Element {
 
   // Timer effect
   useEffect(() => {
-    if (showMenu || gameComplete || gameOver) return;
+    if (showMenu || gameComplete || gameOver || noTimeLimit) return;
 
     if (timeLeft <= 0) {
       // Time's up!
@@ -316,7 +318,7 @@ export function BankingWordSearch(): React.JSX.Element {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [timeLeft, showMenu, gameComplete, gameOver, score, foundWords.length, currentGameWords.length, trackEvent]);
+  }, [timeLeft, showMenu, gameComplete, gameOver, score, foundWords.length, currentGameWords.length, trackEvent, noTimeLimit]);
 
   // Track game completion
   useEffect(() => {
@@ -695,8 +697,8 @@ export function BankingWordSearch(): React.JSX.Element {
               <p className="text-xl text-gray-700">
                 You learned {currentGameWords.length} banking words!
               </p>
-              <p className="text-lg text-green-600 mt-1">
-                Time remaining: {formatTime(timeLeft)}
+              <p className="text-lg text-green-700 mt-1">
+                Time remaining: {noTimeLimit ? "No limit" : formatTime(timeLeft)}
               </p>
             </div>
 
@@ -762,7 +764,7 @@ export function BankingWordSearch(): React.JSX.Element {
           <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
             <Logo size="sm" />
             <div className="bg-white bg-opacity-90 rounded-xl p-2 sm:p-3 border-2 border-green-300 shadow-lg">
-              <div className="text-xs sm:text-sm font-bold text-green-600">SCORE</div>
+              <div className="text-xs sm:text-sm font-bold text-green-700">SCORE</div>
               <div className="text-xl sm:text-2xl md:text-3xl font-black text-green-800">{score}</div>
             </div>
           </div>
@@ -775,16 +777,16 @@ export function BankingWordSearch(): React.JSX.Element {
             <div className={`bg-white bg-opacity-90 rounded-xl p-2 sm:p-3 border-2 shadow-lg ${
               timeLeft <= 30 ? "border-red-500 animate-pulse" : "border-orange-300"
             }`}>
-              <div className={`text-xs sm:text-sm font-bold ${timeLeft <= 30 ? "text-red-600" : "text-orange-600"}`}>
+              <div className={`text-xs sm:text-sm font-bold ${timeLeft <= 30 ? "text-red-700" : "text-orange-700"}`}>
                 TIME
               </div>
               <div className={`text-xl sm:text-2xl md:text-3xl font-black ${timeLeft <= 30 ? "text-red-700" : "text-orange-700"}`}>
-                ⏰ {formatTime(timeLeft)}
+                ⏰ {noTimeLimit ? "No limit" : formatTime(timeLeft)}
               </div>
             </div>
           </div>
           <div className="bg-white bg-opacity-90 rounded-xl p-2 sm:p-3 border-2 border-emerald-300 shadow-lg">
-            <div className="text-xs sm:text-sm font-bold text-emerald-600">FOUND</div>
+            <div className="text-xs sm:text-sm font-bold text-emerald-700">FOUND</div>
             <div className="text-xl sm:text-2xl md:text-3xl font-black text-emerald-800">
               {foundWords.length}/{currentGameWords.length}
             </div>
@@ -895,7 +897,7 @@ export function BankingWordSearch(): React.JSX.Element {
                   ✨ Found: {feedback.word}! ✨
                 </p>
                 {showDefinition && (
-                  <p className="text-base sm:text-lg text-green-600">
+                  <p className="text-base sm:text-lg text-green-700">
                     {showDefinition.definition}
                   </p>
                 )}
@@ -906,7 +908,7 @@ export function BankingWordSearch(): React.JSX.Element {
                 <p className="text-xl sm:text-2xl font-black text-red-700">
                   ❌ Not a banking word!
                 </p>
-                <p className="text-sm sm:text-base text-red-500 mt-1">Try again!</p>
+                <p className="text-sm sm:text-base text-red-700 mt-1">Try again!</p>
               </div>
             )}
           </div>

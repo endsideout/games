@@ -426,8 +426,8 @@ export function HabitGuardGame(): React.JSX.Element {
           <h1 className="text-3xl font-black text-gray-800 mb-1 mt-1">Guard Your Health!</h1>
           <p className="text-gray-600 mb-3 text-sm leading-relaxed">
             Habits fall from the sky on both sides!<br />
-            <span className="text-green-600 font-bold">🟢 Drag good habits</span> onto the character to earn points and heal pimples.<br />
-            <span className="text-red-500 font-bold">🔴 Let bad habits</span> go down — or they cause pimples!
+            <span className="text-green-700 font-bold">🟢 Drag good habits</span> onto the character to earn points and heal pimples.<br />
+            <span className="text-red-700 font-bold">🔴 Let bad habits</span> go down — or they cause pimples!
           </p>
           <div className="flex gap-3 justify-center mb-5 text-sm flex-wrap">
             <div className="flex items-center gap-1 bg-green-50 rounded-xl px-3 py-2 border border-green-300">
@@ -454,7 +454,7 @@ export function HabitGuardGame(): React.JSX.Element {
               🚀 3rd – 8th Grade
             </button>
           </div>
-          <Link to={backTo} className="mt-5 inline-block text-gray-400 hover:text-gray-600 text-sm">
+          <Link to={backTo} className="mt-5 inline-block text-gray-600 hover:text-gray-600 text-sm">
             ← Back
           </Link>
         </div>
@@ -485,7 +485,7 @@ export function HabitGuardGame(): React.JSX.Element {
           </p>
           <div className="flex justify-center gap-6 mb-6 mt-3">
             <div className="text-center">
-              <div className="text-3xl font-black text-green-600">{score}</div>
+              <div className="text-3xl font-black text-green-700">{score}</div>
               <div className="text-xs text-gray-500 font-semibold">pts</div>
             </div>
             <div className="text-center">
@@ -493,7 +493,7 @@ export function HabitGuardGame(): React.JSX.Element {
               <div className="text-xs text-gray-500 font-semibold">good habits</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-black text-red-500">{pimpleCount}</div>
+              <div className="text-3xl font-black text-red-700">{pimpleCount}</div>
               <div className="text-xs text-gray-500 font-semibold">pimples</div>
             </div>
           </div>

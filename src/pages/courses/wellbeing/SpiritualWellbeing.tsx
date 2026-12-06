@@ -75,9 +75,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
           {games.map((game, index) => (
             <div
               key={index}
-              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative ${
-                game.comingSoon ? "opacity-75" : ""
-              }`}
+              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative`}
             >
               {game.comingSoon && (
                 <div className="absolute top-4 right-4 px-3 py-1 bg-gray-800 text-white text-sm font-bold rounded-full">
@@ -103,7 +101,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
                   ))}
                 </div>
                 {game.comingSoon ? (
-                  <span className="inline-block px-8 py-4 bg-gray-400 text-white text-xl font-bold rounded-full shadow-lg cursor-not-allowed">
+                  <span className="inline-block px-8 py-4 bg-gray-600 text-white text-xl font-bold rounded-full shadow-lg cursor-not-allowed">
                     Coming Soon
                   </span>
                 ) : (

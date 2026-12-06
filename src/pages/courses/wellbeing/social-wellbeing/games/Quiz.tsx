@@ -452,7 +452,7 @@ export function Quiz({
                 <div className="text-center">
                   <div
                     className={`text-2xl font-bold mb-4 ${
-                      lastCorrect ? "text-green-600" : "text-red-600"
+                      lastCorrect ? "text-green-700" : "text-red-700"
                     }`}
                   >
                     {lastCorrect ? "✅ Correct!" : "❌ Incorrect"}
@@ -475,7 +475,7 @@ export function Quiz({
                     className={`px-8 py-3 text-lg font-semibold rounded-xl ${
                       canProceed
                         ? "bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
-                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        : "bg-gray-200 text-gray-700 cursor-not-allowed"
                     }`}
                   >
                     {current + 1 < dataLength ? "Next Question" : "Finish Quiz"}
