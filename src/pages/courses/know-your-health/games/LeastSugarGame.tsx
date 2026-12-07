@@ -242,7 +242,7 @@ export function LeastSugarGame(): React.JSX.Element {
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>

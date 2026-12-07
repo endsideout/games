@@ -44,20 +44,23 @@ test.describe("Accessibility basics", () => {
     await withProfile(page);
     await page.goto("/least-sugar-game");
 
-    const sound = page.getByRole("button", { name: /sound on/i });
+    await page.getByRole("button", { name: /^Settings:/ }).click();
+    const sound = page.getByRole("button", { name: /^🔊 sound on$/i });
     await sound.click();
-    await expect(page.getByRole("button", { name: /sound off/i })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: /^🔇 sound off$/i })).toHaveAttribute("aria-pressed", "true");
 
-    await page.getByRole("button", { name: /timer on/i }).click();
-    await expect(page.getByRole("button", { name: /no time limit/i })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: /^⏱️ timer on$/i }).click();
+    await expect(page.getByRole("button", { name: /^⏸️ no time limit$/i })).toHaveAttribute("aria-pressed", "true");
 
     await page.getByRole("button", { name: /let's go!/i }).click();
     await expect(page.getByText("No limit")).toBeVisible();
 
     // Settings carry over to the next game
     await page.goto("/brain-health-game");
-    await expect(page.getByRole("button", { name: /sound off/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /no time limit/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings: sound off, no time limit" })).toBeVisible();
+    await page.getByRole("button", { name: /^Settings:/ }).click();
+    await expect(page.getByRole("button", { name: /^🔇 sound off$/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^⏸️ no time limit$/i })).toBeVisible();
   });
 });
 

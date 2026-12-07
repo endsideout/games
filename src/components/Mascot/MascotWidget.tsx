@@ -20,16 +20,24 @@ export function MascotWidget() {
   const [bubbleOpen,    setBubbleOpen]   = useState(true);
   const [characterHidden, setCharacterHidden] = useState(false);
   const [showHint,      setShowHint]     = useState(false);
+  const [settingsOpen,  setSettingsOpen] = useState(false);
 
   const clipPlaying   = useRef(false); // true while the mascot owns the shared voice channel
   const clipId        = useRef(0);     // ignores onEnd from clips that a newer clip replaced
   const currentAudio  = useRef<string>("");
   const hintTimer     = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readTimer     = useRef<ReturnType<typeof setTimeout> | null>(null); // sound off: time to read the bubble
+  const messageRef    = useRef("");
+  messageRef.current  = message;
 
   const clearHintTimer = useCallback(() => {
     if (hintTimer.current) {
       clearTimeout(hintTimer.current);
       hintTimer.current = null;
+    }
+    if (readTimer.current) {
+      clearTimeout(readTimer.current);
+      readTimer.current = null;
     }
   }, []);
 
@@ -49,9 +57,16 @@ export function MascotWidget() {
     setCharacterHidden(false);
     setShowHint(false);
 
-    // Sound off: keep the written instructions on screen instead of playing the clip
+    // Sound off: show the written instructions long enough to read, then tuck the mascot
+    // away like it does after a clip, so it doesn't cover the game
     if (!getA11yPrefs().soundOn) {
       setIsTalking(false);
+      const readMs = Math.min(15000, Math.max(6000, messageRef.current.length * 70));
+      readTimer.current = setTimeout(() => {
+        readTimer.current = null;
+        setCharacterHidden(true);
+        startHintTimer();
+      }, readMs);
       return;
     }
 
@@ -285,10 +300,23 @@ export function MascotWidget() {
             >
               {(minimized || characterHidden) ? "🤖 Help!" : "✕ Hide"}
             </button>
+
+            <button
+              type="button"
+              aria-expanded={settingsOpen}
+              aria-controls="mascot-settings"
+              aria-label={`Settings: sound ${soundOn ? "on" : "off"}, ${noTimeLimit ? "no time limit" : "timer on"}`}
+              onClick={() => setSettingsOpen(o => !o)}
+              style={{ ...settingStyle(settingsOpen), padding: "5px 9px" }}
+            >
+              ⚙️{!soundOn && " 🔇"}{noTimeLimit && " ⏸️"}
+            </button>
           </div>
 
-          {/* Accessibility settings: sound and time limit (remembered between games) */}
-          <div role="group" aria-label="Game settings" style={{ display: "flex", gap: 6 }}>
+          {/* Accessibility settings: sound and time limit (remembered between games).
+              Folded behind one small button so they don't cover the game. */}
+          {settingsOpen && (
+          <div id="mascot-settings" role="group" aria-label="Game settings" style={{ display: "flex", gap: 6 }}>
             <button
               type="button"
               aria-pressed={!soundOn}
@@ -306,6 +334,7 @@ export function MascotWidget() {
               {noTimeLimit ? "⏸️ No time limit" : "⏱️ Timer on"}
             </button>
           </div>
+          )}
 
           {/* Idle hint */}
           {showHint && !minimized && (

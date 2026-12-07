@@ -497,6 +497,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
                         className="w-full h-full p-1 pt-4"
                         draggable
                         onDragStart={() => setDragSrc({ from: "slot", idx: i })}
+                        onDragEnd={() => setDragSrc(null)} /* a drag dropped outside the steps leaves nothing chosen */
                         style={{ cursor: "grab" }}
                       >
                         <PoseCard pose={pose} compact />
@@ -540,6 +541,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
                   })}
                   draggable
                   onDragStart={() => setDragSrc({ from: "pool", idx: i })}
+                        onDragEnd={() => setDragSrc(null)} /* a drag dropped outside the steps leaves nothing chosen */
                   className="rounded-2xl bg-white/95 shadow-xl transition-all duration-150 hover:scale-105"
                   style={{
                     width: 90,

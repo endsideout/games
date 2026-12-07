@@ -123,7 +123,7 @@ const LEVEL_A: Criterion[] = [
     id: "1.4.2", label: "Audio Control", anchor: "#audio-control", badge: "Level A",
     level: "Supports",
     remarks:
-      "A Sound on / Sound off button in the mascot panel, available on every game page, turns off all mascot voice, read-aloud and sound effects. The setting is remembered between games. Closing the mascot panel also stops any audio that is playing.",
+      "A Sound on / Sound off button in the settings (⚙️) menu of the game helper, available on every game page, turns off all mascot voice, read-aloud and sound effects. The setting is remembered between games. Closing the mascot panel also stops any audio that is playing.",
   },
   {
     id: "2.1.1", label: "Keyboard", anchor: "#keyboard", badge: "Level A",
@@ -145,7 +145,7 @@ const LEVEL_A: Criterion[] = [
     id: "2.2.1", label: "Timing Adjustable", anchor: "#timing-adjustable", badge: "Level A",
     level: "Partially Supports",
     remarks:
-      "A \"No time limit\" setting in the mascot panel turns off the countdown in all timed games, and the timer shows \"No limit\". In the two arcade games the same setting slows items to one third of their normal speed, spaces them further apart and adds a Finish button. WCAG asks that time be extendable by at least ten times, which the arcade slow mode does not yet reach.",
+      "A \"No time limit\" setting in the same settings (⚙️) menu turns off the countdown in all timed games, and the timer shows \"No limit\". In the two arcade games the same setting slows items to one third of their normal speed, spaces them further apart and adds a Finish button. WCAG asks that time be extendable by at least ten times, which the arcade slow mode does not yet reach.",
   },
   {
     id: "2.2.2", label: "Pause, Stop, Hide", anchor: "#pause-stop-hide", badge: "Level A",
@@ -885,7 +885,7 @@ export function VPATReport(): React.JSX.Element {
                 [
                   "Done",
                   "1.4.2, 2.2.1",
-                  "Site-wide Sound on / off and Timer on / No time limit settings in the mascot panel, remembered between games. All countdowns stop when No time limit is on.",
+                  "Site-wide Sound on / off and Timer on / No time limit settings in the game helper (⚙️), remembered between games. All countdowns stop when No time limit is on.",
                   "Completed December 2026",
                 ],
                 [

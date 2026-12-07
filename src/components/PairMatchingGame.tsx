@@ -314,7 +314,7 @@ export function PairMatchingGame({
                     Final Score: {score} points! 🏆
                   </p>
                   <p className="text-lg font-bold text-gray-700">
-                    {moves} moves • {timeLeft} seconds remaining
+                    {moves} moves{noTimeLimit ? "" : ` • ${timeLeft} seconds remaining`}
                   </p>
                 </div>
                 <p className="text-2xl mb-4 font-black text-orange-700">

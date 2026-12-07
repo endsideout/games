@@ -182,7 +182,9 @@ export function PlanetProtectorGame(): React.JSX.Element {
   };
 
   const stopItem = (item: FallingItem): void => {
-    if (selectedGood) { cancelWithGood(item.id, selectedGood); return; }
+    // A chosen good action only cancels bad actions (+2); on a good action it acts as a plain tap
+    if (selectedGood && item.type === "bad") { cancelWithGood(item.id, selectedGood); return; }
+    if (selectedGood) setSelectedGood(null);
     movesRef.current += 1;
     if (item.type === "bad") setScore((s) => s + 1);
     setItems((prev) => prev.filter((i) => i.id !== item.id));

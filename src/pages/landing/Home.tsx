@@ -76,8 +76,8 @@ export function Home(): React.JSX.Element {
             </Link>
 
             {/* Coming Soon 2 */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 border-4 border-gray-300 shadow-lg">
-              <div className="text-6xl mb-4">🌱</div>
+            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 border-4 border-dashed border-gray-400 shadow-lg">
+              <div className="text-6xl mb-4 grayscale">🌱</div>
               <h2 className="text-3xl font-bold mb-4 text-gray-600">
                 Coming Soon
               </h2>

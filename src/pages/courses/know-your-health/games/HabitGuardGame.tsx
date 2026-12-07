@@ -5,6 +5,8 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice, playNotes } from "../../../../lib/audio";
 import { getA11yPrefs } from "../../../../lib/a11yPrefs";
+import { announce } from "../../../../lib/announce";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID    = "habit-guard-game";
 const ITEM_SIZE   = 215; // circle diameter (+25% from prev 173×153)
@@ -225,6 +227,9 @@ export function HabitGuardGame(): React.JSX.Element {
   const containerRef    = useRef<HTMLDivElement>(null);
   const itemsRef        = useRef<FallingItem[]>([]);
   const [, forceRender] = useState(0);
+  // Tap / keyboard alternative to dragging: pick up an item, then press the character.
+  // A picked-up item stops falling, like an item being dragged.
+  const pickedRef = useRef<number | null>(null);
   const rafRef          = useRef(0);
   const lastTsRef       = useRef(0);
   const idCtrRef        = useRef(0);
@@ -323,7 +328,7 @@ export function HabitGuardGame(): React.JSX.Element {
 
       // Items just fall — no effect when they reach the bottom or character
       itemsRef.current = itemsRef.current.map(item => {
-        if (item.removed || item.isDragging) return item;
+        if (item.removed || item.isDragging || item.id === pickedRef.current) return item;
         const ny = item.y + item.speed * dt;
         // Fell off screen — silently remove, no effect
         if (ny > ch + 10) return { ...item, y: ny, removed: true };
@@ -367,8 +372,23 @@ export function HabitGuardGame(): React.JSX.Element {
     }
   }
 
-  // Tap, click or Enter/Space on an item gives it to the character: the alternative to dragging (WCAG 2.1.1, 2.5.7)
+  // Tap, click or Enter/Space picks an item up (or puts it back); pressing the character then gives it.
+  // Two steps, so a stray tap can't feed a bad habit by accident. Alternative to dragging (WCAG 2.1.1, 2.5.7)
+  function pickItem(id: number) {
+    const it = itemsRef.current.find(i => i.id === id && !i.removed);
+    if (!it) return;
+    if (pickedRef.current === id) {
+      pickedRef.current = null;
+      announce(`${it.label} put back. It will keep falling.`);
+    } else {
+      pickedRef.current = id;
+      announce(`${it.label} picked up. Press your character to give it, or press it again to let it fall.`);
+    }
+    forceRender(n => n + 1);
+  }
+
   function feedItem(id: number) {
+    if (pickedRef.current === id) pickedRef.current = null;
     let fed: FallingItem | undefined;
     itemsRef.current = itemsRef.current.map(it => {
       if (it.id !== id || it.removed) return it;
@@ -413,7 +433,7 @@ export function HabitGuardGame(): React.JSX.Element {
     const down = downPosRef.current;
     downPosRef.current = null;
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
-      feedItem(id); // a tap, not a drag
+      pickItem(id); // a tap, not a drag
       return;
     }
     const cw = container.offsetWidth, ch = container.offsetHeight;
@@ -549,6 +569,9 @@ export function HabitGuardGame(): React.JSX.Element {
   }
 
   // ── Playing screen ────────────────────────────────────────────────────────────
+  // The item picked up with a tap or the keyboard, if it is still on screen
+  const picked = itemsRef.current.find(i => i.id === pickedRef.current && !i.removed);
+
   return (
     <div
       ref={containerRef}
@@ -648,11 +671,19 @@ export function HabitGuardGame(): React.JSX.Element {
           left: "50%",
           transform: "translate(-50%, -50%)",
           zIndex: 5,
-          pointerEvents: "none",
+          pointerEvents: picked ? "auto" : "none",
+          cursor: picked ? "pointer" : undefined,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
+          borderRadius: 24,
+          outline: picked ? "4px dashed #16a34a" : undefined,
+          outlineOffset: 6,
         }}
+        {...pressable(() => { if (picked) feedItem(picked.id); }, {
+          label: picked ? `Your character. Give ${picked.label} to your character` : "Your character. Pick up a habit first",
+          disabled: !picked,
+        })}
       >
         <CharacterSVG state={charState} pimpleCount={pimpleCount} />
       </div>
@@ -665,8 +696,9 @@ export function HabitGuardGame(): React.JSX.Element {
             key={it.id}
             role="button"
             tabIndex={0}
-            aria-label={`${it.label}. Give it to your character`}
-            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); feedItem(it.id); } }}
+            aria-label={`${it.label}${pickedRef.current === it.id ? ", picked up" : ". Pick it up"}`}
+            aria-pressed={pickedRef.current === it.id}
+            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickItem(it.id); } }}
             onPointerDown={e => onPtrDown(e, it.id)}
             onPointerMove={e => onPtrMove(e, it.id)}
             onPointerUp={e => onPtrUp(e, it.id)}
@@ -688,7 +720,7 @@ export function HabitGuardGame(): React.JSX.Element {
               justifyContent: "center",
               gap: 4,
               overflow: "hidden",
-              boxShadow: it.isDragging
+              boxShadow: it.isDragging || pickedRef.current === it.id
                 ? `0 16px 36px rgba(0,0,0,0.4), 0 0 0 5px ${it.type === "good" ? "#16a34a" : "#dc2626"}`
                 : "0 5px 16px rgba(0,0,0,0.24)",
               transform: it.isDragging ? "scale(1.13) rotate(4deg)" : "none",

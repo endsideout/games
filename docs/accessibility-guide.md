@@ -22,7 +22,7 @@ break them.
 | One `<main>` | `A11yLayout.tsx` → `MainContent` | Wraps all routes in `<main id="main-content">`. **Do not add another `<main>`** in a page; use `<div>` or `<section>`. |
 | Page titles | `A11yLayout.tsx` → `RouteTitle` | Sets the browser tab title from the page's `<h1>`: "Healthy Plate \| EndsideOut Games". So **every game screen needs one `<h1>`**. |
 | Focus rescue | `A11yLayout.tsx` → `FocusRescue` | When the focused button disappears (e.g. "Start" is clicked and the menu unmounts), focus moves to the first heading in `<main>`. Keep a heading on each game screen so focus has somewhere sensible to land. |
-| Settings | `src/components/Mascot/MascotWidget.tsx` | "Sound on / off" and "Timer on / No time limit" buttons in the mascot panel. Saved in `localStorage` and shared by all games. |
+| Settings | `src/components/Mascot/MascotWidget.tsx` | "Sound on / off" and "Timer on / No time limit" buttons, behind the ⚙️ Settings button in the mascot panel. Saved in `localStorage` and shared by all games. |
 | Focus outline | `src/index.css` | A 3px teal outline on `[role=button]`, `[role=gridcell]` and `[tabindex="0"]`. Don't remove outlines with `outline: none` unless you add a visible replacement. |
 
 ---
@@ -215,7 +215,7 @@ Don't fade content with `opacity-50/75` when it still needs to be read; use a da
 1. **Keyboard only.** Unplug the mouse (or don't touch it). Can you start, play to the end, and replay
    with Tab, Shift+Tab, Enter, Space and arrows? Can you always see where focus is?
 2. **Tap only.** In Chrome DevTools device mode (or an iPad), can every drag be done with taps?
-3. **Settings.** Turn on "No time limit" and "Sound off" in the mascot panel. The timer should read
+3. **Settings.** Open ⚙️ in the mascot panel and turn on "No time limit" and "Sound off". The timer should read
    "No limit", nothing should play, and moving games should slow down.
 4. **Screen reader.** Turn on VoiceOver (Cmd+F5 on a Mac) and play one round. Do you hear the
    question, the result of your answer and the final score?

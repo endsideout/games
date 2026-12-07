@@ -257,6 +257,8 @@ export function BankingWordSearch(): React.JSX.Element {
   const [selectedCells, setSelectedCells] = useState<CellPosition[]>([]);
   // Click/keyboard alternative to dragging: choose the first letter, then the last letter
   const [tapAnchor, setTapAnchor] = useState<CellPosition | null>(null);
+  // True once a press has moved across letters: that's a drag, so the click that follows is ignored
+  const draggedRef = useRef(false);
   const [focusCell, setFocusCell] = useState<CellPosition>({ row: 0, col: 0 });
   const [isSelecting, setIsSelecting] = useState(false);
   const [startCell, setStartCell] = useState<CellPosition | null>(null);
@@ -381,6 +383,7 @@ export function BankingWordSearch(): React.JSX.Element {
 
   // Handle cell selection start
   const handleCellMouseDown = (row: number, col: number): void => {
+    draggedRef.current = false;
     setIsSelecting(true);
     setStartCell({ row, col });
     setSelectedCells([{ row, col }]);
@@ -392,6 +395,10 @@ export function BankingWordSearch(): React.JSX.Element {
     if (!isSelecting || !startCell) return;
 
     const cells = getCellsBetween(startCell, { row, col });
+    if (cells.length > 1 && !draggedRef.current) {
+      draggedRef.current = true;
+      setTapAnchor(null); // a drag replaces any half-finished first-letter/last-letter choice
+    }
     setSelectedCells(cells);
   };
 
@@ -436,6 +443,7 @@ export function BankingWordSearch(): React.JSX.Element {
 
   // Click or Enter/Space on a letter: first choice marks the start, second choice the end
   const handleCellActivate = (row: number, col: number): void => {
+    if (draggedRef.current) { draggedRef.current = false; return; } // the click at the end of a drag
     if (!tapAnchor) {
       setTapAnchor({ row, col });
       setSelectedCells([{ row, col }]);
@@ -466,6 +474,7 @@ export function BankingWordSearch(): React.JSX.Element {
     };
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      draggedRef.current = false;
       handleCellActivate(row, col);
       return;
     }
@@ -511,6 +520,15 @@ export function BankingWordSearch(): React.JSX.Element {
 
   const handleTouchEnd = (e: React.TouchEvent): void => {
     e.preventDefault();
+    // A tap (no drag) works like a click: first tap the first letter, then the last letter
+    if (isSelecting && startCell && !draggedRef.current) {
+      const tapped = startCell;
+      setIsSelecting(false);
+      setStartCell(null);
+      handleCellActivate(tapped.row, tapped.col);
+      return;
+    }
+    draggedRef.current = false;
     handleMouseUp();
   };
 
