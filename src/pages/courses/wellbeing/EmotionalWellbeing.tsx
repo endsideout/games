@@ -12,7 +12,7 @@ export function EmotionalWellbeing(): React.JSX.Element {
       route: "/emotion-detective-game",
       color: "from-purple-50 to-pink-50",
       borderColor: "border-purple-300",
-      buttonColor: "from-purple-500 to-pink-600",
+      buttonColor: "from-purple-600 to-pink-700",
       tags: ["Empathy", "Feelings", "Understanding"]
     }
   ];
@@ -37,7 +37,7 @@ export function EmotionalWellbeing(): React.JSX.Element {
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
               <div className="text-6xl mr-4">💝</div>
-              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
                 Emotional Wellbeing
               </h1>
             </div>
@@ -87,7 +87,7 @@ export function EmotionalWellbeing(): React.JSX.Element {
         <div className="text-center">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Wellness Dimensions
           </Link>

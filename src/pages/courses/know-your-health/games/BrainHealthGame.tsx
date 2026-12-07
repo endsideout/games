@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID        = "brain-health-game";
 const GAME_DURATION  = 90;
@@ -438,6 +439,8 @@ export function BrainHealthGame(): React.JSX.Element {
 
   const bg         = { background: "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 40%, #7c3aed 100%)" };
   const timerColor = timeLeft <= 15 ? "#ef4444" : timeLeft <= 30 ? "#f59e0b" : "#4ade80";
+  // Light tints of the same colours so the countdown stays readable on the dark header (WCAG 1.4.3)
+  const timerTextColor = timeLeft <= 15 ? "#fca5a5" : timeLeft <= 30 ? "#fcd34d" : "#86efac";
 
   /* ─── START ─────────────────────────────────────────────────────────────── */
   if (phase === "start") return (
@@ -448,7 +451,7 @@ export function BrainHealthGame(): React.JSX.Element {
           <FlameManCharacter state="idle" flameLevel={2} />
         </div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Help Flame-man! 🦸</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Flame-man needs YOUR help making smart choices for his{" "}
           <strong className="text-blue-600">brain health</strong>!
           Each correct answer lights up his ring — can you fill them all?
@@ -469,7 +472,7 @@ export function BrainHealthGame(): React.JSX.Element {
           Help Flame-man! 🔥
         </button>
         <div className="mt-5">
-          <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+          <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
             {backLabel}
           </Link>
         </div>
@@ -516,7 +519,7 @@ export function BrainHealthGame(): React.JSX.Element {
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -528,7 +531,7 @@ export function BrainHealthGame(): React.JSX.Element {
                 style={{ borderColor: a.correct ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.correct ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.scenario.situation}</p>
+                  <p className="text-xs text-gray-600 font-bold">{a.scenario.situation}</p>
                   <p className="text-xs italic mt-1" style={{ color: a.correct ? "#16a34a" : "#dc2626" }}>
                     {a.scenario.explanation}
                   </p>
@@ -580,7 +583,7 @@ export function BrainHealthGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
           </div>
         </div>
       </div>
@@ -657,7 +660,7 @@ export function BrainHealthGame(): React.JSX.Element {
               return (
                 <div
                   key={side}
-                  onClick={() => handlePick(side)}
+                  {...pressable(() => handlePick(side), { disabled: !!picked })}
                   className="flex-1 flex flex-col items-center text-center rounded-3xl p-5 transition-all duration-200 select-none"
                   style={{
                     background: cardBg,

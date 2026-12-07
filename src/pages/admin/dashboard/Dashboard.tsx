@@ -90,7 +90,7 @@ export function AdminDashboard(): React.JSX.Element {
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
           <p className="text-gray-600 font-medium">Loading analytics...</p>
           {loadProgress ? (
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-gray-600 mt-2">
               Fetched {loadProgress.raw.toLocaleString()} documents
               {loadProgress.matched !== loadProgress.raw
                 ? ` (${loadProgress.matched.toLocaleString()} in date range)`

@@ -15,7 +15,7 @@ export const SET1_GAMES = [
     color: "from-orange-50 to-teal-50",
     border: "border-orange-300",
     text: "text-orange-800",
-    btnBg: "linear-gradient(135deg, #f97316, #14b8a6)",
+    btnBg: "linear-gradient(135deg, #c2410c, #0f766e)",
   },
   {
     number: 2,
@@ -27,7 +27,7 @@ export const SET1_GAMES = [
     color: "from-purple-50 to-pink-50",
     border: "border-purple-300",
     text: "text-purple-800",
-    btnBg: "linear-gradient(135deg, #a855f7, #ec4899)",
+    btnBg: "linear-gradient(135deg, #7e22ce, #be185d)",
   },
   {
     number: 3,
@@ -51,7 +51,7 @@ export const SET1_GAMES = [
     color: "from-sky-50 to-blue-50",
     border: "border-sky-400",
     text: "text-sky-900",
-    btnBg: "linear-gradient(135deg, #0369a1, #0ea5e9)",
+    btnBg: "linear-gradient(135deg, #075985, #0369a1)",
   },
   {
     number: 5,
@@ -63,7 +63,7 @@ export const SET1_GAMES = [
     color: "from-green-50 to-emerald-50",
     border: "border-green-400",
     text: "text-green-900",
-    btnBg: "linear-gradient(135deg, #059669, #10b981)",
+    btnBg: "linear-gradient(135deg, #047857, #065f46)",
   },
   {
     number: 6,
@@ -75,7 +75,7 @@ export const SET1_GAMES = [
     color: "from-violet-50 to-purple-50",
     border: "border-violet-400",
     text: "text-violet-900",
-    btnBg: "linear-gradient(135deg, #6d28d9, #a78bfa)",
+    btnBg: "linear-gradient(135deg, #6d28d9, #5b21b6)",
   },
   {
     number: 7,
@@ -87,7 +87,7 @@ export const SET1_GAMES = [
     color: "from-purple-50 to-pink-50",
     border: "border-purple-400",
     text: "text-purple-900",
-    btnBg: "linear-gradient(135deg, #7c3aed, #db2777)",
+    btnBg: "linear-gradient(135deg, #7c3aed, #be185d)",
   },
 ];
 
@@ -108,7 +108,7 @@ export function KnowYourHealthSet1(): React.JSX.Element {
             <Logo size="md" className="mx-auto mb-3" />
             <div className="text-5xl mb-2">🎯</div>
             <h1 className="text-4xl font-black text-gray-800 mb-1">Set 1</h1>
-            <p className="text-gray-500 text-sm">Play all games in order — no jumping around!</p>
+            <p className="text-gray-600 text-sm">Play all games in order — no jumping around!</p>
             <div className="flex justify-center gap-4 mt-4">
               <div className="bg-blue-50 border-2 border-blue-200 rounded-xl px-4 py-2">
                 <span className="text-blue-700 font-black text-sm">{SET1_GAMES.length} Games</span>
@@ -131,7 +131,7 @@ export function KnowYourHealthSet1(): React.JSX.Element {
               {/* Number badge */}
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black text-sm shadow mb-3 self-start"
-                style={{ background: "linear-gradient(135deg, #6366f1, #a855f7)" }}
+                style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce)" }}
               >
                 {game.number}
               </div>
@@ -166,12 +166,12 @@ export function KnowYourHealthSet1(): React.JSX.Element {
           <Link
             to={`${SET1_GAMES[0].route}${SET1_BACK_PARAM}`}
             className="inline-block px-10 py-5 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform"
-            style={{ background: "linear-gradient(135deg, #6366f1, #a855f7, #ec4899)" }}
+            style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce, #be185d)" }}
           >
             ▶ Play All in Order
           </Link>
           <div>
-            <Link to="/know-your-health" className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+            <Link to="/know-your-health" className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
               ← Back to Modules
             </Link>
           </div>

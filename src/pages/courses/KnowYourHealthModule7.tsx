@@ -12,7 +12,7 @@ export function KnowYourHealthModule7(): React.JSX.Element {
       color: "from-purple-50 to-pink-50",
       borderColor: "border-purple-400",
       textColor: "text-purple-900",
-      buttonColor: "from-purple-500 to-pink-600",
+      buttonColor: "from-purple-600 to-pink-700",
       route: "/body-image-game",
     },
   ];

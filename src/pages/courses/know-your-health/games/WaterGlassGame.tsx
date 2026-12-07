@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID        = "water-glass-game";
 const GAME_DURATION  = 120;
@@ -290,7 +291,9 @@ export function WaterGlassGame(): React.JSX.Element {
 
   const fillLevel  = correct / TOTAL_Q;
   const timerColor = timeLeft <= 20 ? "#ef4444" : timeLeft <= 40 ? "#f59e0b" : "#4ade80";
-  const bg         = { background: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 40%, #0ea5e9 100%)" };
+  // Light tints of the same colours so the countdown stays readable on the dark header (WCAG 1.4.3)
+  const timerTextColor = timeLeft <= 20 ? "#fca5a5" : timeLeft <= 40 ? "#fcd34d" : "#86efac";
+  const bg         = { background: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 40%, #0369a1 100%)" };
 
   /* ─── START ──────────────────────────────────────────────────────────────── */
   if (phase === "start") return (
@@ -301,7 +304,7 @@ export function WaterGlassGame(): React.JSX.Element {
           <WaterGlass fillLevel={0.35} rippling={false} />
         </div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Fill the Glass! 💧</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Answer questions about water and healthy drinks to{" "}
           <strong className="text-sky-600">fill up the glass</strong>!
           Every correct answer adds more water.
@@ -316,12 +319,12 @@ export function WaterGlassGame(): React.JSX.Element {
         <button
           onClick={startGame}
           className="w-full py-5 rounded-2xl font-black text-white text-xl shadow-lg hover:scale-105 transition-transform"
-          style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}
+          style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}
         >
           Fill the Glass! 💧
         </button>
         <div className="mt-5">
-          <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">{backLabel}</Link>
+          <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">{backLabel}</Link>
         </div>
       </div>
     </div>
@@ -353,7 +356,7 @@ export function WaterGlassGame(): React.JSX.Element {
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -365,7 +368,7 @@ export function WaterGlassGame(): React.JSX.Element {
                 style={{ borderColor: a.ok ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.ok ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.q.question}</p>
+                  <p className="text-xs text-gray-600 font-bold">{a.q.question}</p>
                   <p className="text-xs italic mt-1" style={{ color: a.ok ? "#16a34a" : "#dc2626" }}>
                     {a.q.explanation}
                   </p>
@@ -377,7 +380,7 @@ export function WaterGlassGame(): React.JSX.Element {
           <div className="flex gap-3 justify-center">
             <button onClick={startGame}
               className="px-6 py-3 rounded-full font-black text-white shadow hover:scale-105 transition-transform text-sm"
-              style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}>
+              style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}>
               Play Again 🔄
             </button>
             <Link to={backTo}
@@ -417,7 +420,7 @@ export function WaterGlassGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
           </div>
         </div>
       </div>
@@ -489,7 +492,7 @@ export function WaterGlassGame(): React.JSX.Element {
               return (
                 <div
                   key={opt.id}
-                  onClick={() => handlePick(opt.id)}
+                  {...pressable(() => handlePick(opt.id), { disabled: !!picked })}
                   className="flex flex-col items-center justify-center text-center rounded-3xl p-5 transition-all duration-200 select-none"
                   style={{
                     background: cardBg,

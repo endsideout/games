@@ -38,7 +38,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Doctor",
     emoji: "👨‍⚕️",
-    color: "#dc2626",
+    color: "#b91c1c",
     accent: "#fef2f2",
     fact: "Doctors can work in hospitals, clinics, or even on rescue helicopters!",
     checkpoints: [
@@ -51,7 +51,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Chef",
     emoji: "👨‍🍳",
-    color: "#d97706",
+    color: "#b45309",
     accent: "#fffbeb",
     fact: "Chefs can work in restaurants, hotels, cruise ships, or even the White House!",
     checkpoints: [
@@ -77,7 +77,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Engineer",
     emoji: "👷",
-    color: "#16a34a",
+    color: "#15803d",
     accent: "#f0fdf4",
     fact: "Engineers built bridges, rockets, smartphones, and the internet — they solve the world's problems!",
     checkpoints: [
@@ -103,7 +103,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Pilot",
     emoji: "✈️",
-    color: "#0284c7",
+    color: "#0369a1",
     accent: "#f0f9ff",
     fact: "Pilots can fly to over 100 different countries and see the world from above the clouds!",
     checkpoints: [
@@ -315,7 +315,7 @@ export function JobPathMaze(): React.JSX.Element {
             <div className="font-bold">60s / Step</div>
           </div>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Start Journey! 🚀
         </button>
         <div className="mt-4">
@@ -339,13 +339,13 @@ export function JobPathMaze(): React.JSX.Element {
         </div>
         {jobIndex + 1 < totalJobs ? (
           <>
-            <p className="text-gray-500 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
-            <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+            <p className="text-gray-600 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
+            <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
               Next Job! →
             </button>
           </>
         ) : (
-          <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+          <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
             See Final Score! 🏁
           </button>
         )}
@@ -371,14 +371,14 @@ export function JobPathMaze(): React.JSX.Element {
               <span key={i} className="text-3xl">{i < lives ? "❤️" : "🖤"}</span>
             ))}
           </div>
-          <p className="text-gray-500 mb-6">
+          <p className="text-gray-600 mb-6">
             {pct >= 80 ? "Amazing! You're ready for any career!" : pct >= 50 ? "Great effort! Keep exploring careers!" : "Keep learning — every expert started somewhere!"}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
               Play Again 🔄
             </button>
-            <Link to="/occupational-wellbeing" className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
+            <Link to="/occupational-wellbeing" className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
               ← Back
             </Link>
           </div>
@@ -416,6 +416,8 @@ export function JobPathMaze(): React.JSX.Element {
             onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }}
             className="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg transition-all"
             title={muted ? "Unmute voice" : "Mute voice"}
+            aria-label={muted ? "Unmute voice" : "Mute voice"}
+            aria-pressed={muted}
           >
             {muted ? "🔇" : "🔊"}
           </button>
@@ -487,7 +489,7 @@ export function JobPathMaze(): React.JSX.Element {
             <span className="text-4xl">{currentJob.emoji}</span>
             <div>
               <div className="font-black text-lg" style={{ color: currentJob.color }}>Dream Job: {currentJob.title}</div>
-              <div className="text-sm text-gray-500">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
+              <div className="text-sm text-gray-600">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
             </div>
             <div className="ml-auto flex gap-1">
               {currentJob.checkpoints.map((_, i) => (
@@ -507,6 +509,7 @@ export function JobPathMaze(): React.JSX.Element {
                 onClick={() => speak(cp.question, false)}
                 className="w-10 h-10 rounded-xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 flex items-center justify-center text-xl flex-shrink-0 transition-all hover:scale-110"
                 title="Replay question"
+                aria-label="Replay question"
               >
                 🔊
               </button>

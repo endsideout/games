@@ -47,6 +47,7 @@ export function buildGameStats(
   let totalScore = 0;
   let totalMoves = 0;
   let totalTimeRemaining = 0;
+  let timedCompleted = 0; // only runs that had a countdown (untimed runs and untimed games send no timeRemaining)
   let highestScoreSummary: GameStats["highestScoreSummary"] = {
     score: null,
     userName: null,
@@ -128,7 +129,10 @@ export function buildGameStats(
       completedWithMetrics++;
       totalScore += event.score || 0;
       totalMoves += event.moves || 0;
-      totalTimeRemaining += event.timeRemaining || 0;
+      if (typeof event.timeRemaining === "number" && !Number.isNaN(event.timeRemaining)) {
+        totalTimeRemaining += event.timeRemaining;
+        timedCompleted++;
+      }
 
       if (typeof event.score === "number" && !Number.isNaN(event.score)) {
         completedScores.push(event.score);
@@ -228,7 +232,7 @@ export function buildGameStats(
     averageScore: completedWithMetrics > 0 ? totalScore / completedWithMetrics : 0,
     averageMoves: completedWithMetrics > 0 ? totalMoves / completedWithMetrics : 0,
     averageTimeRemaining:
-      completedWithMetrics > 0 ? totalTimeRemaining / completedWithMetrics : 0,
+      timedCompleted > 0 ? totalTimeRemaining / timedCompleted : 0,
     gamesByGameId,
     recentEvents,
     eventsByDate,

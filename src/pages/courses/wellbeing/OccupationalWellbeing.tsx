@@ -12,7 +12,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
       route: "/job-path-maze",
       color: "from-orange-50 to-amber-50",
       borderColor: "border-orange-300",
-      buttonColor: "from-orange-500 to-amber-600",
+      buttonColor: "from-orange-700 to-amber-700",
       tags: ["Careers", "Quiz", "3 Lives", "60s / Step"],
       comingSoon: false
     },
@@ -23,7 +23,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
       route: "/dream-job-builder",
       color: "from-yellow-50 to-amber-50",
       borderColor: "border-yellow-300",
-      buttonColor: "from-yellow-500 to-amber-600",
+      buttonColor: "from-yellow-700 to-amber-700",
       tags: ["Personality Quiz", "5 Questions", "Career Match"],
       comingSoon: false
     },
@@ -34,7 +34,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
       route: "/skills-jobs-sort",
       color: "from-lime-50 to-green-50",
       borderColor: "border-lime-300",
-      buttonColor: "from-lime-500 to-green-600",
+      buttonColor: "from-lime-700 to-green-700",
       tags: ["Drag & Drop", "8 Skills", "4 Careers"],
       comingSoon: false
     },
@@ -45,7 +45,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-orange-50 to-red-50",
       borderColor: "border-orange-300",
-      buttonColor: "from-orange-500 to-red-600",
+      buttonColor: "from-orange-700 to-red-700",
       tags: ["Careers", "Interests", "Skills"],
       comingSoon: true
     },
@@ -56,7 +56,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-yellow-50 to-orange-50",
       borderColor: "border-yellow-300",
-      buttonColor: "from-yellow-400 to-orange-500",
+      buttonColor: "from-yellow-700 to-orange-700",
       tags: ["Teamwork", "Collaboration", "Communication"],
       comingSoon: true
     },
@@ -67,7 +67,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-amber-50 to-yellow-50",
       borderColor: "border-amber-300",
-      buttonColor: "from-amber-400 to-yellow-500",
+      buttonColor: "from-amber-700 to-yellow-700",
       tags: ["Goals", "Planning", "Achievement"],
       comingSoon: true
     }
@@ -93,7 +93,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
               <div className="text-6xl mr-4">💼</div>
-              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">
+              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-700 to-amber-700">
                 Occupational Wellbeing
               </h1>
             </div>
@@ -108,7 +108,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
           {games.map((game, index) => (
             <div
               key={index}
-              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative`}
+              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl transition-all duration-300 relative ${game.comingSoon ? "border-dashed" : "hover:shadow-2xl transform hover:scale-105"}`}
             >
               {game.comingSoon && (
                 <div className="absolute top-4 right-4 px-3 py-1 bg-gray-800 text-white text-sm font-bold rounded-full">
@@ -116,7 +116,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
                 </div>
               )}
               <div className="text-center">
-                <div className="text-7xl mb-4">{game.icon}</div>
+                <div className={`text-7xl mb-4 ${game.comingSoon ? "grayscale" : ""}`}>{game.icon}</div>
                 <h2 className="text-3xl font-black mb-4 text-orange-800">
                   {game.title}
                 </h2>
@@ -154,7 +154,7 @@ export function OccupationalWellbeing(): React.JSX.Element {
         <div className="text-center">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Wellness Dimensions
           </Link>

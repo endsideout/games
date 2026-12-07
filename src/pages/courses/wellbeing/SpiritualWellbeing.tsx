@@ -12,7 +12,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
       route: "/surya-namaskar",
       color: "from-yellow-50 to-amber-50",
       borderColor: "border-yellow-300",
-      buttonColor: "from-yellow-500 to-amber-600",
+      buttonColor: "from-yellow-700 to-amber-700",
       tags: ["Yoga", "Sequence", "8 Poses", "2 Min"],
       comingSoon: false
     },
@@ -23,7 +23,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-pink-50 to-rose-50",
       borderColor: "border-pink-300",
-      buttonColor: "from-pink-400 to-rose-500",
+      buttonColor: "from-pink-700 to-rose-700",
       tags: ["Gratitude", "Appreciation", "Positivity"],
       comingSoon: true
     },
@@ -34,7 +34,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-amber-50 to-yellow-50",
       borderColor: "border-amber-300",
-      buttonColor: "from-amber-400 to-yellow-500",
+      buttonColor: "from-amber-700 to-yellow-700",
       tags: ["Values", "Purpose", "Self-Discovery"],
       comingSoon: true
     }
@@ -75,7 +75,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
           {games.map((game, index) => (
             <div
               key={index}
-              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative`}
+              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl transition-all duration-300 relative ${game.comingSoon ? "border-dashed" : "hover:shadow-2xl transform hover:scale-105"}`}
             >
               {game.comingSoon && (
                 <div className="absolute top-4 right-4 px-3 py-1 bg-gray-800 text-white text-sm font-bold rounded-full">
@@ -83,7 +83,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
                 </div>
               )}
               <div className="text-center">
-                <div className="text-7xl mb-4">{game.icon}</div>
+                <div className={`text-7xl mb-4 ${game.comingSoon ? "grayscale" : ""}`}>{game.icon}</div>
                 <h2 className="text-3xl font-black mb-4 text-violet-800">
                   {game.title}
                 </h2>
@@ -121,7 +121,7 @@ export function SpiritualWellbeing(): React.JSX.Element {
         <div className="text-center">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Wellness Dimensions
           </Link>

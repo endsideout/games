@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { announce } from "../../../../lib/announce";
 
 // Banking vocabulary words with definitions (Grade 5 level)
 interface BankingWord {
@@ -254,6 +255,11 @@ export function BankingWordSearch(): React.JSX.Element {
   const [placedWords, setPlacedWords] = useState<PlacedWord[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [selectedCells, setSelectedCells] = useState<CellPosition[]>([]);
+  // Click/keyboard alternative to dragging: choose the first letter, then the last letter
+  const [tapAnchor, setTapAnchor] = useState<CellPosition | null>(null);
+  // True once a press has moved across letters: that's a drag, so the click that follows is ignored
+  const draggedRef = useRef(false);
+  const [focusCell, setFocusCell] = useState<CellPosition>({ row: 0, col: 0 });
   const [isSelecting, setIsSelecting] = useState(false);
   const [startCell, setStartCell] = useState<CellPosition | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; word?: string } | null>(null);
@@ -298,6 +304,7 @@ export function BankingWordSearch(): React.JSX.Element {
       if (!gameOverEventSentRef.current && sessionIdRef.current) {
         gameOverEventSentRef.current = true;
         setGameOver(true);
+        announce(`Time's up! You found ${foundWords.length} of ${currentGameWords.length} words.`);
         trackEvent({
           gameId: GAME_ID,
           event: "game_over",
@@ -330,6 +337,7 @@ export function BankingWordSearch(): React.JSX.Element {
     ) {
       completedEventSentRef.current = true;
       setGameComplete(true);
+      announce(`You found all ${currentGameWords.length} words! Score ${score}.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_completed",
@@ -375,6 +383,7 @@ export function BankingWordSearch(): React.JSX.Element {
 
   // Handle cell selection start
   const handleCellMouseDown = (row: number, col: number): void => {
+    draggedRef.current = false;
     setIsSelecting(true);
     setStartCell({ row, col });
     setSelectedCells([{ row, col }]);
@@ -386,6 +395,10 @@ export function BankingWordSearch(): React.JSX.Element {
     if (!isSelecting || !startCell) return;
 
     const cells = getCellsBetween(startCell, { row, col });
+    if (cells.length > 1 && !draggedRef.current) {
+      draggedRef.current = true;
+      setTapAnchor(null); // a drag replaces any half-finished first-letter/last-letter choice
+    }
     setSelectedCells(cells);
   };
 
@@ -394,8 +407,13 @@ export function BankingWordSearch(): React.JSX.Element {
     if (!isSelecting) return;
     setIsSelecting(false);
 
-    // Check if selection matches a word
-    const matchedWord = checkSelection(selectedCells, placedWords, foundWords);
+    evaluateSelection(selectedCells);
+    setStartCell(null);
+  };
+
+  // Checks a finished selection (from a drag, or from choosing first and last letters)
+  const evaluateSelection = (cells: CellPosition[]): void => {
+    const matchedWord = checkSelection(cells, placedWords, foundWords);
 
     if (matchedWord) {
       // Found a word!
@@ -404,27 +422,78 @@ export function BankingWordSearch(): React.JSX.Element {
       const wordData = currentGameWords.find((w: BankingWord) => w.word === matchedWord);
       setShowDefinition(wordData || null);
       setFeedback({ type: "success", word: matchedWord });
+      announce(`Found ${matchedWord}! ${wordData?.definition ?? ""} ${foundWords.length + 1} of ${currentGameWords.length} words found.`);
 
       // Clear feedback after delay
       setTimeout(() => {
         setFeedback(null);
         setShowDefinition(null);
       }, 2500);
-    } else if (selectedCells.length > 1) {
+    } else if (cells.length > 1) {
       // Invalid selection
       setFeedback({ type: "error" });
+      announce("That's not one of the words. Try again.");
       setTimeout(() => {
         setFeedback(null);
       }, 1000);
     }
 
-    // Clear selection after checking (keep if found)
-    if (!matchedWord) {
-      setSelectedCells([]);
-    } else {
-      setSelectedCells([]);
+    setSelectedCells([]);
+  };
+
+  // Click or Enter/Space on a letter: first choice marks the start, second choice the end
+  const handleCellActivate = (row: number, col: number): void => {
+    if (draggedRef.current) { draggedRef.current = false; return; } // the click at the end of a drag
+    if (!tapAnchor) {
+      setTapAnchor({ row, col });
+      setSelectedCells([{ row, col }]);
+      setFeedback(null);
+      announce(`${grid[row][col]} chosen. Now choose the last letter of the word.`);
+      return;
     }
-    setStartCell(null);
+    if (tapAnchor.row === row && tapAnchor.col === col) {
+      setTapAnchor(null);
+      setSelectedCells([]);
+      announce("Choice cleared.");
+      return;
+    }
+    const cells = getCellsBetween(tapAnchor, { row, col });
+    setTapAnchor(null);
+    if (cells.length < 2) {
+      setSelectedCells([]);
+      announce("Words go in a straight line: across, down or diagonal. Choose the first letter again.");
+      return;
+    }
+    evaluateSelection(cells);
+  };
+
+  // Arrow keys move between letters; only one letter is in the Tab order at a time
+  const handleGridKeyDown = (e: React.KeyboardEvent, row: number, col: number): void => {
+    const moves: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
+    };
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      draggedRef.current = false;
+      handleCellActivate(row, col);
+      return;
+    }
+    let next: CellPosition | null = null;
+    if (moves[e.key]) {
+      const [dr, dc] = moves[e.key];
+      next = { row: Math.min(GRID_SIZE - 1, Math.max(0, row + dr)), col: Math.min(GRID_SIZE - 1, Math.max(0, col + dc)) };
+    } else if (e.key === "Home") next = { row, col: 0 };
+    else if (e.key === "End") next = { row, col: GRID_SIZE - 1 };
+    else if (e.key === "Escape" && tapAnchor) {
+      setTapAnchor(null);
+      setSelectedCells([]);
+      announce("Choice cleared.");
+    }
+    if (next) {
+      e.preventDefault();
+      setFocusCell(next);
+      gridRef.current?.querySelector<HTMLElement>(`[data-cell="${next.row}-${next.col}"]`)?.focus();
+    }
   };
 
   // Touch handlers for mobile
@@ -451,6 +520,15 @@ export function BankingWordSearch(): React.JSX.Element {
 
   const handleTouchEnd = (e: React.TouchEvent): void => {
     e.preventDefault();
+    // A tap (no drag) works like a click: first tap the first letter, then the last letter
+    if (isSelecting && startCell && !draggedRef.current) {
+      const tapped = startCell;
+      setIsSelecting(false);
+      setStartCell(null);
+      handleCellActivate(tapped.row, tapped.col);
+      return;
+    }
+    draggedRef.current = false;
     handleMouseUp();
   };
 
@@ -522,7 +600,7 @@ export function BankingWordSearch(): React.JSX.Element {
               <div className="text-6xl">🏦🔍</div>
             </div>
 
-            <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+            <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
               Banking Word Hunt
             </h1>
             <p className="text-lg text-gray-700 mb-2 leading-relaxed">
@@ -566,7 +644,7 @@ export function BankingWordSearch(): React.JSX.Element {
 
             <button
               onClick={handleStartGame}
-              className="px-10 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 mb-3"
+              className="px-10 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 mb-3"
             >
               Start Word Hunt! 🔍
             </button>
@@ -574,7 +652,7 @@ export function BankingWordSearch(): React.JSX.Element {
             <div>
               <Link
                 to="/financial-literacy"
-                className="inline-block px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-6 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Financial Literacy
               </Link>
@@ -603,7 +681,7 @@ export function BankingWordSearch(): React.JSX.Element {
         <div className="max-w-3xl mx-auto px-4 w-full">
           <div className="text-center bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-6 border-4 border-orange-400 shadow-2xl max-h-[95vh] overflow-y-auto">
             <p className="text-6xl mb-4">⏰💪</p>
-            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-red-600">
+            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-orange-700 to-red-700">
               Time's Up!
             </h2>
 
@@ -645,19 +723,19 @@ export function BankingWordSearch(): React.JSX.Element {
             <div className="flex flex-col gap-3">
               <button
                 onClick={handlePlayAgain}
-                className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 🔄 Try Again
               </button>
               <button
                 onClick={handleBackToMenu}
-                className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 📋 Back to Menu
               </button>
               <Link
                 to="/financial-literacy"
-                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Financial Literacy
               </Link>
@@ -686,7 +764,7 @@ export function BankingWordSearch(): React.JSX.Element {
         <div className="max-w-3xl mx-auto px-4 w-full">
           <div className="text-center bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-6 border-4 border-yellow-400 shadow-2xl max-h-[95vh] overflow-y-auto">
             <p className="text-6xl mb-4">🏆💰🎉</p>
-            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
               Amazing! You Found All The Words!
             </h2>
 
@@ -719,19 +797,19 @@ export function BankingWordSearch(): React.JSX.Element {
             <div className="flex flex-col gap-3">
               <button
                 onClick={handlePlayAgain}
-                className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 🔍 Play Again
               </button>
               <button
                 onClick={handleBackToMenu}
-                className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 📋 Back to Menu
               </button>
               <Link
                 to="/financial-literacy"
-                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Financial Literacy
               </Link>
@@ -796,7 +874,7 @@ export function BankingWordSearch(): React.JSX.Element {
         {/* Progress Bar */}
         <div className="bg-white bg-opacity-90 rounded-full h-3 sm:h-4 mb-3 sm:mb-4 border-2 border-green-300 overflow-hidden shadow-lg">
           <div
-            className="bg-gradient-to-r from-green-500 to-emerald-500 h-full transition-all duration-500 ease-out"
+            className="bg-gradient-to-r from-green-700 to-emerald-700 h-full transition-all duration-500 ease-out"
             style={{ width: `${currentGameWords.length > 0 ? (foundWords.length / currentGameWords.length) * 100 : 0}%` }}
           />
         </div>
@@ -812,12 +890,19 @@ export function BankingWordSearch(): React.JSX.Element {
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
             >
+              <p id="word-grid-help" className="sr-only">
+                Use the arrow keys to move between letters. Press Enter on the first letter of a word, then on its last letter.
+              </p>
               <div
+                role="grid"
+                aria-label="Letter grid"
+                aria-describedby="word-grid-help"
                 className="grid gap-1 sm:gap-1.5 md:gap-2"
                 style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))` }}
               >
-                {grid.map((row, rowIndex) =>
-                  row.map((letter, colIndex) => {
+                {grid.map((row, rowIndex) => (
+                  <div role="row" key={rowIndex} className="contents">
+                  {row.map((letter, colIndex) => {
                     const foundWord = isCellInFoundWord(rowIndex, colIndex);
                     const isSelected = isCellSelected(rowIndex, colIndex);
                     const hasError = feedback?.type === "error" && isSelected;
@@ -843,6 +928,14 @@ export function BankingWordSearch(): React.JSX.Element {
                               : "bg-gray-100 text-gray-800 hover:bg-green-100 hover:scale-105 hover:border-green-300"
                           }
                         `}
+                        role="gridcell"
+                        data-cell={`${rowIndex}-${colIndex}`}
+                        tabIndex={focusCell.row === rowIndex && focusCell.col === colIndex ? 0 : -1}
+                        aria-selected={isSelected}
+                        aria-label={`${letter}, row ${rowIndex + 1}, column ${colIndex + 1}${foundWord ? `, part of ${foundWord}` : ""}${isSelected ? ", chosen" : ""}`}
+                        onClick={() => handleCellActivate(rowIndex, colIndex)}
+                        onKeyDown={(e) => handleGridKeyDown(e, rowIndex, colIndex)}
+                        onFocus={() => setFocusCell({ row: rowIndex, col: colIndex })}
                         onMouseDown={() => !foundWord && handleCellMouseDown(rowIndex, colIndex)}
                         onMouseEnter={() => handleCellMouseEnter(rowIndex, colIndex)}
                         onTouchStart={(e) => !foundWord && handleTouchStart(rowIndex, colIndex, e)}
@@ -850,8 +943,9 @@ export function BankingWordSearch(): React.JSX.Element {
                         {letter}
                       </div>
                     );
-                  })
-                )}
+                  })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -918,7 +1012,7 @@ export function BankingWordSearch(): React.JSX.Element {
         <div className="text-center mt-2 sm:mt-3">
           <button
             onClick={handleBackToMenu}
-            className="px-4 sm:px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-sm sm:text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-4 sm:px-6 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-sm sm:text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Menu
           </button>

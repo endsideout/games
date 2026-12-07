@@ -15,13 +15,13 @@ const MODULES = [
 ];
 
 const COLORS = [
-  { bg: "from-blue-50 to-green-50",    border: "border-blue-300",   text: "text-blue-800",   btn: "from-blue-500 to-green-600",    icon: "🌱" },
-  { bg: "from-green-50 to-teal-50",    border: "border-green-300",  text: "text-green-800",  btn: "from-green-500 to-teal-600",    icon: "🥗" },
-  { bg: "from-orange-50 to-yellow-50", border: "border-orange-300", text: "text-orange-800", btn: "from-orange-500 to-yellow-500", icon: "🏃" },
-  { bg: "from-red-50 to-pink-50",      border: "border-red-300",    text: "text-red-800",    btn: "from-red-500 to-pink-600",      icon: "🫀" },
-  { bg: "from-purple-50 to-indigo-50", border: "border-purple-300", text: "text-purple-800", btn: "from-purple-500 to-indigo-600", icon: "🧠" },
-  { bg: "from-cyan-50 to-blue-50",     border: "border-cyan-300",   text: "text-cyan-800",   btn: "from-cyan-500 to-blue-600",    icon: "😴" },
-  { bg: "from-lime-50 to-green-50",    border: "border-lime-300",   text: "text-lime-800",   btn: "from-lime-500 to-green-600",   icon: "💪" },
+  { bg: "from-blue-50 to-green-50",    border: "border-blue-300",   text: "text-blue-800",   btn: "from-blue-600 to-green-700",    icon: "🌱" },
+  { bg: "from-green-50 to-teal-50",    border: "border-green-300",  text: "text-green-800",  btn: "from-green-700 to-teal-700",    icon: "🥗" },
+  { bg: "from-orange-50 to-yellow-50", border: "border-orange-300", text: "text-orange-800", btn: "from-orange-700 to-yellow-700", icon: "🏃" },
+  { bg: "from-red-50 to-pink-50",      border: "border-red-300",    text: "text-red-800",    btn: "from-red-700 to-pink-700",      icon: "🫀" },
+  { bg: "from-purple-50 to-indigo-50", border: "border-purple-300", text: "text-purple-800", btn: "from-purple-600 to-indigo-600", icon: "🧠" },
+  { bg: "from-cyan-50 to-blue-50",     border: "border-cyan-300",   text: "text-cyan-800",   btn: "from-cyan-700 to-blue-600",    icon: "😴" },
+  { bg: "from-lime-50 to-green-50",    border: "border-lime-300",   text: "text-lime-800",   btn: "from-lime-700 to-green-700",   icon: "💪" },
 ];
 
 export function KnowYourHealth(): React.JSX.Element {
@@ -43,7 +43,7 @@ export function KnowYourHealth(): React.JSX.Element {
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-green-300 inline-block">
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
-              <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-teal-600">
+              <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-teal-700">
                 Know Your Health
               </h1>
             </div>
@@ -55,7 +55,7 @@ export function KnowYourHealth(): React.JSX.Element {
 
         {/* Set 1 — featured playlist */}
         <div className="mb-10">
-          <h2 className="text-white font-black text-2xl mb-4 text-center drop-shadow">🎯 Game Sets</h2>
+          <h2 className="text-gray-800 font-black text-2xl mb-4 text-center">🎯 Game Sets</h2>
           <Link
             to="/know-your-health/set-1"
             className="block bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-6 hover:scale-[1.02] transition-transform duration-200"
@@ -63,7 +63,7 @@ export function KnowYourHealth(): React.JSX.Element {
             <div className="flex items-center gap-5">
               <div
                 className="flex-shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-lg"
-                style={{ background: "linear-gradient(135deg, #6366f1, #a855f7, #ec4899)" }}
+                style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce, #be185d)" }}
               >
                 S1
               </div>
@@ -84,7 +84,7 @@ export function KnowYourHealth(): React.JSX.Element {
               </div>
               <div
                 className="flex-shrink-0 px-5 py-3 text-white font-black rounded-full shadow-lg text-sm"
-                style={{ background: "linear-gradient(135deg, #6366f1, #a855f7)" }}
+                style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce)" }}
               >
                 ▶ Play All
               </div>
@@ -92,7 +92,7 @@ export function KnowYourHealth(): React.JSX.Element {
           </Link>
         </div>
 
-        <h2 className="text-white font-black text-2xl mb-4 text-center drop-shadow">📚 Modules</h2>
+        <h2 className="text-gray-800 font-black text-2xl mb-4 text-center">📚 Modules</h2>
 
         {/* Modules Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -106,7 +106,7 @@ export function KnowYourHealth(): React.JSX.Element {
                 <div className="text-center">
                   <div className="text-5xl mb-3">{c.icon}</div>
                   <h3 className={`text-xl font-black mb-2 ${c.text}`}>{mod.label}</h3>
-                  <p className="text-gray-500 text-sm mb-4">More games coming soon!</p>
+                  <p className="text-gray-600 text-sm mb-4">More games coming soon!</p>
                   <div className="inline-block px-4 py-2 bg-gray-200 text-gray-700 text-sm font-bold rounded-full cursor-not-allowed">
                     Coming Soon
                   </div>
@@ -135,7 +135,7 @@ export function KnowYourHealth(): React.JSX.Element {
         <div className="text-center mt-12">
           <Link
             to="/"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
           >
             ← Back to Home
           </Link>

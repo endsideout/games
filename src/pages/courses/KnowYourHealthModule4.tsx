@@ -12,7 +12,7 @@ export function KnowYourHealthModule4(): React.JSX.Element {
       color: "from-sky-50 to-blue-50",
       borderColor: "border-sky-400",
       textColor: "text-sky-900",
-      buttonColor: "from-sky-500 to-blue-600",
+      buttonColor: "from-sky-700 to-blue-600",
       route: "/water-glass-game",
     },
   ];
@@ -20,7 +20,7 @@ export function KnowYourHealthModule4(): React.JSX.Element {
   return (
     <div
       className="min-h-screen py-8"
-      style={{ background: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 40%, #0ea5e9 100%)" }}
+      style={{ background: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 40%, #0369a1 100%)" }}
     >
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center mb-10">

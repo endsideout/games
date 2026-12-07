@@ -12,7 +12,7 @@ export function KnowYourHealthModule2(): React.JSX.Element {
       color: "from-purple-50 to-pink-50",
       borderColor: "border-purple-300",
       textColor: "text-purple-800",
-      buttonColor: "from-purple-500 to-pink-500",
+      buttonColor: "from-purple-600 to-pink-700",
       route: "/least-sugar-game",
     },
   ];
@@ -58,7 +58,7 @@ export function KnowYourHealthModule2(): React.JSX.Element {
         <div className="text-center mt-10">
           <Link
             to="/know-your-health"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
           >
             ← Back to Modules
           </Link>

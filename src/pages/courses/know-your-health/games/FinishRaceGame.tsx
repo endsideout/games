@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID        = "finish-race-game";
 const GAME_DURATION  = 120;
@@ -410,6 +411,8 @@ export function FinishRaceGame(): React.JSX.Element {
   }
 
   const timerColor = timeLeft <= 20 ? "#ef4444" : timeLeft <= 40 ? "#f59e0b" : "#4ade80";
+  // Light tints of the same colours so the countdown stays readable on the dark header (WCAG 1.4.3)
+  const timerTextColor = timeLeft <= 20 ? "#fca5a5" : timeLeft <= 40 ? "#fcd34d" : "#86efac";
   const bg = { background: "linear-gradient(135deg, #0c4a6e 0%, #0e7490 40%, #0891b2 100%)" };
 
   /* ─── START ──────────────────────────────────────────────────────────────── */
@@ -424,7 +427,7 @@ export function FinishRaceGame(): React.JSX.Element {
         </div>
 
         <h1 className="text-3xl font-black text-gray-800 mb-2">Finish the Race! 🏁</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Answer questions about{" "}
           <strong className="text-cyan-600">physical activity</strong> to move your
           runner down the track — finish first to win!
@@ -436,7 +439,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <button
             onClick={() => startGame("prek")}
             className="flex-1 py-4 rounded-2xl font-black text-white text-base shadow-lg hover:scale-105 transition-transform border-4 border-green-400"
-            style={{ background: "linear-gradient(135deg, #16a34a, #22c55e)" }}
+            style={{ background: "linear-gradient(135deg, #166534, #15803d)" }}
           >
             🌱 PreK – 2nd<br/>
             <span className="text-xs font-semibold opacity-80">3 questions</span>
@@ -444,14 +447,14 @@ export function FinishRaceGame(): React.JSX.Element {
           <button
             onClick={() => startGame("grade3")}
             className="flex-1 py-4 rounded-2xl font-black text-white text-base shadow-lg hover:scale-105 transition-transform border-4 border-cyan-400"
-            style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}
+            style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}
           >
             🚀 3rd – 8th<br/>
             <span className="text-xs font-semibold opacity-80">5 questions</span>
           </button>
         </div>
 
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -486,7 +489,7 @@ export function FinishRaceGame(): React.JSX.Element {
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -498,7 +501,7 @@ export function FinishRaceGame(): React.JSX.Element {
                 style={{ borderColor: a.ok ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.ok ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.q.question}</p>
+                  <p className="text-xs text-gray-600 font-bold">{a.q.question}</p>
                   <p className="text-xs italic mt-1" style={{ color: a.ok ? "#16a34a" : "#dc2626" }}>
                     {a.q.explanation}
                   </p>
@@ -511,7 +514,7 @@ export function FinishRaceGame(): React.JSX.Element {
             <button
               onClick={() => setPhase("start")}
               className="px-6 py-3 rounded-full font-black text-white shadow hover:scale-105 transition-transform text-sm"
-              style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}>
+              style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}>
               Play Again 🔄
             </button>
             <Link to={backTo}
@@ -550,7 +553,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
           </div>
         </div>
       </div>
@@ -607,7 +610,7 @@ export function FinishRaceGame(): React.JSX.Element {
             return (
               <div
                 key={opt.id}
-                onClick={() => handlePick(opt.id)}
+                {...pressable(() => handlePick(opt.id), { disabled: !!picked })}
                 className="flex items-center gap-4 rounded-2xl px-5 py-4 transition-all duration-200 select-none"
                 style={{
                   background: cardBg,

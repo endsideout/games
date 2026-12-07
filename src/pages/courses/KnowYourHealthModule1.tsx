@@ -12,7 +12,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
       color: "from-blue-50 to-green-50",
       borderColor: "border-blue-300",
       textColor: "text-blue-800",
-      buttonColor: "from-blue-500 to-green-600",
+      buttonColor: "from-blue-600 to-green-700",
       route: "/fruit-veggie-quiz",
     },
     {
@@ -22,7 +22,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
       color: "from-green-50 to-orange-50",
       borderColor: "border-green-300",
       textColor: "text-green-800",
-      buttonColor: "from-green-500 to-orange-600",
+      buttonColor: "from-green-700 to-orange-700",
       route: "/fruit-vegetable-matching-game",
     },
     {
@@ -32,7 +32,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
       color: "from-orange-50 to-teal-50",
       borderColor: "border-orange-300",
       textColor: "text-orange-800",
-      buttonColor: "from-orange-500 to-teal-500",
+      buttonColor: "from-orange-700 to-teal-700",
       route: "/sometimes-anytime-food",
     },
   ];
@@ -84,7 +84,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
         <div className="text-center mt-10">
           <Link
             to="/know-your-health"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
           >
             ← Back to Modules
           </Link>

@@ -1,2 +1,10 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
 @import "tailwindcss";
+
+/* Visible keyboard focus for custom game pieces (WCAG 2.4.7) */
+[role="button"]:focus-visible,
+[role="gridcell"]:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 3px solid #005d5b;
+  outline-offset: 3px;
+}

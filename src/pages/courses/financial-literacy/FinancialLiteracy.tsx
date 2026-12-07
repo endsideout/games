@@ -40,7 +40,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-green-50 to-emerald-50",
       borderColor: "border-green-300",
       textColor: "text-green-800",
-      buttonColor: "from-green-500 to-emerald-600",
+      buttonColor: "from-green-700 to-emerald-700",
       route: "/banking-word-search"
     },
     {
@@ -51,7 +51,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-yellow-50 to-amber-50",
       borderColor: "border-yellow-300",
       textColor: "text-yellow-800",
-      buttonColor: "from-yellow-500 to-amber-600",
+      buttonColor: "from-yellow-700 to-amber-700",
       route: "/budgeting-game"
     },
     {
@@ -62,7 +62,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-blue-50 to-cyan-50",
       borderColor: "border-blue-300",
       textColor: "text-blue-800",
-      buttonColor: "from-blue-400 to-cyan-500",
+      buttonColor: "from-blue-600 to-cyan-700",
       route: "#",
       comingSoon: true
     },
@@ -74,7 +74,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-yellow-50 to-orange-50",
       borderColor: "border-yellow-300",
       textColor: "text-yellow-800",
-      buttonColor: "from-yellow-400 to-orange-500",
+      buttonColor: "from-yellow-700 to-orange-700",
       route: "#",
       comingSoon: true
     },
@@ -86,7 +86,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-purple-50 to-pink-50",
       borderColor: "border-purple-300",
       textColor: "text-purple-800",
-      buttonColor: "from-purple-400 to-pink-500",
+      buttonColor: "from-purple-600 to-pink-700",
       route: "#",
       comingSoon: true
     }
@@ -112,7 +112,7 @@ export function FinancialLiteracy(): React.JSX.Element {
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-green-300 inline-block">
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
-              <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+              <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
                 Financial Literacy Games
               </h1>
             </div>
@@ -195,7 +195,7 @@ export function FinancialLiteracy(): React.JSX.Element {
                 <h3 className="text-3xl font-bold mb-2 text-teal-900">{lab.name}</h3>
                 <p className="text-base font-semibold text-teal-700 mb-4">{lab.tagline}</p>
                 <p className="text-lg text-gray-700 mb-6 leading-relaxed">{lab.description}</p>
-                <div className="inline-block px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white text-lg font-bold rounded-full shadow-lg">
+                <div className="inline-block px-6 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white text-lg font-bold rounded-full shadow-lg">
                   Open {lab.name}
                 </div>
               </a>
@@ -231,13 +231,13 @@ export function FinancialLiteracy(): React.JSX.Element {
         <div className="text-center mt-12 space-x-4">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to 3D Wellness
           </Link>
           <Link
             to="/"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             🏠 Back to Home
           </Link>

@@ -3,6 +3,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { GameMenu } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
 
 const EarthImage = new URL(
   "/src/assets/images/games/environmentalwellbeing/earth.webp",
@@ -22,6 +25,9 @@ type FallingItem = {
 const GAME_DURATION = 30;
 const ITEM_FALL_SPEED = 2;
 const ITEM_SPAWN_INTERVAL = 2500;
+// "No time limit" setting: this is a falling-items game, so it plays slowly instead,
+// the clock stops, and the player ends the round with "Finish" (WCAG 2.2.1)
+const SLOW_FACTOR = 3;
 
 const TILE_WIDTH = 180;
 const TILE_HEIGHT = 60;
@@ -55,6 +61,9 @@ export function PlanetProtectorGame(): React.JSX.Element {
   const [score, setScore] = useState(0);
   const [timer, setTimer] = useState(GAME_DURATION);
   const [gameOver, setGameOver] = useState(false);
+  const { noTimeLimit: slowMode } = useA11yPrefs();
+  // Click / keyboard alternative to dragging: choose a good action, then the bad action it cancels
+  const [selectedGood, setSelectedGood] = useState<string | null>(null);
 
   const CONTAINER_HEIGHT = 420;
   const EARTH_HEIGHT = 5;
@@ -120,10 +129,11 @@ export function PlanetProtectorGame(): React.JSX.Element {
           : badItems[Math.floor(Math.random() * badItems.length)];
 
       setItems((prev) => [...prev, { id, type, x, y: 0, text }]);
-    }, ITEM_SPAWN_INTERVAL);
+      announce(`Falling: ${text}`);
+    }, slowMode ? ITEM_SPAWN_INTERVAL * SLOW_FACTOR : ITEM_SPAWN_INTERVAL);
 
     return () => clearInterval(spawnInterval);
-  }, [gameOver, currentView]);
+  }, [gameOver, currentView, slowMode]);
 
   // Falling animation + Earth collision
   useEffect(() => {
@@ -132,11 +142,11 @@ export function PlanetProtectorGame(): React.JSX.Element {
     const interval = setInterval(() => {
       setItems((prev) =>
         prev
-          .map((item) => ({ ...item, y: item.y + ITEM_FALL_SPEED }))
+          .map((item) => ({ ...item, y: item.y + (slowMode ? ITEM_FALL_SPEED / SLOW_FACTOR : ITEM_FALL_SPEED) }))
           .filter((item) => {
             if (item.y + TILE_HEIGHT >= EARTH_TOP) {
-              if (item.type === "good") setScore((s) => s + 1);
-              if (item.type === "bad") setScore((s) => s - 1);
+              if (item.type === "good") { setScore((s) => s + 1); announce(`${item.text} reached Earth. Plus 1.`); }
+              if (item.type === "bad") { setScore((s) => s - 1); announce(`${item.text} hit Earth. Minus 1.`); }
               return false;
             }
             return true;
@@ -145,18 +155,41 @@ export function PlanetProtectorGame(): React.JSX.Element {
     }, 50);
 
     return () => clearInterval(interval);
-  }, [gameOver, currentView]);
+  }, [gameOver, currentView, slowMode]);
 
   // Timer
   useEffect(() => {
-    if (gameOver || currentView !== "game") return;
+    if (gameOver || currentView !== "game" || slowMode) return;
     if (timer <= 0) {
       setGameOver(true);
       return;
     }
     const t = setInterval(() => setTimer((t) => t - 1), 1000);
     return () => clearInterval(t);
-  }, [timer, gameOver, currentView]);
+  }, [timer, gameOver, currentView, slowMode]);
+
+  useEffect(() => {
+    if (gameOver && currentView === "game") announce(`Game over! Your planet score is ${score}.`);
+  }, [gameOver, currentView]);
+
+  // Cancel a bad action with the chosen good action (same as dropping it there)
+  const cancelWithGood = (id: number, good: string): void => {
+    movesRef.current += 1;
+    setItems((prev) => prev.filter((i) => i.id !== id));
+    setScore((s) => s + 2);
+    setSelectedGood(null);
+    announce(`${good} cancelled it out. Plus 2!`);
+  };
+
+  const stopItem = (item: FallingItem): void => {
+    // A chosen good action only cancels bad actions (+2); on a good action it acts as a plain tap
+    if (selectedGood && item.type === "bad") { cancelWithGood(item.id, selectedGood); return; }
+    if (selectedGood) setSelectedGood(null);
+    movesRef.current += 1;
+    if (item.type === "bad") setScore((s) => s + 1);
+    setItems((prev) => prev.filter((i) => i.id !== item.id));
+    announce(item.type === "bad" ? `Stopped ${item.text}. Plus 1.` : `Stopped ${item.text}. That one was a good action.`);
+  };
 
   // Drag preview
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, text: string): void => {
@@ -189,6 +222,7 @@ export function PlanetProtectorGame(): React.JSX.Element {
     movesRef.current += 1;
     setItems((prev) => prev.filter((i) => i.id !== id));
     setScore((s) => s + 2);
+    announce("Cancelled it out. Plus 2!");
   };
 
   const handlePlayAgain = (): void => {
@@ -227,6 +261,7 @@ export function PlanetProtectorGame(): React.JSX.Element {
       </p>
       <p className="text-lg mb-4 text-center">
         Bonus: Drag good actions from the right onto bad actions to cancel out the bad for +2 points!
+        (Or tap a good action, then tap the bad action.)
       </p>
 
       <div className="flex">
@@ -234,7 +269,12 @@ export function PlanetProtectorGame(): React.JSX.Element {
         <div className="relative w-[40vw] h-[75vh] bg-blue-100 border-4 rounded-2xl p-4 overflow-hidden shadow-xl">
           <div className="flex justify-between mb-2">
             <div>🌟 {score}</div>
-            <div>⏰ {timer}s</div>
+            <div>⏰ {slowMode ? "No limit" : `${timer}s`}</div>
+            {slowMode && !gameOver && (
+              <button type="button" onClick={() => setGameOver(true)} className="font-bold underline">
+                Finish
+              </button>
+            )}
           </div>
 
           {!gameOver &&
@@ -248,11 +288,9 @@ export function PlanetProtectorGame(): React.JSX.Element {
                   width: TILE_WIDTH,
                   height: TILE_HEIGHT,
                 }}
-                onClick={() => {
-                  movesRef.current += 1;
-                  if (item.type === "bad") setScore((s) => s + 1);
-                  setItems((prev) => prev.filter((i) => i.id !== item.id));
-                }}
+                {...pressable(() => stopItem(item), {
+                  label: selectedGood ? `${item.text}. Cancel it with ${selectedGood}` : `${item.text}. Stop it`,
+                })}
                 onDrop={(e) => handleDrop(e, item.id)}
                 onDragOver={allowDrop}
               >
@@ -301,9 +339,14 @@ export function PlanetProtectorGame(): React.JSX.Element {
           {goodItems.map((text) => (
             <div
               key={text}
+              {...pressable(() => {
+                const next = selectedGood === text ? null : text;
+                setSelectedGood(next);
+                announce(next ? `${text} chosen. Now choose a falling bad action to cancel.` : "Choice cleared.");
+              }, { pressed: selectedGood === text })}
               draggable
               onDragStart={(e) => handleDragStart(e, text)}
-              className="bg-green-200 rounded shadow mb-2 flex items-center justify-center cursor-grab"
+              className={`rounded shadow mb-2 flex items-center justify-center cursor-grab ${selectedGood === text ? "bg-green-500 text-white ring-4 ring-green-800" : "bg-green-200"}`}
               style={{ height: "20%", fontSize: "1.4rem" }}
             >
               {text}

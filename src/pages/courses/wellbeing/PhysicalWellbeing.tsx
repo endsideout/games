@@ -12,7 +12,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-red-50 to-orange-50",
       borderColor: "border-red-300",
-      buttonColor: "from-red-500 to-orange-600",
+      buttonColor: "from-red-700 to-orange-700",
       tags: ["Exercise", "Movement", "Strength"],
       comingSoon: true
     },
@@ -23,7 +23,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
       route: "/healthy-plate",
       color: "from-green-50 to-lime-50",
       borderColor: "border-green-300",
-      buttonColor: "from-green-400 to-lime-500",
+      buttonColor: "from-green-700 to-lime-700",
       tags: ["Nutrition", "Drag & Drop", "5 Foods", "90s Timer"],
       comingSoon: false
     },
@@ -34,7 +34,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
       route: "#",
       color: "from-blue-50 to-indigo-50",
       borderColor: "border-blue-300",
-      buttonColor: "from-blue-400 to-indigo-500",
+      buttonColor: "from-blue-600 to-indigo-600",
       tags: ["Sleep", "Rest", "Healthy Habits"],
       comingSoon: true
     }
@@ -60,7 +60,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
               <div className="text-6xl mr-4">💪</div>
-              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-600">
+              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-700 to-orange-700">
                 Physical Wellbeing
               </h1>
             </div>
@@ -75,7 +75,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
           {games.map((game, index) => (
             <div
               key={index}
-              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 relative`}
+              className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl transition-all duration-300 relative ${game.comingSoon ? "border-dashed" : "hover:shadow-2xl transform hover:scale-105"}`}
             >
               {game.comingSoon && (
                 <div className="absolute top-4 right-4 px-3 py-1 bg-gray-800 text-white text-sm font-bold rounded-full">
@@ -83,7 +83,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
                 </div>
               )}
               <div className="text-center">
-                <div className="text-7xl mb-4">{game.icon}</div>
+                <div className={`text-7xl mb-4 ${game.comingSoon ? "grayscale" : ""}`}>{game.icon}</div>
                 <h2 className="text-3xl font-black mb-4 text-red-800">
                   {game.title}
                 </h2>
@@ -121,7 +121,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
         <div className="text-center">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Wellness Dimensions
           </Link>

@@ -284,15 +284,15 @@ export function BodyImageGame(): React.JSX.Element {
           <h2 className="text-3xl font-black text-gray-800 mb-1">
             {pct >= 80 ? "Excellent!" : pct >= 60 ? "Well Done!" : "Keep Learning!"}
           </h2>
-          <p className="text-gray-500 text-sm mb-4">You completed the Body Image Quiz!</p>
+          <p className="text-gray-600 text-sm mb-4">You completed the Body Image Quiz!</p>
           <div className="flex justify-center gap-6 mb-6">
             <div className="text-center">
               <div className="text-4xl font-black text-purple-600">{finalScore}</div>
-              <div className="text-xs text-gray-500 font-semibold">pts</div>
+              <div className="text-xs text-gray-600 font-semibold">pts</div>
             </div>
             <div className="text-center">
               <div className="text-4xl font-black text-pink-500">{pct}%</div>
-              <div className="text-xs text-gray-500 font-semibold">correct</div>
+              <div className="text-xs text-gray-600 font-semibold">correct</div>
             </div>
           </div>
           {/* Score bar */}

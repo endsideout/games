@@ -39,25 +39,25 @@ export function RecentEventsTable({
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-14">
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider w-14">
                 #
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Time
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Game
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Event
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 User
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 School
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Score
               </th>
             </tr>
@@ -65,7 +65,7 @@ export function RecentEventsTable({
           <tbody className="bg-white divide-y divide-gray-200">
             {recentEventsPagination.totalEvents === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-8 text-center text-sm text-gray-500">
+                <td colSpan={7} className="px-6 py-8 text-center text-sm text-gray-600">
                   {stats.recentEvents.length === 0
                     ? "No recent events for the current filters."
                     : "No events match your search."}
@@ -74,10 +74,10 @@ export function RecentEventsTable({
             ) : (
               recentEventsPagination.events.map((event, index) => (
                 <tr key={event.id}>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 font-medium">
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600 font-medium">
                     {recentEventsPagination.start + index + 1}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {new Date(event.timestamp).toLocaleString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
@@ -96,13 +96,13 @@ export function RecentEventsTable({
                       {formatEventLabel(event.event)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {event.user.name || event.user.email || "Anonymous"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {event.user.school ?? "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {event.score ?? "-"}
                   </td>
                 </tr>
@@ -146,7 +146,7 @@ export function RecentEventsTable({
           </div>
         </div>
       ) : recentEventsPagination.totalEvents > 0 ? (
-        <p className="mt-4 text-sm text-gray-500 border-t border-gray-200 pt-4">
+        <p className="mt-4 text-sm text-gray-600 border-t border-gray-200 pt-4">
           {recentEventsPagination.totalEvents} event
           {recentEventsPagination.totalEvents !== 1 ? "s" : ""}
         </p>
