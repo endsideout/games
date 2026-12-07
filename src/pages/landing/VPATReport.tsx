@@ -930,19 +930,19 @@ export function VPATReport(): React.JSX.Element {
                   "Phase 3",
                   "1.2.1",
                   "Check that every instruction clip matches the text shown in the helper's speech bubble word for word, and correct any that differ.",
-                  "December 13, 2026",
+                  "December 12, 2026",
                 ],
                 [
                   "Phase 3",
                   "1.4.4, 1.4.12",
                   "Test layouts at 200% zoom and with increased text spacing, and fix anything found.",
-                  "December 13, 2026",
+                  "December 12, 2026",
                 ],
                 [
                   "Phase 3",
                   "All criteria marked Partially Supports",
                   "Manual review with VoiceOver, NVDA and an iPad: full keyboard-only and tap-only play-through of every game, with fixes for anything found.",
-                  "December 13, 2026",
+                  "December 12, 2026",
                 ],
                 [
                   "Phase 3",
