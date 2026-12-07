@@ -194,7 +194,7 @@ export function BudgetingGame(): React.JSX.Element {
         <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-10 max-w-lg w-full mx-4 text-center">
           <div className="flex items-center justify-center mb-6">
             <Logo size="md" className="mr-4" />
-            <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-600 to-orange-600">
+            <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-700 to-orange-700">
               Budgeting Jars
             </h1>
           </div>
@@ -213,7 +213,7 @@ export function BudgetingGame(): React.JSX.Element {
           </div>
           <button
             onClick={startGame}
-            className="px-10 py-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-10 py-4 bg-gradient-to-r from-yellow-700 to-orange-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             🎮 Start Game!
           </button>
@@ -242,10 +242,10 @@ export function BudgetingGame(): React.JSX.Element {
               <span className="font-bold">{ALL_ITEMS.length}</span> correct ({pct}%)
             </p>
             <div className="flex justify-center gap-4 flex-wrap">
-              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all">
+              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-yellow-700 to-orange-700 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all">
                 🔄 Play Again
               </button>
-              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all inline-block">
+              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all inline-block">
                 ← Back
               </Link>
             </div>
@@ -286,7 +286,7 @@ export function BudgetingGame(): React.JSX.Element {
       {/* Progress bar */}
       <div className="bg-white/20 h-2 w-full">
         <div
-          className="h-full bg-gradient-to-r from-yellow-400 to-orange-500 transition-all duration-500"
+          className="h-full bg-gradient-to-r from-yellow-700 to-orange-700 transition-all duration-500"
           style={{ width: `${(currentIndex / items.length) * 100}%` }}
         />
       </div>
@@ -568,7 +568,7 @@ function ResultJar({ title, color, placedItems }: ResultJarProps) {
               <span className="font-bold text-green-700">${item.value}</span>
               <span className="text-lg">{item.correct ? "✅" : "❌"}</span>
               {!item.correct && (
-                <span className="text-xs text-gray-500 italic">(is a {item.category})</span>
+                <span className="text-xs text-gray-600 italic">(is a {item.category})</span>
               )}
             </li>
           ))}

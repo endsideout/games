@@ -298,7 +298,7 @@ const LEVEL_AA: Criterion[] = [
     id: "1.4.3", label: "Contrast (Minimum)", anchor: "#contrast-minimum", badge: "Level AA",
     level: "Partially Supports",
     remarks:
-      "Low-contrast text colours were replaced across the platform, and automated contrast checks now report no failures on the game start and play screens that were scanned. Some game states, such as feedback and results screens and randomly coloured elements, have not all been checked.",
+      "Low-contrast text colours were replaced across the platform, including white text on gradient-coloured buttons and the First Paycheck pages. Automated contrast checks, plus a separate check of text on gradient backgrounds (which standard tools skip), now report no failures on the start and play screens of every game. Feedback and results screens have not all been checked.",
   },
   {
     id: "1.4.4", label: "Resize text", anchor: "#resize-text", badge: "Level AA",
@@ -891,7 +891,7 @@ export function VPATReport(): React.JSX.Element {
                 [
                   "Done",
                   "1.4.3",
-                  "Low-contrast text colours replaced across all games and pages.",
+                  "Low-contrast text colours replaced across all games and pages, including white text on gradient buttons and the First Paycheck pages.",
                   "Completed December 2026",
                 ],
                 [

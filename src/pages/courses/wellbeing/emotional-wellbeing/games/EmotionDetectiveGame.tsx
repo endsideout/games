@@ -360,7 +360,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
               <div className="text-6xl">🔍💭</div>
             </div>
 
-            <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+            <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
               Emotion Detective
             </h1>
             <p className="text-lg text-gray-700 mb-2 leading-relaxed">
@@ -401,7 +401,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
 
             <button
               onClick={handleStartGame}
-              className="px-10 py-4 bg-gradient-to-r from-purple-500 to-pink-600 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 mb-3"
+              className="px-10 py-4 bg-gradient-to-r from-purple-600 to-pink-700 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 mb-3"
             >
               Start Detective Work! 🔍
             </button>
@@ -409,7 +409,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             <div>
               <Link
                 to={backTo}
-                className="inline-block px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-6 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Emotional Wellbeing
               </Link>
@@ -457,7 +457,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         <div className="max-w-3xl mx-auto px-4 w-full">
           <div className="text-center bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-6 border-4 border-yellow-400 shadow-2xl max-h-[95vh] overflow-y-auto">
             <p className="text-5xl mb-4">{emoji}</p>
-            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
               {message}
             </h2>
 
@@ -484,19 +484,19 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             <div className="flex flex-col gap-3">
               <button
                 onClick={handlePlayAgain}
-                className="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 🔍 Play Again
               </button>
               <button
                 onClick={handleBackToMenu}
-                className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 📋 Back to Menu
               </button>
               <Link
                 to={backTo}
-                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Emotional Wellbeing
               </Link>
@@ -566,7 +566,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         {/* Progress Bar */}
         <div className="bg-white bg-opacity-90 rounded-full h-3 mb-4 border-2 border-purple-300 overflow-hidden shadow-lg">
           <div
-            className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500 ease-out"
+            className="bg-gradient-to-r from-purple-600 to-pink-700 h-full transition-all duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -672,7 +672,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         <div className="text-center">
           <button
             onClick={handleBackToMenu}
-            className="px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-6 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Menu
           </button>

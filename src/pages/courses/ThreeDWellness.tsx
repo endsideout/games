@@ -13,7 +13,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-pink-50 to-purple-50",
       borderColor: "border-pink-300",
       textColor: "text-pink-800",
-      buttonColor: "from-pink-500 to-purple-600",
+      buttonColor: "from-pink-700 to-purple-600",
       route: "/social-wellbeing"
     },
     {
@@ -23,7 +23,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-purple-50 to-indigo-50",
       borderColor: "border-purple-300",
       textColor: "text-purple-800",
-      buttonColor: "from-purple-500 to-indigo-600",
+      buttonColor: "from-purple-600 to-indigo-600",
       route: "/emotional-wellbeing"
     },
     {
@@ -33,7 +33,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-green-50 to-teal-50",
       borderColor: "border-green-300",
       textColor: "text-green-800",
-      buttonColor: "from-green-500 to-teal-600",
+      buttonColor: "from-green-700 to-teal-700",
       route: "/environmental-wellbeing"
     },
     {
@@ -43,7 +43,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-yellow-50 to-orange-50",
       borderColor: "border-yellow-300",
       textColor: "text-yellow-800",
-      buttonColor: "from-yellow-500 to-orange-600",
+      buttonColor: "from-yellow-700 to-orange-700",
       route: "/financial-literacy"
     },
     {
@@ -53,7 +53,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-blue-50 to-cyan-50",
       borderColor: "border-blue-300",
       textColor: "text-blue-800",
-      buttonColor: "from-blue-500 to-cyan-600",
+      buttonColor: "from-blue-600 to-cyan-700",
       route: "/intellectual-wellbeing"
     },
     {
@@ -63,7 +63,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-indigo-50 to-blue-50",
       borderColor: "border-indigo-300",
       textColor: "text-indigo-800",
-      buttonColor: "from-indigo-500 to-blue-600",
+      buttonColor: "from-indigo-600 to-blue-600",
       route: "/occupational-wellbeing"
     },
     {
@@ -73,7 +73,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-red-50 to-pink-50",
       borderColor: "border-red-300",
       textColor: "text-red-800",
-      buttonColor: "from-red-500 to-pink-600",
+      buttonColor: "from-red-700 to-pink-700",
       route: "/physical-wellbeing"
     },
     {
@@ -83,7 +83,7 @@ export function ThreeDWellness(): React.JSX.Element {
       color: "from-violet-50 to-purple-50",
       borderColor: "border-violet-300",
       textColor: "text-violet-800",
-      buttonColor: "from-violet-500 to-purple-600",
+      buttonColor: "from-violet-600 to-purple-600",
       route: "/spiritual-wellbeing"
     }
   ];
@@ -120,7 +120,7 @@ export function ThreeDWellness(): React.JSX.Element {
 
         {/* Set 1 — featured playlist */}
         <div className="mb-10">
-          <h2 className="text-white font-black text-2xl mb-4 text-center drop-shadow">🎯 Game Sets</h2>
+          <h2 className="text-gray-800 font-black text-2xl mb-4 text-center">🎯 Game Sets</h2>
           <Link
             to="/3d-wellness/set-1"
             className="block bg-white/95 rounded-3xl shadow-2xl border-4 border-blue-300 p-6 hover:scale-[1.02] transition-transform duration-200"
@@ -128,7 +128,7 @@ export function ThreeDWellness(): React.JSX.Element {
             <div className="flex items-center gap-5">
               <div
                 className="flex-shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-lg"
-                style={{ background: "linear-gradient(135deg, #6366f1, #a855f7, #ec4899)" }}
+                style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce, #be185d)" }}
               >
                 S1
               </div>
@@ -149,7 +149,7 @@ export function ThreeDWellness(): React.JSX.Element {
               </div>
               <div
                 className="flex-shrink-0 px-5 py-3 text-white font-black rounded-full shadow-lg text-sm"
-                style={{ background: "linear-gradient(135deg, #6366f1, #a855f7)" }}
+                style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce)" }}
               >
                 ▶ Play All
               </div>
@@ -157,7 +157,7 @@ export function ThreeDWellness(): React.JSX.Element {
           </Link>
         </div>
 
-        <h2 className="text-white font-black text-2xl mb-4 text-center drop-shadow">🌈 Wellness Dimensions</h2>
+        <h2 className="text-gray-800 font-black text-2xl mb-4 text-center">🌈 Wellness Dimensions</h2>
 
         {/* Wellness Dimensions Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -187,7 +187,7 @@ export function ThreeDWellness(): React.JSX.Element {
         <div className="text-center mt-12">
           <Link
             to="/"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Home
           </Link>

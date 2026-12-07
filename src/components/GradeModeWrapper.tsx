@@ -23,7 +23,7 @@ function ModePicker({ onSelect }: { onSelect: (m: GameMode) => void }) {
         <h1 className="text-2xl font-black mb-1" style={{ color: "#005d5b" }}>
           Choose Your Level
         </h1>
-        <p className="text-gray-500 text-sm mb-8">
+        <p className="text-gray-600 text-sm mb-8">
           Select the grade range that matches your class to get started.
         </p>
 

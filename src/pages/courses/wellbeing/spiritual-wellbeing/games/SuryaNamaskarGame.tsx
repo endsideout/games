@@ -117,11 +117,11 @@ function PoseAnimator({ size = 160 }: { size?: number }) {
         className="text-center mt-2"
         style={{ opacity: visible ? 1 : 0, transition: "opacity 0.16s" }}
       >
-        <div className="text-white/50 text-xs font-bold uppercase tracking-widest">
+        <div className="text-white/90 text-xs font-bold uppercase tracking-widest">
           Step {idx + 1} of {POSES.length}
         </div>
         <div className="text-white font-black text-lg leading-tight">{pose.name}</div>
-        <div className="text-yellow-300 text-xs font-semibold">{pose.subtitle}</div>
+        <div className="text-yellow-100 text-xs font-semibold">{pose.subtitle}</div>
       </div>
 
       <div className="flex gap-1 mt-3 flex-wrap justify-center" style={{ maxWidth: size }}>
@@ -279,7 +279,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
   }
 
   const bgStyle = {
-    background: "linear-gradient(135deg, #fde68a 0%, #fbbf24 30%, #f59e0b 65%, #d97706 100%)",
+    background: "linear-gradient(135deg, #c2410c 0%, #b45309 45%, #92400e 100%)",
   };
   const timerPct    = (timeLeft / GAME_DURATION) * 100;
   const timerColor  = timeLeft > 60 ? "#22c55e" : timeLeft > 20 ? "#f59e0b" : "#ef4444";
@@ -292,12 +292,12 @@ export function SuryaNamaskarGame(): React.JSX.Element {
 
       <div className="flex flex-col items-center gap-4 flex-shrink-0">
         <div className="bg-white/15 backdrop-blur-sm rounded-3xl border-2 border-white/30 p-8 shadow-2xl">
-          <p className="text-white/60 text-xs font-bold uppercase tracking-widest text-center mb-4">
+          <p className="text-white/90 text-xs font-bold uppercase tracking-widest text-center mb-4">
             Watch the sequence
           </p>
           <PoseAnimator size={180} />
         </div>
-        <p className="text-white/50 text-xs font-semibold text-center">Auto-playing • loops forever</p>
+        <p className="text-white/90 text-xs font-semibold text-center">Auto-playing • loops forever</p>
       </div>
 
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-10 max-w-md w-full text-center">
@@ -317,7 +317,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
         </div>
         <button
           onClick={startGame}
-          className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform"
+          className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform"
         >
           Start! 🌞
         </button>
@@ -389,10 +389,10 @@ export function SuryaNamaskarGame(): React.JSX.Element {
           </div>
 
           <div className="flex gap-3 justify-center pb-4">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
               Try Again 🔄
             </button>
-            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
+            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
               ← Back
             </Link>
           </div>
@@ -407,7 +407,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/15 backdrop-blur-sm flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="text-white/90 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="text-white font-black text-lg">🌅 Surya Namaskar</span>
         <span className="text-white/80 text-sm font-semibold">
           {slots.filter(Boolean).length} / 12 placed
@@ -422,7 +422,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
         <span className="font-black" style={{ color: timeLeft <= 20 ? "#fca5a5" : "white" }}>
           ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
         </span>
-        <span className="text-white/70 text-xs">Drag poses into the correct numbered step</span>
+        <span className="text-white/90 text-xs">Drag poses into the correct numbered step</span>
       </div>
 
       {/* Sequence preview — bottom-right */}
@@ -457,7 +457,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
 
           {/* Slots — 3 rows of 4 */}
           <div className="flex-shrink-0">
-            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2 text-center">Arrange in order →</p>
+            <p className="text-white/90 text-xs font-bold uppercase tracking-widest mb-2 text-center">Arrange in order →</p>
             <div className="grid grid-cols-4 gap-2">
               {Array(12).fill(null).map((_, i) => {
                 const pose   = slots[i];
@@ -527,7 +527,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
               padding: "4px 0",
             }}
           >
-            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2 text-center">
+            <p className="text-white/90 text-xs font-bold uppercase tracking-widest mb-2 text-center">
               {pool.length > 0 ? "Drag a pose to a step above, or tap a pose then a step" : "All poses placed! Hit Submit ✓"}
             </p>
             <div className="flex gap-2 flex-wrap justify-center">
@@ -561,7 +561,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
             <button
               onClick={() => endGame(slotsRef.current)}
               disabled={!allFilled}
-              className="px-12 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+              className="px-12 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
               Submit Sequence ✓
             </button>

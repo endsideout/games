@@ -448,7 +448,7 @@ export function Quiz({
                     <button
                       key={index}
                       onClick={() => handleAnswer(index)}
-                      className="px-6 py-4 text-xl font-semibold rounded-xl border-2 border-transparent bg-gradient-to-r from-green-400 to-blue-500 text-white hover:from-green-500 hover:to-blue-600 shadow-md hover:shadow-lg transform hover:scale-105 transition-all"
+                      className="px-6 py-4 text-xl font-semibold rounded-xl border-2 border-transparent bg-gradient-to-r from-green-700 to-blue-600 text-white hover:from-green-800 hover:to-blue-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all"
                     >
                       {opt}
                     </button>
@@ -509,7 +509,7 @@ export function Quiz({
       </div>
 
       <div className="mt-6">
-        <a href="/" className="text-white underline font-semibold">
+        <a href="/" className="inline-block px-3 py-1 rounded-lg bg-gray-800 text-white underline font-semibold">
           ← Back to Home
         </a>
       </div>

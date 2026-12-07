@@ -214,7 +214,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           <p>🥦 Vegetables, fruits & proteins = top marks</p>
           <p>⏱️ You have {GAME_DURATION} seconds!</p>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-green-500 to-lime-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-green-700 to-lime-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Build My Plate! 🍽️
         </button>
         <div className="mt-4">
@@ -266,8 +266,8 @@ export function HealthyPlateGame(): React.JSX.Element {
             </div>
           </div>
           <div className="flex gap-3 justify-center pb-4">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-green-500 to-lime-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">Try Again 🔄</button>
-            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-green-700 to-lime-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">Try Again 🔄</button>
+            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
           </div>
         </div>
       </div>

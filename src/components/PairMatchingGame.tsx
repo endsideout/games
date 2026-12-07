@@ -262,7 +262,7 @@ export function PairMatchingGame({
             </div>
             <button
               onClick={onBackToMenu}
-              className="inline-block px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
+              className="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
             >
               🎮 Try Again! 🎮
             </button>
@@ -340,7 +340,7 @@ export function PairMatchingGame({
                 </div>
                 <button
                   onClick={onBackToMenu}
-                  className="inline-block px-6 py-3 bg-gradient-to-r from-green-500 to-blue-500 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
+                  className="inline-block px-6 py-3 bg-gradient-to-r from-green-700 to-blue-600 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
                 >
                   🏠 Play Again! 🏠
                 </button>

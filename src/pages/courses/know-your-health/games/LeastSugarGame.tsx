@@ -191,7 +191,7 @@ export function LeastSugarGame(): React.JSX.Element {
         <Logo size="md" className="mx-auto mb-4" />
         <div className="text-6xl mb-3">🍬🚫</div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Added vs. Natural Sugar 🍃</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Each round asks a <strong className="text-purple-600">different question</strong> about sugar —
           natural, added, eat more, or eat less!
         </p>
@@ -212,7 +212,7 @@ export function LeastSugarGame(): React.JSX.Element {
         </button>
       </div>
       <div className="mt-6">
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -254,7 +254,7 @@ export function LeastSugarGame(): React.JSX.Element {
                 style={{ borderColor: a.correct ? "#22c55e" : "#ef4444" }}>
                 <span className="text-2xl mt-0.5">{a.correct ? "✅" : "❌"}</span>
                 <div className="flex-1 text-sm">
-                  <p className="font-black text-gray-500 text-xs uppercase tracking-wide">{a.round.question}</p>
+                  <p className="font-black text-gray-600 text-xs uppercase tracking-wide">{a.round.question}</p>
                   <p className="font-black text-gray-800 mt-0.5">
                     {a.round.left.emoji} {a.round.left.name} vs {a.round.right.emoji} {a.round.right.name}
                   </p>
@@ -322,7 +322,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/60 backdrop-blur-sm border-b border-white/40 flex-shrink-0">
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
         <span className="font-black text-gray-700">🍃 Added vs. Natural Sugar</span>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-400 rounded-full px-3 py-1">
@@ -373,7 +373,7 @@ export function LeastSugarGame(): React.JSX.Element {
                 {/* Reveal after pick */}
                 {picked && (
                   <div className="mt-4 text-center px-2">
-                    <p className="text-sm font-semibold italic text-gray-500">{food.fact}</p>
+                    <p className="text-sm font-semibold italic text-gray-600">{food.fact}</p>
                     {isCorrect && <p className="text-green-700 font-black text-base mt-2">✅ Correct!</p>}
                     {isWrong   && <p className="text-red-700 font-black text-base mt-2">❌ Not quite!</p>}
                   </div>

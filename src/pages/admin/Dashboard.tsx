@@ -984,7 +984,7 @@ export function AdminDashboard(): React.JSX.Element {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-800">Filters</h2>
-                <p className="mt-1 text-sm text-gray-500">{gameFilterLabel}</p>
+                <p className="mt-1 text-sm text-gray-600">{gameFilterLabel}</p>
               </div>
               <div className="flex flex-wrap items-end gap-4">
                 <div className="relative flex flex-col gap-2">
@@ -1009,7 +1009,7 @@ export function AdminDashboard(): React.JSX.Element {
                     className="flex min-w-56 items-center justify-between gap-3 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-left text-sm text-gray-800 transition-colors hover:bg-gray-50 focus:border-transparent focus:ring-2 focus:ring-purple-500"
                   >
                     <span className="truncate">{gameFilterLabel}</span>
-                    <span className="text-gray-500" aria-hidden="true">
+                    <span className="text-gray-600" aria-hidden="true">
                       {isGameDropdownOpen ? "^" : "v"}
                     </span>
                   </button>
@@ -1024,7 +1024,7 @@ export function AdminDashboard(): React.JSX.Element {
                       <div className="mb-2 flex items-center justify-between gap-3 border-b border-gray-100 pb-2">
                         <div>
                           <p className="text-xs font-semibold text-gray-700">Select games</p>
-                          <p className="text-xs text-gray-500">Course, module, game</p>
+                          <p className="text-xs text-gray-600">Course, module, game</p>
                         </div>
                         {draftSelectedGames.length > 0 && (
                           <button
@@ -1038,7 +1038,7 @@ export function AdminDashboard(): React.JSX.Element {
                       </div>
                       <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
                         {uniqueGames.length === 0 ? (
-                          <span className="block rounded border border-dashed border-gray-300 p-3 text-sm text-gray-500">
+                          <span className="block rounded border border-dashed border-gray-300 p-3 text-sm text-gray-600">
                             No games in current data.
                           </span>
                         ) : (
@@ -1060,7 +1060,7 @@ export function AdminDashboard(): React.JSX.Element {
                                     <span className={`truncate text-sm font-semibold ${courseStyle.accent}`}>
                                       {courseGroup.course}
                                     </span>
-                                    <span className="text-xs text-gray-500">
+                                    <span className="text-xs text-gray-600">
                                       {selectedCourseCount}/{courseGameIds.length}
                                     </span>
                                   </div>
@@ -1094,7 +1094,7 @@ export function AdminDashboard(): React.JSX.Element {
                                             <span className={`truncate rounded border px-2 py-0.5 text-xs font-medium ${courseStyle.badge}`}>
                                               {moduleGroup.module}
                                             </span>
-                                            <span className="text-xs text-gray-500">
+                                            <span className="text-xs text-gray-600">
                                               {selectedModuleCount}/{moduleGameIds.length}
                                             </span>
                                           </div>
@@ -1160,10 +1160,10 @@ export function AdminDashboard(): React.JSX.Element {
                         setIsSchoolDropdownOpen(false);
                       }
                     }}
-                    className="flex min-w-48 items-center justify-between gap-3 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-left text-sm text-gray-800 transition-colors hover:bg-gray-50 focus:border-transparent focus:ring-2 focus:ring-purple-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
+                    className="flex min-w-48 items-center justify-between gap-3 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-left text-sm text-gray-800 transition-colors hover:bg-gray-50 focus:border-transparent focus:ring-2 focus:ring-purple-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-600"
                   >
                     <span className="truncate">{schoolDropdownLabel}</span>
-                    <span className="text-gray-500" aria-hidden="true">
+                    <span className="text-gray-600" aria-hidden="true">
                       {isSchoolDropdownOpen ? "^" : "v"}
                     </span>
                   </button>
@@ -1176,7 +1176,7 @@ export function AdminDashboard(): React.JSX.Element {
                       className="absolute left-0 top-full z-20 mt-2 w-72 rounded-lg border border-gray-200 bg-white p-3 shadow-lg"
                     >
                     <div className="mb-3 flex items-center justify-between gap-3 border-b border-gray-100 pb-2">
-                      <span className="text-xs font-medium text-gray-500">
+                      <span className="text-xs font-medium text-gray-600">
                         Select one or more schools
                       </span>
                       {draftSelectedSchools.length > 0 && (
@@ -1191,7 +1191,7 @@ export function AdminDashboard(): React.JSX.Element {
                     </div>
                     <div className="max-h-64 overflow-y-auto">
                       {uniqueSchools.length === 0 ? (
-                        <span className="block text-sm text-gray-500">
+                        <span className="block text-sm text-gray-600">
                           No schools in current data.
                         </span>
                       ) : (
@@ -1273,7 +1273,7 @@ export function AdminDashboard(): React.JSX.Element {
                     setRecentEventsPage(1);
                   }}
                   disabled={!hasPendingFilterChanges}
-                  className="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+                  className="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
                 >
                   Apply Filters
                 </button>
@@ -1368,13 +1368,13 @@ export function AdminDashboard(): React.JSX.Element {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Game
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Completed
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Avg Score (%)
                   </th>
                 </tr>
@@ -1385,10 +1385,10 @@ export function AdminDashboard(): React.JSX.Element {
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                       {formatGameLabel(gameId)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                       {data.completed}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                       {formatScorePercentage(data.avgScore)}
                     </td>
                   </tr>
@@ -1405,19 +1405,19 @@ export function AdminDashboard(): React.JSX.Element {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     User
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Email
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     School
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Games Completed
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Avg Score (%)
                   </th>
                 </tr>
@@ -1430,16 +1430,16 @@ export function AdminDashboard(): React.JSX.Element {
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         {userData.name || "Anonymous"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {userData.email || "-"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {userData.school || "-"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {userData.gamesCompleted}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {formatScorePercentage(userData.avgScore)}
                       </td>
                     </tr>
@@ -1456,25 +1456,25 @@ export function AdminDashboard(): React.JSX.Element {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-14">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider w-14">
                     #
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Time
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Game
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Event
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     User
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     School
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     Score
                   </th>
                 </tr>
@@ -1488,10 +1488,10 @@ export function AdminDashboard(): React.JSX.Element {
                   const paginatedEvents = stats.recentEvents.slice(start, start + RECENT_EVENTS_PAGE_SIZE);
                   return paginatedEvents.map((event, index) => (
                     <tr key={event.id}>
-                      <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 font-medium">
+                      <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600 font-medium">
                         {start + index + 1}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {new Date(event.timestamp).toLocaleString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
@@ -1508,13 +1508,13 @@ export function AdminDashboard(): React.JSX.Element {
                           {formatEventLabel(event.event)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {event.user.name || event.user.email || "Anonymous"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {event.user.school ?? "-"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {event.score ?? "-"}
                       </td>
                     </tr>
@@ -1556,7 +1556,7 @@ export function AdminDashboard(): React.JSX.Element {
                 </div>
               </div>
             ) : totalEvents > 0 ? (
-              <p className="mt-4 text-sm text-gray-500 border-t border-gray-200 pt-4">
+              <p className="mt-4 text-sm text-gray-600 border-t border-gray-200 pt-4">
                 {totalEvents} event{totalEvents !== 1 ? "s" : ""}
               </p>
             ) : null;

@@ -183,6 +183,12 @@ Tailwind shades that pass on white or light backgrounds:
 | `bg-gray-600 text-white` (disabled) | `bg-gray-400 text-white` |
 | `bg-gray-200 text-gray-700` (disabled) | `bg-gray-300 text-gray-500` |
 
+**Gradients behind white text** (buttons like `bg-gradient-to-r from-… to-…`): *every* colour stop
+must pass, not just the darkest. Use shade 700 for green, emerald, orange, amber, yellow, lime, teal,
+cyan, sky, pink, red and rose, and 600 or darker for blue, purple, violet and indigo. Hover states go
+one shade darker. Automated tools (axe, Lighthouse) **cannot check text on gradients**, so check these
+by hand against the lightest stop.
+
 For hex colours, good dark choices are `#15803d` (green), `#b91c1c` (red), `#c2410c` (orange),
 `#b45309` (amber), `#0369a1` (blue) and `#005d5b` (brand teal). Check anything new with the Chrome
 DevTools contrast picker.

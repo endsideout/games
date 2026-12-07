@@ -50,7 +50,7 @@ export function Home(): React.JSX.Element {
                 Explore comprehensive wellness through our interactive games and learning experiences.
               </p>
               <div className="text-center">
-                <span className="inline-block px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-lg font-bold rounded-full shadow-lg">
+                <span className="inline-block px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-lg font-bold rounded-full shadow-lg">
                   Explore Now →
                 </span>
               </div>
@@ -69,7 +69,7 @@ export function Home(): React.JSX.Element {
                 Discover the building blocks of a healthy life through fun, interactive games and learning experiences.
               </p>
               <div className="text-center">
-                <span className="inline-block px-6 py-3 bg-gradient-to-r from-green-500 to-teal-600 text-white text-lg font-bold rounded-full shadow-lg">
+                <span className="inline-block px-6 py-3 bg-gradient-to-r from-green-700 to-teal-700 text-white text-lg font-bold rounded-full shadow-lg">
                   Explore Now →
                 </span>
               </div>
@@ -81,7 +81,7 @@ export function Home(): React.JSX.Element {
               <h2 className="text-3xl font-bold mb-4 text-gray-600">
                 Coming Soon
               </h2>
-              <p className="text-lg text-gray-500 mb-6">
+              <p className="text-lg text-gray-600 mb-6">
                 More wellness dimensions and interactive experiences coming your way!
               </p>
               <div className="text-center">

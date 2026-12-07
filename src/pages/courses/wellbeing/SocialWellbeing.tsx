@@ -13,7 +13,7 @@ export function SocialWellbeing(): React.JSX.Element {
       color: "from-pink-50 to-purple-50",
       borderColor: "border-pink-300",
       textColor: "text-pink-800",
-      buttonColor: "from-pink-500 to-purple-600",
+      buttonColor: "from-pink-700 to-purple-600",
       route: "/principle-of-relationship-pair-matching-game"
     },
     {
@@ -24,7 +24,7 @@ export function SocialWellbeing(): React.JSX.Element {
       color: "from-purple-50 to-pink-50",
       borderColor: "border-purple-300",
       textColor: "text-purple-800",
-      buttonColor: "from-purple-500 to-pink-600",
+      buttonColor: "from-purple-600 to-pink-700",
       route: "/challenge-quiz"
     }
   ];
@@ -49,7 +49,7 @@ export function SocialWellbeing(): React.JSX.Element {
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-pink-300 inline-block">
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
-              <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-purple-600">
+              <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-700 to-purple-600">
                 Social Wellbeing Games
               </h1>
             </div>
@@ -97,13 +97,13 @@ export function SocialWellbeing(): React.JSX.Element {
         <div className="text-center mt-12 space-x-4">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to 3D Wellness
           </Link>
           <Link
             to="/"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             🏠 Back to Home
           </Link>

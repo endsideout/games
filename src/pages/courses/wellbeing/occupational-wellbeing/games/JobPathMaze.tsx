@@ -315,7 +315,7 @@ export function JobPathMaze(): React.JSX.Element {
             <div className="font-bold">60s / Step</div>
           </div>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Start Journey! 🚀
         </button>
         <div className="mt-4">
@@ -340,12 +340,12 @@ export function JobPathMaze(): React.JSX.Element {
         {jobIndex + 1 < totalJobs ? (
           <>
             <p className="text-gray-600 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
-            <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
               Next Job! →
             </button>
           </>
         ) : (
-          <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+          <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
             See Final Score! 🏁
           </button>
         )}
@@ -375,10 +375,10 @@ export function JobPathMaze(): React.JSX.Element {
             {pct >= 80 ? "Amazing! You're ready for any career!" : pct >= 50 ? "Great effort! Keep exploring careers!" : "Keep learning — every expert started somewhere!"}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
               Play Again 🔄
             </button>
-            <Link to="/occupational-wellbeing" className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
+            <Link to="/occupational-wellbeing" className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
               ← Back
             </Link>
           </div>

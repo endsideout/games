@@ -271,7 +271,7 @@ export function StudyHabitsGame(): React.JSX.Element {
           <p>🤏 Click &amp; drag from a habit to Good or Bad</p>
           <p>✅ Match all 6 before time runs out!</p>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Let's Study! 📖
         </button>
         <div className="mt-4">
@@ -293,12 +293,12 @@ export function StudyHabitsGame(): React.JSX.Element {
             <div className="inline-block bg-indigo-100 border-2 border-indigo-300 rounded-xl px-6 py-2 mb-4">
               <span className="text-indigo-800 font-bold text-xl">Score: {score} / {habits.length}</span>
             </div>
-            <p className="text-gray-500 mb-6">
+            <p className="text-gray-600 mb-6">
               {pct === 100 ? "Perfect match! You're a study pro!" : pct >= 70 ? "Great job! Keep practising!" : "Keep learning — you'll get it!"}
             </p>
             <div className="flex gap-3 justify-center flex-wrap">
-              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-lg font-black rounded-full shadow-lg hover:scale-105 transition-transform">Play Again 🔄</button>
-              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
+              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-lg font-black rounded-full shadow-lg hover:scale-105 transition-transform">Play Again 🔄</button>
+              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
             </div>
           </div>
           <div className="bg-white/90 rounded-3xl border-4 border-indigo-200 p-6 shadow-xl">
@@ -523,7 +523,7 @@ export function StudyHabitsGame(): React.JSX.Element {
       {/* Submit button */}
       {connectedCount === 6 && !submitted && (
         <div className="text-center py-3 flex-shrink-0">
-          <button onClick={() => endGame(connections, timeLeft)} className="px-12 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform">
+          <button onClick={() => endGame(connections, timeLeft)} className="px-12 py-4 bg-gradient-to-r from-yellow-700 to-orange-700 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform">
             Check Answers! ✅
           </button>
         </div>

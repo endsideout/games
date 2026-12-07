@@ -12,7 +12,7 @@ export function KnowYourHealthModule6(): React.JSX.Element {
       color: "from-violet-50 to-purple-50",
       borderColor: "border-violet-400",
       textColor: "text-violet-900",
-      buttonColor: "from-violet-500 to-purple-600",
+      buttonColor: "from-violet-600 to-purple-600",
       route: "/habit-guard-game",
     },
   ];
@@ -20,7 +20,7 @@ export function KnowYourHealthModule6(): React.JSX.Element {
   return (
     <div
       className="min-h-screen py-8"
-      style={{ background: "linear-gradient(135deg, #3b0764 0%, #6d28d9 40%, #a78bfa 100%)" }}
+      style={{ background: "linear-gradient(135deg, #3b0764 0%, #6d28d9 40%, #7c3aed 100%)" }}
     >
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center mb-10">

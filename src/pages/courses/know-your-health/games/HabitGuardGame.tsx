@@ -468,18 +468,18 @@ export function HabitGuardGame(): React.JSX.Element {
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <p className="text-gray-500 text-sm font-semibold">Choose your grade:</p>
+            <p className="text-gray-600 text-sm font-semibold">Choose your grade:</p>
             <button
               onClick={() => startGame("prek")}
               className="w-full py-4 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
-              style={{ background: "linear-gradient(135deg, #f97316, #fbbf24)" }}
+              style={{ background: "linear-gradient(135deg, #c2410c, #b45309)" }}
             >
               🌟 PreK – 2nd Grade
             </button>
             <button
               onClick={() => startGame("older")}
               className="w-full py-4 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
-              style={{ background: "linear-gradient(135deg, #7c3aed, #0ea5e9)" }}
+              style={{ background: "linear-gradient(135deg, #6d28d9, #0369a1)" }}
             >
               🚀 3rd – 8th Grade
             </button>
@@ -516,15 +516,15 @@ export function HabitGuardGame(): React.JSX.Element {
           <div className="flex justify-center gap-6 mb-6 mt-3">
             <div className="text-center">
               <div className="text-3xl font-black text-green-700">{score}</div>
-              <div className="text-xs text-gray-500 font-semibold">pts</div>
+              <div className="text-xs text-gray-600 font-semibold">pts</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-black text-blue-600">{goodCollected}/{goodTotal}</div>
-              <div className="text-xs text-gray-500 font-semibold">good habits</div>
+              <div className="text-xs text-gray-600 font-semibold">good habits</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-black text-red-700">{pimpleCount}</div>
-              <div className="text-xs text-gray-500 font-semibold">pimples</div>
+              <div className="text-xs text-gray-600 font-semibold">pimples</div>
             </div>
           </div>
           <div className="flex flex-col gap-3">

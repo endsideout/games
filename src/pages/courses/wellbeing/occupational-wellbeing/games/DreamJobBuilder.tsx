@@ -184,7 +184,7 @@ export function DreamJobBuilder(): React.JSX.Element {
             <div className="text-2xl">🎯</div><div className="font-bold">Top 3 matches</div>
           </div>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Build My Dream Job! 🚀
         </button>
         <div className="mt-4">
@@ -222,7 +222,7 @@ export function DreamJobBuilder(): React.JSX.Element {
               <div key={i} className="rounded-2xl shadow-xl border-3 p-5 text-center" style={{ background: c.bg, border: `3px solid ${c.color}` }}>
                 <div className="text-5xl mb-2">{c.emoji}</div>
                 <div className="font-black text-lg" style={{ color: c.color }}>{c.title}</div>
-                <div className="text-xs text-gray-500 mt-1">{i === 0 ? "🥈 2nd Match" : "🥉 3rd Match"}</div>
+                <div className="text-xs text-gray-600 mt-1">{i === 0 ? "🥈 2nd Match" : "🥉 3rd Match"}</div>
               </div>
             ))}
           </div>
@@ -236,10 +236,10 @@ export function DreamJobBuilder(): React.JSX.Element {
           </div>
 
           <div className="flex gap-3 justify-center pb-4">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
               Try Again 🔄
             </button>
-            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
+            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
               ← Back
             </Link>
           </div>

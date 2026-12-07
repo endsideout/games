@@ -449,7 +449,7 @@ export function BrainHealthGame(): React.JSX.Element {
           <FlameManCharacter state="idle" flameLevel={2} />
         </div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Help Flame-man! 🦸</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Flame-man needs YOUR help making smart choices for his{" "}
           <strong className="text-blue-600">brain health</strong>!
           Each correct answer lights up his ring — can you fill them all?
@@ -470,7 +470,7 @@ export function BrainHealthGame(): React.JSX.Element {
           Help Flame-man! 🔥
         </button>
         <div className="mt-5">
-          <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+          <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
             {backLabel}
           </Link>
         </div>
@@ -529,7 +529,7 @@ export function BrainHealthGame(): React.JSX.Element {
                 style={{ borderColor: a.correct ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.correct ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.scenario.situation}</p>
+                  <p className="text-xs text-gray-600 font-bold">{a.scenario.situation}</p>
                   <p className="text-xs italic mt-1" style={{ color: a.correct ? "#16a34a" : "#dc2626" }}>
                     {a.scenario.explanation}
                   </p>

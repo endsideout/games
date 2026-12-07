@@ -238,7 +238,7 @@ export function EcoFixItGame(): React.JSX.Element {
           <div className="bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border-4 border-green-400">
             <div className="flex items-center justify-center gap-4 mb-6">
               <Logo size="md" />
-              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
                 Eco Sort Challenge
               </h1>
             </div>
@@ -296,14 +296,14 @@ export function EcoFixItGame(): React.JSX.Element {
             <div className="flex flex-col gap-4">
               <button
                 onClick={startGame}
-                className="px-12 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-12 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 Start Sorting! 🌱
               </button>
 
               <Link
                 to={backTo}
-                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-center"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-center"
               >
                 ← Back to Environmental Wellbeing
               </Link>
@@ -355,7 +355,7 @@ export function EcoFixItGame(): React.JSX.Element {
           <div className="bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border-4 border-yellow-400">
             <div className="text-center">
               <p className="text-7xl mb-4">{emoji}</p>
-              <h2 className="text-4xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+              <h2 className="text-4xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
                 {message}
               </h2>
 
@@ -392,19 +392,19 @@ export function EcoFixItGame(): React.JSX.Element {
               <div className="flex flex-col gap-3">
                 <button
                   onClick={restartGame}
-                  className="px-10 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="px-10 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                 >
                   🔄 Play Again
                 </button>
                 <button
                   onClick={backToMenu}
-                  className="px-10 py-4 bg-gradient-to-r from-blue-500 to-cyan-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="px-10 py-4 bg-gradient-to-r from-blue-600 to-cyan-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                 >
                   📋 Back to Menu
                 </button>
                 <Link
                   to={backTo}
-                  className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                 >
                   ← Back to Environmental Wellbeing
                 </Link>
@@ -592,7 +592,7 @@ export function EcoFixItGame(): React.JSX.Element {
         <div className="text-center mt-6">
           <button
             onClick={backToMenu}
-            className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Menu
           </button>

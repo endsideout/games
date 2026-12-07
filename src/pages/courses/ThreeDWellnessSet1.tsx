@@ -14,7 +14,7 @@ export const TDW_SET1_GAMES = [
     color: "from-pink-50 to-purple-50",
     border: "border-pink-300",
     text: "text-pink-800",
-    btnBg: "linear-gradient(135deg, #ec4899, #a855f7)",
+    btnBg: "linear-gradient(135deg, #be185d, #7e22ce)",
   },
   {
     number: 2,
@@ -38,7 +38,7 @@ export const TDW_SET1_GAMES = [
     color: "from-green-50 to-teal-50",
     border: "border-green-300",
     text: "text-green-800",
-    btnBg: "linear-gradient(135deg, #16a34a, #0d9488)",
+    btnBg: "linear-gradient(135deg, #15803d, #0f766e)",
   },
   {
     number: 4,
@@ -50,7 +50,7 @@ export const TDW_SET1_GAMES = [
     color: "from-yellow-50 to-orange-50",
     border: "border-yellow-300",
     text: "text-yellow-800",
-    btnBg: "linear-gradient(135deg, #d97706, #ea580c)",
+    btnBg: "linear-gradient(135deg, #b45309, #c2410c)",
   },
   {
     number: 5,
@@ -62,7 +62,7 @@ export const TDW_SET1_GAMES = [
     color: "from-blue-50 to-cyan-50",
     border: "border-blue-300",
     text: "text-blue-800",
-    btnBg: "linear-gradient(135deg, #2563eb, #0891b2)",
+    btnBg: "linear-gradient(135deg, #2563eb, #0e7490)",
   },
   {
     number: 6,
@@ -86,7 +86,7 @@ export const TDW_SET1_GAMES = [
     color: "from-red-50 to-pink-50",
     border: "border-red-300",
     text: "text-red-800",
-    btnBg: "linear-gradient(135deg, #dc2626, #db2777)",
+    btnBg: "linear-gradient(135deg, #b91c1c, #be185d)",
   },
   {
     number: 8,
@@ -98,7 +98,7 @@ export const TDW_SET1_GAMES = [
     color: "from-violet-50 to-purple-50",
     border: "border-violet-300",
     text: "text-violet-800",
-    btnBg: "linear-gradient(135deg, #7c3aed, #a855f7)",
+    btnBg: "linear-gradient(135deg, #7c3aed, #7e22ce)",
   },
 ];
 
@@ -118,7 +118,7 @@ export function ThreeDWellnessSet1(): React.JSX.Element {
             <Logo size="md" className="mx-auto mb-3" />
             <div className="text-5xl mb-2">🌟</div>
             <h1 className="text-4xl font-black text-gray-800 mb-1">Set 1</h1>
-            <p className="text-gray-500 text-sm">One game from each wellness dimension!</p>
+            <p className="text-gray-600 text-sm">One game from each wellness dimension!</p>
             <div className="flex justify-center gap-4 mt-4">
               <div className="bg-blue-50 border-2 border-blue-200 rounded-xl px-4 py-2">
                 <span className="text-blue-700 font-black text-sm">{TDW_SET1_GAMES.length} Games</span>
@@ -141,7 +141,7 @@ export function ThreeDWellnessSet1(): React.JSX.Element {
               {/* Number badge */}
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black text-sm shadow mb-3 self-start"
-                style={{ background: "linear-gradient(135deg, #6366f1, #a855f7)" }}
+                style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce)" }}
               >
                 {game.number}
               </div>
@@ -176,12 +176,12 @@ export function ThreeDWellnessSet1(): React.JSX.Element {
           <Link
             to={`${TDW_SET1_GAMES[0].route}${TDW_SET1_BACK_PARAM}`}
             className="inline-block px-10 py-5 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform"
-            style={{ background: "linear-gradient(135deg, #6366f1, #a855f7, #ec4899)" }}
+            style={{ background: "linear-gradient(135deg, #4f46e5, #7e22ce, #be185d)" }}
           >
             ▶ Play All in Order
           </Link>
           <div>
-            <Link to="/3d-wellness" className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+            <Link to="/3d-wellness" className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
               ← Back to 3D Wellness
             </Link>
           </div>

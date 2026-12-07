@@ -425,7 +425,7 @@ export function FinishRaceGame(): React.JSX.Element {
         </div>
 
         <h1 className="text-3xl font-black text-gray-800 mb-2">Finish the Race! 🏁</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Answer questions about{" "}
           <strong className="text-cyan-600">physical activity</strong> to move your
           runner down the track — finish first to win!
@@ -437,7 +437,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <button
             onClick={() => startGame("prek")}
             className="flex-1 py-4 rounded-2xl font-black text-white text-base shadow-lg hover:scale-105 transition-transform border-4 border-green-400"
-            style={{ background: "linear-gradient(135deg, #16a34a, #22c55e)" }}
+            style={{ background: "linear-gradient(135deg, #166534, #15803d)" }}
           >
             🌱 PreK – 2nd<br/>
             <span className="text-xs font-semibold opacity-80">3 questions</span>
@@ -445,14 +445,14 @@ export function FinishRaceGame(): React.JSX.Element {
           <button
             onClick={() => startGame("grade3")}
             className="flex-1 py-4 rounded-2xl font-black text-white text-base shadow-lg hover:scale-105 transition-transform border-4 border-cyan-400"
-            style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}
+            style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}
           >
             🚀 3rd – 8th<br/>
             <span className="text-xs font-semibold opacity-80">5 questions</span>
           </button>
         </div>
 
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -499,7 +499,7 @@ export function FinishRaceGame(): React.JSX.Element {
                 style={{ borderColor: a.ok ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.ok ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.q.question}</p>
+                  <p className="text-xs text-gray-600 font-bold">{a.q.question}</p>
                   <p className="text-xs italic mt-1" style={{ color: a.ok ? "#16a34a" : "#dc2626" }}>
                     {a.q.explanation}
                   </p>
@@ -512,7 +512,7 @@ export function FinishRaceGame(): React.JSX.Element {
             <button
               onClick={() => setPhase("start")}
               className="px-6 py-3 rounded-full font-black text-white shadow hover:scale-105 transition-transform text-sm"
-              style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}>
+              style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}>
               Play Again 🔄
             </button>
             <Link to={backTo}

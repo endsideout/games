@@ -232,7 +232,7 @@ export function FruitVegetableGame(): React.JSX.Element {
         <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-12 max-w-2xl text-center">
           <Logo size="md" className="mx-auto mb-4" />
           <div className="text-8xl mb-6">🍎🥕</div>
-          <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-green-600 to-orange-600 bg-clip-text text-transparent">
+          <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-green-700 to-orange-700 bg-clip-text text-transparent">
             Fruit & Vegetable Matching Game
           </h1>
           <p className="text-xl text-gray-700 mb-8">
@@ -242,7 +242,7 @@ export function FruitVegetableGame(): React.JSX.Element {
           </p>
           <button
             onClick={startGame}
-            className="px-12 py-4 bg-gradient-to-r from-green-500 to-orange-500 text-white text-2xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-12 py-4 bg-gradient-to-r from-green-700 to-orange-700 text-white text-2xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             🎮 Start Game! 🎮
           </button>
@@ -274,13 +274,13 @@ export function FruitVegetableGame(): React.JSX.Element {
           <div className="flex gap-4 justify-center">
             <button
               onClick={restartGame}
-              className="px-8 py-4 bg-gradient-to-r from-green-500 to-blue-500 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+              className="px-8 py-4 bg-gradient-to-r from-green-700 to-blue-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
             >
               🔄 Play Again
             </button>
             <button
               onClick={backToMenu}
-              className="px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+              className="px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
             >
               🏠 Back to Menu
             </button>

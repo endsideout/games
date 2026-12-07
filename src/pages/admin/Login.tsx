@@ -120,7 +120,7 @@ export function AdminLogin(): React.JSX.Element {
           <button
             type="submit"
             disabled={loading || googleLoading}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-4 rounded-lg hover:from-purple-600 hover:to-pink-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
+            className="w-full bg-gradient-to-r from-purple-600 to-pink-700 text-white font-bold py-3 px-4 rounded-lg hover:from-purple-700 hover:to-pink-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -132,7 +132,7 @@ export function AdminLogin(): React.JSX.Element {
               <div className="w-full border-t border-gray-300"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
+              <span className="px-2 bg-white text-gray-600">Or continue with</span>
             </div>
           </div>
 
