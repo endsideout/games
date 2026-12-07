@@ -42,7 +42,7 @@ const META = {
     "announcements for game feedback. Ratings below have been revised to match, and some earlier " +
     "Supports ratings have been lowered where they had not been verified. A manual screen-reader " +
     "and tablet review is still to be completed. EndsideOut now targets WCAG 2.1 Level AA conformance, " +
-    "the standard named in the ADA Title II rule for state and local government, by December 20, 2026. " +
+    "the standard named in the ADA Title II rule for state and local government, by December 15, 2026. " +
     "This document will be updated as each phase is completed.",
 };
 
@@ -855,7 +855,7 @@ export function VPATReport(): React.JSX.Element {
           </h2>
           <p style={{ fontFamily: "sans-serif", fontSize: "0.88rem", color: "#374151", marginBottom: "0.75rem" }}>
             The following table shows remediation work completed since the May 2026 report and the work that
-            remains. Remaining work targets WCAG 2.1 Level AA conformance by December 20, 2026.
+            remains. Remaining work targets WCAG 2.1 Level AA conformance by December 15, 2026.
           </p>
           <table style={{ borderCollapse: "collapse", fontSize: "0.83rem", width: "100%", border: "1px solid #c9cdd4" }}>
             <thead>
@@ -930,31 +930,31 @@ export function VPATReport(): React.JSX.Element {
                   "Phase 3",
                   "1.2.1",
                   "Check that every instruction clip matches the text shown in the helper's speech bubble word for word, and correct any that differ.",
-                  "December 15, 2026",
+                  "December 13, 2026",
                 ],
                 [
                   "Phase 3",
                   "1.4.4, 1.4.12",
                   "Test layouts at 200% zoom and with increased text spacing, and fix anything found.",
-                  "December 15, 2026",
+                  "December 13, 2026",
                 ],
                 [
                   "Phase 3",
                   "All criteria marked Partially Supports",
                   "Manual review with VoiceOver, NVDA and an iPad: full keyboard-only and tap-only play-through of every game, with fixes for anything found.",
-                  "December 17, 2026",
+                  "December 13, 2026",
                 ],
                 [
                   "Phase 3",
                   "1.4.11, 2.5.3, 1.3.5, 2.4.5",
                   "Check component borders for 3:1 contrast, match accessible names to visible labels, add autocomplete to profile fields, and add a second way to find games.",
-                  "December 18, 2026",
+                  "December 14, 2026",
                 ],
                 [
                   "Review",
                   "All",
                   "Updated Accessibility Conformance Report published after re-testing.",
-                  "December 20, 2026",
+                  "December 15, 2026",
                 ],
               ] as [string, string, string, string][]).map(([phase, criterion, work, date], i) => (
                 <tr key={i} style={{ background: i % 2 === 0 ? "white" : "#f4f6f8", borderBottom: "1px solid #e2e5e9" }}>
