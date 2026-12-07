@@ -5,6 +5,7 @@ import { Logo } from "./Logo";
 import { useA11yPrefs } from "../lib/a11yPrefs";
 import { announce } from "../lib/announce";
 import { pressable } from "../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../lib/lowTime";
 
 // Utility to shuffle array
 function shuffleArray(array: string[]): Card[] {
@@ -33,6 +34,7 @@ export function PairMatchingGame({
   const [completed, setCompleted] = useState(false);
   const [moves, setMoves] = useState(0);
   const [timeLeft, setTimeLeft] = useState(gameConfig.time);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
@@ -172,7 +174,7 @@ export function PairMatchingGame({
                   timeLeft <= 10 ? "text-red-700 animate-pulse" : "text-blue-800"
                 }`}
               >
-                {noTimeLimit ? "No limit" : `${timeLeft}s`}
+                {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
               </div>
             </div>
             <div className="text-center bg-white bg-opacity-70 rounded-xl p-2 border border-green-200 shadow-md">

@@ -15,6 +15,7 @@ import {
   PlayerInfoForm,
   VPATReport,
   ContentRegistry,
+  AllGames,
   ThreeDWellness,
   ThreeDWellnessSet1,
   KnowYourHealth,
@@ -87,6 +88,7 @@ export default function App(): React.JSX.Element {
         <Route path="/player-info" element={<PlayerInfoForm />} />
         <Route path="/accessibility" element={<VPATReport />} />
         <Route path="/game-content" element={<ContentRegistry />} />
+        <Route path="/all-games" element={<AllGames />} />
         <Route path="/3d-wellness" element={<ThreeDWellness />} />
         <Route path="/3d-wellness/set-1" element={<ThreeDWellnessSet1 />} />
         <Route path="/know-your-health" element={<KnowYourHealth />} />

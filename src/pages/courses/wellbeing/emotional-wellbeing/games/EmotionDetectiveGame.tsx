@@ -20,6 +20,7 @@ import benNoiseImg from "../../../../../assets/images/games/emotinalwellbeingsce
 import davidLunchImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/David's friend shared their lunch with him when he forgot his.webp";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 interface Scenario {
   id: number;
@@ -172,6 +173,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
   const [gameComplete, setGameComplete] = useState(false);
   const [showMenu, setShowMenu] = useState(true);
   const [timeLeft, setTimeLeft] = useState(15);
+  useLowTimeWarning(timeLeft, 5);
   const { noTimeLimit } = useA11yPrefs();
 
   const currentScenario = scenarios[currentScenarioIndex];
@@ -551,7 +553,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                   timeLeft <= 5 ? "text-red-800" : "text-orange-800"
                 }`}
               >
-                ⏰ {noTimeLimit ? "No limit" : `${timeLeft}s`}
+                ⏰ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 5)}
               </div>
             </div>
             <div className="bg-white bg-opacity-90 rounded-xl p-2 border-2 border-pink-300 shadow-lg">

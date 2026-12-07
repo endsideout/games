@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
 import { speak as speakShared, stopVoice, getPreferredVoice } from "../../../../../lib/audio";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "job-path-maze";
 const LIVES = 3;
@@ -134,6 +135,7 @@ export function JobPathMaze(): React.JSX.Element {
   const [checkpoint,     setCheckpoint]     = useState(0);
   const [lives,          setLives]          = useState(LIVES);
   const [timeLeft,       setTimeLeft]       = useState(SECONDS_PER_JOB);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [answerState,    setAnswerState]    = useState<AnswerState>("idle");
   const [chosenOption,   setChosenOption]   = useState<number | null>(null);
@@ -287,8 +289,8 @@ export function JobPathMaze(): React.JSX.Element {
     }
   }
 
-  const bgStyle = { background: "linear-gradient(135deg, #f97316 0%, #ea580c 30%, #c2410c 70%, #9a3412 100%)" };
-  const timerColor = timeLeft > 30 ? "#22c55e" : timeLeft > 10 ? "#f59e0b" : "#ef4444";
+  const bgStyle = { background: "linear-gradient(135deg, #c2410c 0%, #b23a0e 40%, #9a3412 100%)" };
+  const timerColor = timeLeft > 30 ? "#bbf7d0" : timeLeft > 10 ? "#fde68a" : "#fecaca";
   const progressPct = totalJobs > 0 ? ((jobIndex + (phase === "finished" ? 1 : 0)) / totalJobs) * 100 : 0;
 
   /* ── MENU ── */
@@ -404,8 +406,8 @@ export function JobPathMaze(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-sm font-semibold">Job {jobIndex + 1} / {totalJobs}</span>
-          <div className="font-black text-xl px-4 py-1 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
-            ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
+          <div className="font-black text-xl px-4 py-1 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.45)" }}>
+            ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -521,12 +523,12 @@ export function JobPathMaze(): React.JSX.Element {
             {cp.options.map((opt, i) => {
               const isChosen  = chosenOption === i;
               const isCorrect = i === cp.correct;
-              let bg = "rgba(255,255,255,0.88)";
+              let bg = "rgba(255,255,255,0.95)";
               let border = "rgba(255,255,255,0.4)";
               let textColor = "#1f2937";
-              if (answerState === "correct" && isChosen) { bg = "rgba(34,197,94,0.2)"; border = "#22c55e"; textColor = "#15803d"; }
-              if (answerState === "wrong" && isChosen)   { bg = "rgba(239,68,68,0.2)"; border = "#ef4444"; textColor = "#b91c1c"; }
-              if (answerState === "wrong" && isCorrect)  { bg = "rgba(34,197,94,0.15)"; border = "#22c55e"; textColor = "#15803d"; }
+              if (answerState === "correct" && isChosen) { bg = "#dcfce7"; border = "#15803d"; textColor = "#14532d"; }
+              if (answerState === "wrong" && isChosen)   { bg = "#fee2e2"; border = "#b91c1c"; textColor = "#7f1d1d"; }
+              if (answerState === "wrong" && isCorrect)  { bg = "#dcfce7"; border = "#15803d"; textColor = "#14532d"; }
 
               return (
                 <button

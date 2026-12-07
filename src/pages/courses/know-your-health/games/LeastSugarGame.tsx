@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "least-sugar-game";
 const GAME_DURATION  = 120; // 2 minutes
@@ -91,6 +92,7 @@ export function LeastSugarGame(): React.JSX.Element {
   const [answers,     setAnswers]     = useState<Answer[]>([]);
   const [score,       setScore]       = useState(0);
   const [timeLeft,    setTimeLeft]    = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 20);
   const { noTimeLimit } = useA11yPrefs();
   const [picked,      setPicked]      = useState<"left" | "right" | null>(null); // chosen this round
 
@@ -206,7 +208,7 @@ export function LeastSugarGame(): React.JSX.Element {
         <button
           onClick={startGame}
           className="w-full py-5 rounded-2xl font-black text-white text-xl shadow-lg hover:scale-105 transition-transform"
-          style={{ background: "linear-gradient(135deg, #a855f7, #ec4899)" }}
+          style={{ background: "linear-gradient(135deg, #7e22ce, #be185d)" }}
         >
           Let's Go! 🚀
         </button>
@@ -234,7 +236,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
           <div className="flex justify-center gap-4 mb-6">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-yellow-600">{score}</div>
+              <div className="text-2xl font-black text-yellow-800">{score}</div>
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
@@ -259,7 +261,7 @@ export function LeastSugarGame(): React.JSX.Element {
                     {a.round.left.emoji} {a.round.left.name} vs {a.round.right.emoji} {a.round.right.name}
                   </p>
                   <p className="text-xs mt-1 italic"
-                    style={{ color: a.correct ? "#16a34a" : "#dc2626" }}>
+                    style={{ color: a.correct ? "#15803d" : "#b91c1c" }}>
                     {a.round.explanation}
                   </p>
                 </div>
@@ -270,7 +272,7 @@ export function LeastSugarGame(): React.JSX.Element {
           <div className="flex gap-3 justify-center">
             <button onClick={startGame}
               className="px-6 py-3 rounded-full font-black text-white shadow hover:scale-105 transition-transform text-sm"
-              style={{ background: "linear-gradient(135deg, #a855f7, #ec4899)" }}>
+              style={{ background: "linear-gradient(135deg, #7e22ce, #be185d)" }}>
               Play Again 🔄
             </button>
             <Link to={backTo}
@@ -332,7 +334,7 @@ export function LeastSugarGame(): React.JSX.Element {
           <div className="flex items-center gap-1 rounded-full px-3 py-1 border-2"
             style={{ background: timerBg, borderColor: timerBorder }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 20)}</span>
           </div>
         </div>
       </div>

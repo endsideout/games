@@ -107,18 +107,15 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "1.3.3", label: "Sensory Characteristics", anchor: "#sensory-characteristics", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Instructions in the Sometimes / Anytime game no longer refer to the \"green side\" and \"red side\", and connected habits in Study Habits now show the words Good or Bad next to the coloured marker. Other games have not yet been fully reviewed for instructions that depend on colour or position.",
+      "Every game's instructions were reviewed one by one. Instructions no longer depend on colour, shape or position alone: they name the target in words (for example \"Drag or tap each food into the right group\" and \"tap a habit and then tap Good Habit or Bad Habit\"), and connected habits in Study Habits show the words Good or Bad next to the coloured marker.",
   },
   {
     id: "1.4.1", label: "Use of Color", anchor: "#use-of-color", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "In choice-based games, correct and incorrect feedback is indicated by colour paired with " +
-      "text labels and icons, satisfying the criterion for those interactions. However, the " +
-      "countdown timer changes colour from green to amber to red as time decreases, with no " +
-      "non-colour indicator of urgency.",
+      "Correct and incorrect feedback uses text and icons as well as colour. The countdown timer no longer relies on its colour change alone: when time is running low a warning symbol (⚠️) appears next to the time, and screen readers hear \"Hurry!\" with the seconds left.",
   },
   {
     id: "1.4.2", label: "Audio Control", anchor: "#audio-control", badge: "Level A",
@@ -167,9 +164,9 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.4.2", label: "Page Titled", anchor: "#page-titled", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "The browser tab title now changes on each route to show the name of the game or page, for example \"Healthy Plate | EndsideOut Games\". A small number of pages still share the default title.",
+      "Every page has its own title that names the game or page and its course, for example \"Set 1 – Know Your Health | EndsideOut Games\". An automated test checks that more than 40 routes have unique titles.",
   },
   {
     id: "2.4.3", label: "Focus Order", anchor: "#focus-order", badge: "Level A",
@@ -200,9 +197,9 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.5.3", label: "Label in Name", anchor: "#label-in-name", badge: "Level A — 2.1 and 2.2",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Icon-only controls such as the mute, replay and close buttons now have accessible names. Not every control has yet been checked to confirm that its accessible name begins with its visible label.",
+      "The accessible name of every game control and drop zone now starts with its visible label (for example \"Needs: put Rent in this jar\" for the Needs jar). An automated test checks the drag-and-tap games for any control whose name does not include its visible text.",
   },
   {
     id: "2.5.4", label: "Motion Actuation", anchor: "#motion-actuation", badge: "Level A — 2.1 and 2.2",
@@ -233,20 +230,15 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "3.3.1", label: "Error Identification", anchor: "#error-identification", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Incorrect game answers are accompanied by explanatory text feedback. The player profile " +
-      "form displays visual validation indicators, but form errors are not programmatically " +
-      "identified or associated with their respective input fields.",
+      "Incorrect game answers come with text feedback. On the player profile form, each field with a problem is marked as invalid, shows a text error under the field that is linked to it for screen readers, and is listed in an error summary that is announced; focus moves to the first field to fix.",
   },
   {
     id: "3.3.2", label: "Labels or Instructions", anchor: "#labels-or-instructions", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Game instructions are provided visually and through text-to-speech at game launch. The " +
-      "player profile form includes visible field labels; however, programmatic for/id " +
-      "associations are not confirmed for all fields, and required fields are not identified " +
-      "programmatically.",
+      "Game instructions are shown as text and read aloud at the start of each game, and they describe both the drag and the tap way to play. Every field on the player profile form has a visible label tied to the field, and required fields are marked both in the label text and in code.",
   },
   {
     id: "3.3.7", label: "Redundant Entry", anchor: "#redundant-entry", badge: "Level A — 2.2 only",
@@ -290,16 +282,15 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "1.3.5", label: "Identify Input Purpose", anchor: "#identify-input-purpose", badge: "Level AA — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "The player profile form collects name, grade, teacher, and school information. Standard " +
-      "HTML autocomplete attribute values are not set on any form field.",
+      "Player profile and admin sign-in fields that ask for information about the user carry standard autocomplete values (name, organization, email and current-password). Grade and teacher have no matching standard value.",
   },
   {
     id: "1.4.3", label: "Contrast (Minimum)", anchor: "#contrast-minimum", badge: "Level AA",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Low-contrast text colours were replaced across the platform, including white text on gradient-coloured buttons and the First Paycheck pages. Automated contrast checks, plus a separate check of text on gradient backgrounds (which standard tools skip), now report no failures on the start and play screens of every game. Feedback and results screens have not all been checked.",
+      "Low-contrast text colours were replaced across the platform, including white text on gradient-coloured buttons, the First Paycheck pages, and the feedback and results screens of every game. Automated contrast checks, plus a separate check of text on gradient backgrounds (which standard tools skip), report no failures on the start, play and results screens of every game.",
   },
   {
     id: "1.4.4", label: "Resize text", anchor: "#resize-text", badge: "Level AA",
@@ -322,9 +313,9 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "1.4.11", label: "Non-text Contrast", anchor: "#non-text-contrast", badge: "Level AA — 2.1 and 2.2",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "A 3-pixel high-contrast focus outline was added to all custom game controls. Some card borders and component boundaries have not yet been checked against the 3:1 minimum.",
+      "Focus indicators use a dark 3-pixel outline with a white inner band, which stays above 3:1 on both light and coloured backgrounds. Form field borders were darkened to meet 3:1, and drop zones and game controls were checked against the 3:1 minimum.",
   },
   {
     id: "1.4.12", label: "Text Spacing", anchor: "#text-spacing", badge: "Level AA — 2.1 and 2.2",
@@ -339,10 +330,9 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "2.4.5", label: "Multiple Ways", anchor: "#multiple-ways", badge: "Level AA",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Games are accessible only via their specific module overview pages or direct URLs. The " +
-      "platform provides no site-wide search, site map, or navigable content index.",
+      "Games can be reached from their course and module pages, and also from an All games page that lists every game grouped by course with a filter box. The All games page is linked from the footer of every page. An automated test checks that every game route is on the list.",
   },
   {
     id: "2.4.6", label: "Headings and Labels", anchor: "#headings-and-labels", badge: "Level AA",
@@ -354,9 +344,9 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "2.4.7", label: "Focus Visible", anchor: "#focus-visible", badge: "Level AA",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Custom game controls, grid cells and other focusable elements now show a 3-pixel teal focus outline. Standard buttons and links rely on the browser's default focus indicator, which has not been checked on every coloured background.",
+      "Every link, button, form field and custom game control shows a dark 3-pixel focus outline with a white inner band when reached by keyboard, so it is visible on light and coloured backgrounds alike. The First Paycheck pages have their own visible focus styles. An automated test tabs through pages and checks that the outline is drawn.",
   },
   {
     id: "2.4.11", label: "Focus Not Obscured (Minimum)", anchor: "#focus-not-obscured-minimum", badge: "Level AA — 2.2 only",
@@ -398,10 +388,9 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "3.3.3", label: "Error Suggestion", anchor: "#error-suggestion", badge: "Level AA",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Incorrect game answers are accompanied by a text explanation of the correct choice. The " +
-      "player profile form does not provide specific suggestions to help users correct invalid inputs.",
+      "Incorrect game answers come with a text explanation of the correct choice. Each player profile form error says how to fix it, for example \"Enter your name, for example Maya Lee.\" or \"Choose your school from the list.\"",
   },
   {
     id: "3.3.4", label: "Error Prevention (Legal, Financial, Data)", anchor: "#error-prevention-legal-financial-data", badge: "Level AA",

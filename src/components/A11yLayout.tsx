@@ -13,6 +13,13 @@ import { useLocation } from "react-router-dom";
 export const MAIN_ID = "main-content";
 const SITE_NAME = "EndsideOut Games";
 
+// Pages inside a course often have short headings ("Module 1", "Set 1"). Adding the course name keeps
+// every tab title unique and descriptive (WCAG 2.4.2), e.g. "Set 1 – Know Your Health | EndsideOut Games".
+const SECTIONS: [string, string][] = [
+  ["/know-your-health/", "Know Your Health"],
+  ["/3d-wellness/", "3D Wellness"],
+];
+
 export function SkipLink(): React.JSX.Element {
   return (
     <a
@@ -86,7 +93,9 @@ export function RouteTitle(): null {
       const h1 = document.querySelector(`#${MAIN_ID} h1`);
       const heading = h1 ? cleanHeading(h1.textContent ?? "") : "";
       if (heading && heading !== SITE_NAME) {
-        document.title = `${heading} | ${SITE_NAME}`;
+        const section = SECTIONS.find(([prefix]) => pathname.startsWith(prefix))?.[1];
+        const withSection = section && !heading.includes(section) ? `${heading} – ${section}` : heading;
+        document.title = `${withSection} | ${SITE_NAME}`;
       } else if (heading === SITE_NAME || tries >= 10) {
         document.title = SITE_NAME;
       } else {

@@ -28,7 +28,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
     {
       name: "Sometimes or Anytime?",
       icon: "🍪🥦",
-      description: "Drag each food to the right group — treat foods vs. foods you can eat anytime! 2 levels available.",
+      description: "Drag or tap each food into the right group — treat foods vs. foods you can eat anytime! 2 levels available.",
       color: "from-orange-50 to-teal-50",
       borderColor: "border-orange-300",
       textColor: "text-orange-800",

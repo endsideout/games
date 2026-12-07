@@ -8,7 +8,7 @@ export function IntellectualWellbeing(): React.JSX.Element {
     {
       title: "Study Habits Sort",
       icon: "📚",
-      description: "Sort study habits into Good or Bad! Drag each habit to the right bucket before time runs out.",
+      description: "Sort study habits into Good or Bad! Drag or tap each habit into the right bucket before time runs out.",
       route: "/study-habits-game",
       color: "from-indigo-50 to-blue-50",
       borderColor: "border-indigo-300",

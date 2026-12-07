@@ -85,10 +85,11 @@ export function AdminLogin(): React.JSX.Element {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700 focus:border-purple-700"
               placeholder="yourname@endsideout.org"
             />
           </div>
@@ -103,16 +104,17 @@ export function AdminLogin(): React.JSX.Element {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700 focus:border-purple-700"
               placeholder="••••••••"
             />
           </div>
 
           {error && (
-            <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <div role="alert" className="bg-red-50 border-2 border-red-700 text-red-700 px-4 py-3 rounded-lg">
               {error}
             </div>
           )}

@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice } from "../../../../lib/audio";
 import { gradeToMode } from "../../../../utils/gradeMode";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID       = "sometimes-anytime-food";
 const GAME_DURATION = 60; // seconds
@@ -265,6 +266,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
   const [placedSometimes, setPlacedSometimes] = useState<PlacedEntry[]>([]);
   const [placedAnytime,   setPlacedAnytime]   = useState<PlacedEntry[]>([]);
   const [timeLeft,        setTimeLeft]        = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [score,           setScore]           = useState(0);
 
@@ -371,7 +373,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           <div className="text-5xl mb-3" aria-hidden="true">🍎🍪</div>
           <h1 className="text-3xl font-black text-gray-800 mb-2">Sometimes or Anytime?</h1>
           <p className="text-gray-600 text-sm mb-6 leading-relaxed">
-            Drag each food to the right group —{" "}
+            Drag or tap each food into the right group —{" "}
             <strong className="text-orange-700">Sometimes</strong> foods are treats,{" "}
             <strong className="text-green-700">Anytime</strong> foods are always good for you!
           </p>
@@ -415,7 +417,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           <h2 className="text-3xl font-black text-gray-800 mb-1">{msg}</h2>
           <div className="flex justify-center gap-4 mb-5">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-yellow-600">{score}</div>
+              <div className="text-2xl font-black text-yellow-800">{score}</div>
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
@@ -486,7 +488,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
             }}>
             <span className="text-sm">⏱️</span>
             <span className="font-black text-sm" style={{ color: timeLeft <= 10 ? "#b91c1c" : "#15803d" }}>
-              {noTimeLimit ? "No limit" : `${timeLeft}s`}
+              {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
             </span>
           </div>
         </div>
@@ -554,7 +556,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               >
                 <div style={{ fontSize: 100, lineHeight: 1 }}>{current.emoji}</div>
                 <p className="font-black text-gray-800 text-2xl mt-4">{current.name}</p>
-                <p className="text-gray-600 text-xs mt-2 font-semibold">Drag, or use the buttons below</p>
+                <p className="text-gray-600 text-xs mt-2 font-semibold">Drag, or tap Sometimes or Anytime</p>
               </div>
 
               <div className="flex gap-3">
