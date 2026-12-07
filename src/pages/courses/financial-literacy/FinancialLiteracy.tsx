@@ -147,10 +147,10 @@ export function FinancialLiteracy(): React.JSX.Element {
                 </div>
               )}
               <div className="text-center">
-                <div className="text-6xl mb-4">{game.icon}</div>
-                <h3 className={`text-3xl font-bold mb-4 ${game.textColor}`}>
+                <div className="text-6xl mb-4" aria-hidden="true">{game.icon}</div>
+                <h2 className={`text-3xl font-bold mb-4 ${game.textColor}`}>
                   {game.name}
-                </h3>
+                </h2>
                 <p className="text-lg text-gray-700 mb-6 leading-relaxed">
                   {game.description}
                 </p>
@@ -210,17 +210,17 @@ export function FinancialLiteracy(): React.JSX.Element {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center p-4 bg-yellow-50 rounded-xl">
-              <div className="text-4xl mb-2">🏦</div>
+              <div className="text-4xl mb-2" aria-hidden="true">🏦</div>
               <h3 className="font-bold text-yellow-800 mb-2">What is a Bank?</h3>
               <p className="text-gray-600 text-sm">A safe place to keep your money and help it grow</p>
             </div>
             <div className="text-center p-4 bg-green-50 rounded-xl">
-              <div className="text-4xl mb-2">🤝</div>
+              <div className="text-4xl mb-2" aria-hidden="true">🤝</div>
               <h3 className="font-bold text-green-800 mb-2">Bank vs Credit Union</h3>
               <p className="text-gray-600 text-sm">Learn the differences and similarities</p>
             </div>
             <div className="text-center p-4 bg-red-50 rounded-xl">
-              <div className="text-4xl mb-2">💸</div>
+              <div className="text-4xl mb-2" aria-hidden="true">💸</div>
               <h3 className="font-bold text-red-800 mb-2">Avoid Hidden Fees</h3>
               <p className="text-gray-600 text-sm">Why check cashing and payday loans cost more</p>
             </div>

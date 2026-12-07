@@ -116,7 +116,7 @@ export function ThreeDWellnessSet1(): React.JSX.Element {
         <div className="text-center mb-10">
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-blue-300 inline-block">
             <Logo size="md" className="mx-auto mb-3" />
-            <div className="text-5xl mb-2">🌟</div>
+            <div className="text-5xl mb-2" aria-hidden="true">🌟</div>
             <h1 className="text-4xl font-black text-gray-800 mb-1">Set 1</h1>
             <p className="text-gray-600 text-sm">One game from each wellness dimension!</p>
             <div className="flex justify-center gap-4 mt-4">
@@ -181,7 +181,7 @@ export function ThreeDWellnessSet1(): React.JSX.Element {
             ▶ Play All in Order
           </Link>
           <div>
-            <Link to="/3d-wellness" className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
+            <Link to="/3d-wellness" className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
               ← Back to 3D Wellness
             </Link>
           </div>

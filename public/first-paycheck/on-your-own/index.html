@@ -349,7 +349,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .glossary details[open] summary::after{content:"–"}
 .glossary ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Accessibility: skip link (WCAG 2.4.1) */
+.skip{position:absolute;left:8px;top:-80px;z-index:10000;background:#fff;color:#005d5b;font-weight:700;padding:8px 14px;border-radius:8px;outline:2px solid #005d5b;text-decoration:none}
+.skip:focus{top:8px}
+main:focus{outline:none}
 </style>
+<a class="skip" href="#main">Skip to main content</a>
 
 <div class="wrap">
   <header class="top">
@@ -362,7 +368,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="sr" role="status" aria-live="polite" id="live"></div>
   <div class="grid" id="grid">
     <aside class="colweek" id="left" aria-label="Your week"></aside>
-    <div class="center"><div class="phone" id="phone"><main class="feed" id="main"></main></div></div>
+    <div class="center"><div class="phone" id="phone"><main class="feed" id="main" tabindex="-1"></main></div></div>
     <aside class="rail" id="rail" aria-label="Your bank"></aside>
   </div>
   <nav class="tabs" id="tabs" aria-label="Switch view"></nav>

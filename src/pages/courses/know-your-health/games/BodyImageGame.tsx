@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { announce } from "../../../../lib/announce";
 
 const GAME_ID        = "body-image-game";
 const POINTS_CORRECT = 20;
@@ -59,7 +60,7 @@ function MirrorSVG({ mood }: { mood: "neutral" | "happy" | "sad" }) {
   const faceColor =
     mood === "happy" ? "#22c55e" : mood === "sad" ? "#ef4444" : "#8b5cf6";
   return (
-    <svg viewBox="0 0 120 160" width="160" height="213">
+    <svg viewBox="0 0 120 160" width="160" height="213" role="img" aria-label={`Mirror${mood === "happy" ? ", smiling face" : mood === "sad" ? ", sad face" : ""}`}>
       {/* Mirror frame */}
       <ellipse cx="60" cy="72" rx="46" ry="58" fill="#e0d7f8" stroke="#7c3aed" strokeWidth="5" />
       <rect x="50" y="126" width="20" height="22" rx="4" fill="#7c3aed" />
@@ -103,7 +104,7 @@ function SpeakerButton({
   const doSpeak = useCallback(() => {
     // Speak colour cue first, then the statement after a pause
     speakSequence(
-      ["Select green for positive body image, or red for negative.", text],
+      ["Choose Positive or Negative.", text],
       800,
       () => setPlaying(false),
       { onStart: () => setPlaying(true) },
@@ -124,6 +125,7 @@ function SpeakerButton({
     <button
       onClick={doSpeak}
       title="Hear the statement"
+      aria-label="Hear the statement"
       style={{
         flexShrink: 0,
         width: 64,
@@ -146,7 +148,7 @@ function SpeakerButton({
     >
       {playing ? (
         // Animated speaker waves SVG
-        <svg viewBox="0 0 28 28" width="32" height="32">
+        <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
           <style>{`
             @keyframes wave1 { 0%,100%{opacity:1} 50%{opacity:0.3} }
             @keyframes wave2 { 0%,100%{opacity:0.3} 50%{opacity:1} }
@@ -159,7 +161,7 @@ function SpeakerButton({
         </svg>
       ) : (
         // Static speaker SVG
-        <svg viewBox="0 0 28 28" width="32" height="32">
+        <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
           <path d="M4 10H1v8h3l6 5V5L4 10z" fill="#7c3aed"/>
           <path d="M15 9a6 6 0 0 1 0 10" stroke="#7c3aed" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.4"/>
           <path d="M18.5 6a11 11 0 0 1 0 16" stroke="#7c3aed" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.2"/>
@@ -208,9 +210,11 @@ export function BodyImageGame(): React.JSX.Element {
       setScore(s => s + POINTS_CORRECT);
       playCorrect();
       speak(`Correct! ${stmt.explanation}`);
+      announce(`Correct! ${stmt.explanation}`);
     } else {
       playWrong();
       speak(`Not quite. ${stmt.explanation}`);
+      announce(`Not quite. The answer is ${stmt.answer}. ${stmt.explanation}`);
     }
     setPhase("result");
   }
@@ -218,6 +222,7 @@ export function BodyImageGame(): React.JSX.Element {
   function handleNext() {
     if (isLast) {
       setPhase("done");
+      announce(`Quiz complete! Your score is ${score}.`);
       speak(score + POINTS_CORRECT >= STATEMENTS.length * POINTS_CORRECT * 0.8
         ? "Amazing work! You have a great understanding of body image!"
         : "Good try! Keep learning about positive body image!");
@@ -261,7 +266,7 @@ export function BodyImageGame(): React.JSX.Element {
           >
             Let's Start! 🪞
           </button>
-          <Link to={backTo} className="mt-4 inline-block text-gray-600 hover:text-gray-600 text-sm">
+          <Link to={backTo} className="mt-4 inline-block py-1 text-gray-600 hover:text-gray-700 text-sm">
             ← Back
           </Link>
         </div>
@@ -441,7 +446,7 @@ export function BodyImageGame(): React.JSX.Element {
               className="flex-1 py-5 rounded-2xl font-black text-xl shadow-xl hover:scale-105 transition-transform flex flex-col items-center gap-1"
               style={{ background: "linear-gradient(135deg, #22c55e, #16a34a)", color: "white" }}
             >
-              <span style={{ fontSize: "2.5rem" }}>👍</span>
+              <span style={{ fontSize: "2.5rem" }} aria-hidden="true">👍</span>
               Positive
             </button>
             <button
@@ -449,7 +454,7 @@ export function BodyImageGame(): React.JSX.Element {
               className="flex-1 py-5 rounded-2xl font-black text-xl shadow-xl hover:scale-105 transition-transform flex flex-col items-center gap-1"
               style={{ background: "linear-gradient(135deg, #ef4444, #dc2626)", color: "white" }}
             >
-              <span style={{ fontSize: "2.5rem" }}>👎</span>
+              <span style={{ fontSize: "2.5rem" }} aria-hidden="true">👎</span>
               Negative
             </button>
           </div>
@@ -469,7 +474,7 @@ export function BodyImageGame(): React.JSX.Element {
                     : "bg-white/30 border-white/30 text-white/50 opacity-40"
                 }`}
               >
-                <span style={{ fontSize: "2rem" }}>👍</span>
+                <span style={{ fontSize: "2rem" }} aria-hidden="true">👍</span>
                 Positive
               </div>
               <div
@@ -481,7 +486,7 @@ export function BodyImageGame(): React.JSX.Element {
                     : "bg-white/30 border-white/30 text-white/50 opacity-40"
                 }`}
               >
-                <span style={{ fontSize: "2rem" }}>👎</span>
+                <span style={{ fontSize: "2rem" }} aria-hidden="true">👎</span>
                 Negative
               </div>
             </div>

@@ -5,7 +5,9 @@
 //   RouteTitle      – a browser tab title per page, taken from the page's main heading (WCAG 2.4.2)
 //   FocusRescue     – when the focused button disappears (e.g. "Start" swaps to the game),
 //                     focus moves to the new heading instead of falling back to the page top (WCAG 2.4.3)
-import React, { useEffect } from "react";
+//   FallbackHeading – many game screens drop their visible title once play starts; this keeps a
+//                     screen-reader-only <h1> with the game's name on those screens (WCAG 1.3.1 / 2.4.6)
+import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 export const MAIN_ID = "main-content";
@@ -29,6 +31,7 @@ export function SkipLink(): React.JSX.Element {
 export function MainContent({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <main id={MAIN_ID} tabIndex={-1} className="outline-none">
+      <FallbackHeading />
       {children}
     </main>
   );
@@ -40,6 +43,36 @@ function cleanHeading(text: string): string {
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function FallbackHeading(): React.JSX.Element | null {
+  const { pathname } = useLocation();
+  const [title, setTitle] = useState("");     // last real page heading seen on this route
+  const [needed, setNeeded] = useState(false); // true while the page shows no <h1> of its own
+
+  useEffect(() => {
+    setTitle("");
+    setNeeded(false);
+    const main = document.getElementById(MAIN_ID);
+    if (!main) return;
+    const check = () => {
+      const real = main.querySelector("h1:not([data-fallback-heading])");
+      if (real) {
+        const text = cleanHeading(real.textContent ?? "");
+        if (text) setTitle(text);
+        setNeeded(false);
+      } else {
+        setNeeded(true);
+      }
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(main, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  if (!needed || !title) return null;
+  return <h1 data-fallback-heading className="sr-only">{title}</h1>;
 }
 
 export function RouteTitle(): null {

@@ -27,7 +27,8 @@ const ITEM_FALL_SPEED = 2;
 const ITEM_SPAWN_INTERVAL = 2500;
 // "No time limit" setting: this is a falling-items game, so it plays slowly instead,
 // the clock stops, and the player ends the round with "Finish" (WCAG 2.2.1)
-const SLOW_FACTOR = 3;
+const SLOW_FACTOR = 10;        // items fall at a tenth of the speed
+const SLOW_SPAWN_FACTOR = 3;   // and arrive a third as often
 
 const TILE_WIDTH = 180;
 const TILE_HEIGHT = 60;
@@ -64,6 +65,7 @@ export function PlanetProtectorGame(): React.JSX.Element {
   const { noTimeLimit: slowMode } = useA11yPrefs();
   // Click / keyboard alternative to dragging: choose a good action, then the bad action it cancels
   const [selectedGood, setSelectedGood] = useState<string | null>(null);
+  const focusedIdRef = useRef<number | null>(null);
 
   const CONTAINER_HEIGHT = 420;
   const EARTH_HEIGHT = 5;
@@ -130,7 +132,7 @@ export function PlanetProtectorGame(): React.JSX.Element {
 
       setItems((prev) => [...prev, { id, type, x, y: 0, text }]);
       announce(`Falling: ${text}`);
-    }, slowMode ? ITEM_SPAWN_INTERVAL * SLOW_FACTOR : ITEM_SPAWN_INTERVAL);
+    }, slowMode ? ITEM_SPAWN_INTERVAL * SLOW_SPAWN_FACTOR : ITEM_SPAWN_INTERVAL);
 
     return () => clearInterval(spawnInterval);
   }, [gameOver, currentView, slowMode]);
@@ -142,7 +144,8 @@ export function PlanetProtectorGame(): React.JSX.Element {
     const interval = setInterval(() => {
       setItems((prev) =>
         prev
-          .map((item) => ({ ...item, y: item.y + (slowMode ? ITEM_FALL_SPEED / SLOW_FACTOR : ITEM_FALL_SPEED) }))
+          // An item with keyboard focus holds still, so it can't fall away while the player decides (WCAG 2.1.1)
+          .map((item) => item.id === focusedIdRef.current ? item : ({ ...item, y: item.y + (slowMode ? ITEM_FALL_SPEED / SLOW_FACTOR : ITEM_FALL_SPEED) }))
           .filter((item) => {
             if (item.y + TILE_HEIGHT >= EARTH_TOP) {
               if (item.type === "good") { setScore((s) => s + 1); announce(`${item.text} reached Earth. Plus 1.`); }
@@ -293,6 +296,8 @@ export function PlanetProtectorGame(): React.JSX.Element {
                 })}
                 onDrop={(e) => handleDrop(e, item.id)}
                 onDragOver={allowDrop}
+                onFocus={() => { focusedIdRef.current = item.id; }}
+                onBlur={() => { if (focusedIdRef.current === item.id) focusedIdRef.current = null; }}
               >
                 {item.text}
               </div>
@@ -302,12 +307,12 @@ export function PlanetProtectorGame(): React.JSX.Element {
           <div className="absolute translate-y-[75%] bottom-0 left-0 w-full overflow-hidden flex justify-center pointer-events-none">
             <img
               src={EarthImage}
+              alt=""
               style={{
                 width: "120vw",
                 height: "90vh",
                 display: "block"  
               }}
-              alt="Earth"
             />
           </div>
 

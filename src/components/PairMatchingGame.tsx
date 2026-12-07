@@ -160,9 +160,9 @@ export function PairMatchingGame({
            `,
       }}
     >
-      <div ref={gridRef} className="bg-white bg-opacity-95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-yellow-400 w-full max-w-7xl">
+      <div ref={gridRef} className="bg-white bg-opacity-95 backdrop-blur-sm rounded-3xl shadow-2xl p-3 sm:p-8 border-4 border-yellow-400 w-full max-w-7xl">
         {/* Game Header with Stats */}
-        <div className="flex justify-between items-center mb-4 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-xl p-3 border-2 border-blue-300 shadow-lg">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-xl p-3 border-2 border-blue-300 shadow-lg">
           <div className="flex items-center gap-3">
             <Logo size="sm" />
             <div className="text-center bg-white bg-opacity-70 rounded-xl p-2 border border-blue-200 shadow-md">
@@ -200,11 +200,11 @@ export function PairMatchingGame({
 
         {!completed && !gameOver ? (
           <div
-            className="w-full max-w-6xl mx-auto px-4"
+            className="w-full max-w-6xl mx-auto px-0 sm:px-4"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
-              gap: "1.5rem",
+              gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+              gap: "clamp(0.5rem, 2vw, 1.5rem)",
             }}
           >
             {cards.map((card: Card, i: number) => (
@@ -258,7 +258,7 @@ export function PairMatchingGame({
               </p>
             </div>
             <div className="mb-6">
-              <span className="text-6xl">😅</span>
+              <span className="text-6xl" aria-hidden="true">😅</span>
             </div>
             <button
               onClick={onBackToMenu}
@@ -336,7 +336,7 @@ export function PairMatchingGame({
                 </div>
 
                 <div className="mb-4">
-                  <span className="text-4xl">🏆</span>
+                  <span className="text-4xl" aria-hidden="true">🏆</span>
                 </div>
                 <button
                   onClick={onBackToMenu}

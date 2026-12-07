@@ -231,12 +231,27 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
 
 /* Accessibility: darker accents so text meets WCAG 1.4.3 contrast */
 .b2{color:#c2410c!important}.bubble .who{color:#1d4ed8!important}.go{background:#1d4ed8!important}
-</style>
 
-<div class="app" id="app">
+/* Accessibility: in-game text contrast (WCAG 1.4.3) */
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .av{color:#1d4ed8!important}:root:not([data-theme="dark"]) .tchip.on{background:#1d4ed8!important}:root:not([data-theme="dark"]) .chk.ok{color:#166534!important}:root:not([data-theme="dark"]) .chk.bad{color:#b91c1c!important}}
+:root[data-theme="light"] .av{color:#1d4ed8!important}:root[data-theme="light"] .tchip.on{background:#1d4ed8!important}:root[data-theme="light"] .chk.ok{color:#166534!important}:root[data-theme="light"] .chk.bad{color:#b91c1c!important}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) section.card>.tag{color:#1d4ed8!important}}
+:root[data-theme="light"] section.card>.tag{color:#1d4ed8!important}
+/* Accessibility: skip link (WCAG 2.4.1) */
+.skip{position:absolute;left:8px;top:-80px;z-index:10000;background:#fff;color:#005d5b;font-weight:700;padding:8px 14px;border-radius:8px;outline:2px solid #005d5b;text-decoration:none}
+.skip:focus{top:8px}
+main:focus{outline:none}
+</style>
+<a class="skip" href="#app">Skip to main content</a>
+
+<main class="app" id="app" tabindex="-1">
+  <h1 class="sr" id="page-h1">Budget Blocks</h1>
   <div id="root"></div>
   <div id="live" class="sr" aria-live="polite"></div>
-</div>
+</main>
+<script>/* Keep one <h1> on every screen: show this hidden page heading only while the game screen has none (WCAG 1.3.1) */
+(function(){var m=document.getElementById("app"),h=document.getElementById("page-h1");function c(){var real=[].some.call(m.querySelectorAll("h1"),function(e){return e!==h});h.hidden=real}new MutationObserver(c).observe(m,{childList:true,subtree:true});c();})();</script>
+
 
 <script>
 /* =========================================================================

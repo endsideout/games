@@ -8,3 +8,19 @@
   outline: 3px solid #005d5b;
   outline-offset: 3px;
 }
+
+/* Decorative looping animations stop after about 5 seconds (WCAG 2.2.2 Pause, Stop, Hide).
+   animate-spin is left alone: it is only used for loading spinners. */
+.animate-bounce { animation-iteration-count: 5; }
+.animate-pulse  { animation-iteration-count: 2; }
+.animate-ping   { animation-iteration-count: 5; }
+
+/* People who ask their device to reduce motion get no animation at all */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

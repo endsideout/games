@@ -231,7 +231,7 @@ export function FruitVegetableGame(): React.JSX.Element {
       <div className="min-h-screen bg-gradient-to-br from-green-100 via-yellow-100 to-orange-100 flex items-center justify-center p-8">
         <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-12 max-w-2xl text-center">
           <Logo size="md" className="mx-auto mb-4" />
-          <div className="text-8xl mb-6">🍎🥕</div>
+          <div className="text-8xl mb-6" aria-hidden="true">🍎🥕</div>
           <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-green-700 to-orange-700 bg-clip-text text-transparent">
             Fruit & Vegetable Matching Game
           </h1>
@@ -259,7 +259,7 @@ export function FruitVegetableGame(): React.JSX.Element {
       <div className="min-h-screen bg-gradient-to-br from-purple-100 via-pink-100 to-blue-100 flex items-center justify-center p-8">
         <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-12 max-w-2xl text-center">
           <Logo size="md" className="mx-auto mb-4" />
-          <div className="text-8xl mb-6">🎉</div>
+          <div className="text-8xl mb-6" aria-hidden="true">🎉</div>
           <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
             Game Over!
           </h1>
@@ -303,13 +303,13 @@ export function FruitVegetableGame(): React.JSX.Element {
     >
       {/* Header */}
       <div className="bg-white/80 backdrop-blur-sm shadow-lg p-4">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
+        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
           <div className="text-2xl font-bold text-purple-600">
             Score: {score}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Logo size="sm" />
-            <div className="text-3xl font-bold text-blue-600">
+            <div className="text-2xl sm:text-3xl font-bold text-blue-600">
               Time: {noTimeLimit ? "No limit" : `${timeLeft}s`}
             </div>
           </div>
@@ -323,11 +323,11 @@ export function FruitVegetableGame(): React.JSX.Element {
       </div>
 
       {/* Main game area */}
-      <div className="max-w-7xl mx-auto p-8">
-        <div className="grid grid-cols-3 gap-8 h-[calc(100vh-200px)]">
+      <div className="max-w-7xl mx-auto p-3 sm:p-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 sm:h-[calc(100vh-200px)]">
           {/* Vegetables Column */}
           <div
-            className="bg-green-200/50 rounded-3xl p-6 border-4 border-green-400 flex flex-col"
+            className="bg-green-200/50 rounded-3xl p-4 sm:p-6 border-4 border-green-400 flex flex-col"
             {...pressable(() => currentItem && placeItem("vegetable", currentItem), {
               label: currentItem ? `Put ${currentItem.name} in Vegetables` : "Vegetables",
               disabled: !currentItem || !!feedback,
@@ -360,7 +360,7 @@ export function FruitVegetableGame(): React.JSX.Element {
           </div>
 
           {/* Center - Current Item */}
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-center order-first sm:order-none">
             {currentItem && (
               <div
                 draggable
@@ -384,7 +384,7 @@ export function FruitVegetableGame(): React.JSX.Element {
 
           {/* Fruits Column */}
           <div
-            className="bg-orange-200/50 rounded-3xl p-6 border-4 border-orange-400 flex flex-col"
+            className="bg-orange-200/50 rounded-3xl p-4 sm:p-6 border-4 border-orange-400 flex flex-col"
             {...pressable(() => currentItem && placeItem("fruit", currentItem), {
               label: currentItem ? `Put ${currentItem.name} in Fruits` : "Fruits",
               disabled: !currentItem || !!feedback,

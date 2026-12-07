@@ -15,7 +15,7 @@ const POINTS_CORRECT = 10;
 
 function GradesPaperSVG() {
   return (
-    <svg viewBox="0 0 110 130" width="110" height="130">
+    <svg viewBox="0 0 110 130" width="110" height="130" aria-hidden="true">
       <g transform="rotate(-10 55 65)">
         <rect x="12" y="8" width="78" height="104" rx="5" fill="#f9f5c0" stroke="#ccc" strokeWidth="1.5" />
         <text x="68" y="40" textAnchor="middle" fill="#cc0000" fontSize="28" fontWeight="bold" fontFamily="Georgia, serif">A+</text>
@@ -31,7 +31,7 @@ function GradesPaperSVG() {
 
 function BooksSVG() {
   return (
-    <svg viewBox="0 0 150 120" width="140" height="112">
+    <svg viewBox="0 0 150 120" width="140" height="112" aria-hidden="true">
       <rect x="4"  y="92" width="60" height="12" rx="3" fill="#aed6f1" stroke="#1a252f" strokeWidth="1.8" transform="rotate(-6 34 98)" />
       <rect x="68" y="93" width="52" height="10" rx="3" fill="#e8e8d8" stroke="#1a252f" strokeWidth="1.8" transform="rotate(-6 94 98)" />
       <line x1="72" y1="95" x2="116" y2="93" stroke="#999" strokeWidth="0.8" transform="rotate(-6 94 94)" />
@@ -46,7 +46,7 @@ function BooksSVG() {
 
 function ImmunitySVG() {
   return (
-    <svg viewBox="0 0 120 120" width="110" height="110">
+    <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true">
       <path d="M60 8 L100 24 L100 60 Q100 90 60 110 Q20 90 20 60 L20 24 Z"
         fill="#d5f5e3" stroke="#27ae60" strokeWidth="3" />
       <polyline points="40,62 55,77 82,45" fill="none" stroke="#27ae60" strokeWidth="5"
@@ -61,7 +61,7 @@ function ImmunitySVG() {
 
 function ToothSVG() {
   return (
-    <svg viewBox="0 0 100 130" width="90" height="117">
+    <svg viewBox="0 0 100 130" width="90" height="117" aria-hidden="true">
       <path d="M20 42 Q14 22 28 14 Q38 8 50 18 Q62 8 72 14 Q86 22 80 42 Q77 68 70 84 Q65 98 58 98 Q53 97 51 87 Q50 82 49 87 Q47 97 42 98 Q35 98 30 84 Q23 68 20 42Z"
         fill="white" stroke="#d1d5db" strokeWidth="2.5" />
       <ellipse cx="48" cy="60" rx="10" ry="8" fill="#fca5a5" opacity="0.7" />
@@ -74,7 +74,7 @@ function ToothSVG() {
 
 function BadHeartSVG() {
   return (
-    <svg viewBox="0 0 120 110" width="110" height="100">
+    <svg viewBox="0 0 120 110" width="110" height="100" aria-hidden="true">
       <path d="M60 92 C22 68 10 44 10 34 C10 19 22 9 35 9 C45 9 55 15 60 23 C65 15 75 9 85 9 C98 9 110 19 110 34 C110 44 98 68 60 92 Z"
         fill="#fca5a5" stroke="#ef4444" strokeWidth="2.5" />
       <text x="60" y="58" textAnchor="middle" fontSize="26">😢</text>
@@ -84,7 +84,7 @@ function BadHeartSVG() {
 
 function SugarSpikeSVG() {
   return (
-    <svg viewBox="0 0 120 120" width="110" height="110">
+    <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true">
       {/* Warning triangle */}
       <polygon points="60,10 110,100 10,100" fill="#fef3c7" stroke="#f59e0b" strokeWidth="3" strokeLinejoin="round" />
       <text x="60" y="78" textAnchor="middle" fontSize="42" fill="#d97706">!</text>
@@ -368,7 +368,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
       <div className="min-h-screen flex flex-col items-center justify-center py-10 px-4" style={bg}>
         <div className="bg-white/90 rounded-3xl shadow-2xl border-4 border-green-300 p-10 max-w-lg w-full text-center mb-8">
           <Logo size="md" className="mx-auto mb-4" />
-          <div className="text-5xl mb-3">🍎🍪</div>
+          <div className="text-5xl mb-3" aria-hidden="true">🍎🍪</div>
           <h1 className="text-3xl font-black text-gray-800 mb-2">Sometimes or Anytime?</h1>
           <p className="text-gray-600 text-sm mb-6 leading-relaxed">
             Drag each food to the right group —{" "}
@@ -394,7 +394,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
             </button>
           </div>
         </div>
-        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -466,10 +466,11 @@ export function SometimesAnytimeGame(): React.JSX.Element {
 
   return (
     <div className="min-h-screen flex flex-col" style={bg}>
+      <h1 className="sr-only">Sometimes or Anytime?</h1>
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/60 backdrop-blur-sm border-b border-white/40 flex-shrink-0">
-        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
         <span className="font-black text-gray-700">🍎 Sometimes or Anytime?</span>
         <div className="flex items-center gap-4">
           {/* Score */}
@@ -519,7 +520,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           }}
         >
           <div className="text-center mb-3 flex-shrink-0">
-            <div className="text-4xl">🎉</div>
+            <div className="text-4xl" aria-hidden="true">🎉</div>
             <p className="text-xl font-black text-orange-700">Sometimes</p>
             <p className="text-xs text-orange-800 font-semibold">Treat foods</p>
           </div>
@@ -602,7 +603,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           }}
         >
           <div className="text-center mb-3 flex-shrink-0">
-            <div className="text-4xl">✅</div>
+            <div className="text-4xl" aria-hidden="true">✅</div>
             <p className="text-xl font-black text-green-700">Anytime</p>
             <p className="text-xs text-green-800 font-semibold">Healthy foods</p>
           </div>

@@ -36,7 +36,7 @@ export function EmotionalWellbeing(): React.JSX.Element {
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-purple-300 inline-block">
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
-              <div className="text-6xl mr-4">💝</div>
+              <div className="text-6xl mr-4" aria-hidden="true">💝</div>
               <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
                 Emotional Wellbeing
               </h1>
@@ -55,7 +55,7 @@ export function EmotionalWellbeing(): React.JSX.Element {
               className={`bg-gradient-to-br ${game.color} rounded-3xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300`}
             >
               <div className="text-center">
-                <div className="text-7xl mb-4">{game.icon}</div>
+                <div className="text-7xl mb-4" aria-hidden="true">{game.icon}</div>
                 <h2 className="text-3xl font-black mb-4 text-purple-800">
                   {game.title}
                 </h2>

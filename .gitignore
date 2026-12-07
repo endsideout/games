@@ -35,3 +35,17 @@ dist-ssr
 storybook-static
 playwright-report
 test-results
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Test and audit output (Playwright, Vitest coverage, axe / accessibility scans)
+blob-report
+playwright/.cache
+coverage
+a11y-reports
+axe-results*.json
+lighthouse-report*
+
+# Local Claude Code settings (shared settings in .claude/settings.json stay tracked)
+.claude/settings.local.json

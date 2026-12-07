@@ -59,7 +59,7 @@ export function PhysicalWellbeing(): React.JSX.Element {
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-red-300 inline-block">
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
-              <div className="text-6xl mr-4">💪</div>
+              <div className="text-6xl mr-4" aria-hidden="true">💪</div>
               <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-700 to-orange-700">
                 Physical Wellbeing
               </h1>

@@ -597,7 +597,7 @@ export function BankingWordSearch(): React.JSX.Element {
             {/* Logo and Emojis */}
             <div className="flex items-center justify-center gap-4 mb-4">
               <Logo size="md" />
-              <div className="text-6xl">🏦🔍</div>
+              <div className="text-6xl" aria-hidden="true">🏦🔍</div>
             </div>
 
             <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
@@ -763,7 +763,7 @@ export function BankingWordSearch(): React.JSX.Element {
       >
         <div className="max-w-3xl mx-auto px-4 w-full">
           <div className="text-center bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-6 border-4 border-yellow-400 shadow-2xl max-h-[95vh] overflow-y-auto">
-            <p className="text-6xl mb-4">🏆💰🎉</p>
+            <p className="text-6xl mb-4" aria-hidden="true">🏆💰🎉</p>
             <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
               Amazing! You Found All The Words!
             </h2>

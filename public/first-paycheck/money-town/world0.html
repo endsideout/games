@@ -186,9 +186,15 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:260px;z-ind
 body.easy{--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.nl .hop{animation:none;stroke-dashoffset:0}.nl .land{animation:none;opacity:1}.pat i{transition:none}}
 @media (max-width:420px){.can{width:18px;height:18px}.rule{grid-template-columns:minmax(0,1fr)}}
-</style>
 
-<main class="app" id="app"></main>
+/* Accessibility: skip link (WCAG 2.4.1) */
+.skip{position:absolute;left:8px;top:-80px;z-index:10000;background:#fff;color:#005d5b;font-weight:700;padding:8px 14px;border-radius:8px;outline:2px solid #005d5b;text-decoration:none}
+.skip:focus{top:8px}
+main:focus{outline:none}
+</style>
+<a class="skip" href="#app">Skip to main content</a>
+
+<main class="app" id="app" tabindex="-1"></main>
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script>

@@ -302,7 +302,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
 
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-10 max-w-md w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-6xl mb-2">🌅</div>
+        <div className="text-6xl mb-2" aria-hidden="true">🌅</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Surya Namaskar</h1>
         <p className="text-base text-gray-600 mb-5 leading-relaxed">
           Watch the animation, then arrange all <strong>12 Sun Salutation</strong> poses in the correct order!
@@ -322,7 +322,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
           Start! 🌞
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-orange-500 hover:text-orange-700 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-orange-500 hover:text-orange-700 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -407,7 +407,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/15 backdrop-blur-sm flex-shrink-0">
-        <Link to={backTo} className="text-white/90 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/90 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="text-white font-black text-lg">🌅 Surya Namaskar</span>
         <span className="text-white/80 text-sm font-semibold">
           {slots.filter(Boolean).length} / 12 placed

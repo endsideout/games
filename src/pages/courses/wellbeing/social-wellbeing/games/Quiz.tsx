@@ -48,7 +48,7 @@ function Person({
   const shake = isSad ? 3 : 0;
 
   return (
-    <svg width="100%" height="100%" viewBox="0 0 400 300">
+    <svg width="100%" height="100%" viewBox="0 0 400 300" role="img" aria-label={`Face looking ${emotion}`}>
       <defs>
         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#87CEEB" />

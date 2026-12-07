@@ -357,7 +357,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             {/* Logo and Emojis in same row */}
             <div className="flex items-center justify-center gap-4 mb-4">
               <Logo size="md" />
-              <div className="text-6xl">🔍💭</div>
+              <div className="text-6xl" aria-hidden="true">🔍💭</div>
             </div>
 
             <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
@@ -471,9 +471,9 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             </div>
 
             <div className="bg-pink-50 rounded-2xl p-4 mb-5 border-2 border-pink-300">
-              <h3 className="text-xl font-bold text-pink-800 mb-2">
+              <h2 className="text-xl font-bold text-pink-800 mb-2">
                 What You Learned:
-              </h3>
+              </h2>
               <p className="text-base text-gray-700 leading-relaxed">
                 Understanding how others feel is called <strong>empathy</strong>
                 . By recognizing emotions, you can be a better friend and help
@@ -594,9 +594,9 @@ export function EmotionDetectiveGame(): React.JSX.Element {
               </div>
 
               <div className="border-t-4 border-purple-200 pt-4 flex-1 flex flex-col">
-                <h3 className="text-xl font-bold text-center text-purple-700 mb-4">
+                <h2 className="text-xl font-bold text-center text-purple-700 mb-4">
                   How do they feel? 🤔
-                </h3>
+                </h2>
 
                 {/* Emotion Options */}
                 <div className="grid grid-cols-2 gap-4 flex-1">

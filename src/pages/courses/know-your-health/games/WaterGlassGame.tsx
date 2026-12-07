@@ -18,7 +18,7 @@ function WaterGlass({ fillLevel, rippling }: { fillLevel: number; rippling: bool
   const BOT_Y = 272; // bottom of glass interior
 
   return (
-    <svg viewBox="0 0 200 310" width="100%" height="100%" style={{ display: "block" }}>
+    <svg viewBox="0 0 200 310" width="100%" height="100%" style={{ display: "block" }} role="img" aria-label={`Water glass, ${Math.round(fillLevel * 100)}% full`}>
       <defs>
         {/* Clip water to glass interior shape */}
         <clipPath id="wgClip">
@@ -50,7 +50,7 @@ function WaterGlass({ fillLevel, rippling }: { fillLevel: number; rippling: bool
             0%,100% { opacity: 1; }
             50%     { opacity: 0.6; }
           }
-          .wg-full { animation: wgFull 1.5s ease-in-out infinite; }
+          .wg-full { animation: wgFull 1.5s ease-in-out 3; }
         `}</style>
       </defs>
 
@@ -324,7 +324,7 @@ export function WaterGlassGame(): React.JSX.Element {
           Fill the Glass! 💧
         </button>
         <div className="mt-5">
-          <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">{backLabel}</Link>
+          <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">{backLabel}</Link>
         </div>
       </div>
     </div>
@@ -410,7 +410,7 @@ export function WaterGlassGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-black/20 backdrop-blur-sm border-b border-white/10 flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="font-black text-white text-sm">💧 Fill the Glass!</span>
         <div className="flex items-center gap-3">
           <div className="bg-sky-400/20 border-2 border-sky-400 rounded-full px-3 py-1 flex items-center gap-1">

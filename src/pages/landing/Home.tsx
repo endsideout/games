@@ -42,7 +42,7 @@ export function Home(): React.JSX.Element {
               to="/3d-wellness"
               className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-8 border-4 border-blue-300 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block"
             >
-              <div className="text-6xl mb-4">🌟</div>
+              <div className="text-6xl mb-4" aria-hidden="true">🌟</div>
               <h2 className="text-3xl font-bold mb-4 text-blue-800">
                 3D Wellness
               </h2>
@@ -61,7 +61,7 @@ export function Home(): React.JSX.Element {
               to="/know-your-health"
               className="bg-gradient-to-br from-green-50 to-teal-50 rounded-2xl p-8 border-4 border-green-300 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block"
             >
-              <div className="text-6xl mb-4">🩺</div>
+              <div className="text-6xl mb-4" aria-hidden="true">🩺</div>
               <h2 className="text-3xl font-bold mb-4 text-green-800">
                 Know Your Health
               </h2>
@@ -77,7 +77,7 @@ export function Home(): React.JSX.Element {
 
             {/* Coming Soon 2 */}
             <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 border-4 border-dashed border-gray-400 shadow-lg">
-              <div className="text-6xl mb-4 grayscale">🌱</div>
+              <div className="text-6xl mb-4 grayscale" aria-hidden="true">🌱</div>
               <h2 className="text-3xl font-bold mb-4 text-gray-600">
                 Coming Soon
               </h2>

@@ -69,8 +69,8 @@ export function KnowYourHealthModule1(): React.JSX.Element {
               className={`bg-gradient-to-br ${game.color} rounded-2xl p-6 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block`}
             >
               <div className="text-center">
-                <div className="text-5xl mb-4">{game.icon}</div>
-                <h3 className={`text-2xl font-bold mb-3 ${game.textColor}`}>{game.name}</h3>
+                <div className="text-5xl mb-4" aria-hidden="true">{game.icon}</div>
+                <h2 className={`text-2xl font-bold mb-3 ${game.textColor}`}>{game.name}</h2>
                 <p className="text-gray-700 mb-4 text-sm leading-relaxed">{game.description}</p>
                 <div className={`inline-block px-4 py-2 bg-gradient-to-r ${game.buttonColor} text-white text-sm font-bold rounded-full shadow-lg`}>
                   🎮 Play Now!

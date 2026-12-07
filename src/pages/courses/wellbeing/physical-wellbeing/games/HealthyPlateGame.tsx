@@ -201,7 +201,7 @@ export function HealthyPlateGame(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-green-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🍽️</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🍽️</div>
         <h1 className="text-4xl font-black text-green-800 mb-2">Healthy Plate Builder</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Build a healthy meal! Drag or tap <strong>6 foods</strong> onto the plate — choose wisely!
@@ -218,7 +218,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           Build My Plate! 🍽️
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-green-700 hover:text-green-800 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-green-700 hover:text-green-800 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -280,7 +280,7 @@ export function HealthyPlateGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="text-white font-black text-lg">🍽️ Healthy Plate</span>
         <span className="text-white/80 text-sm font-semibold">{plateFoods.length} / {MAX_PLATE} filled</span>
       </div>
@@ -360,6 +360,7 @@ export function HealthyPlateGame(): React.JSX.Element {
             >
             {/* Division lines SVG */}
             <svg
+              aria-hidden="true"
               className="absolute inset-0 w-full h-full pointer-events-none"
               viewBox="0 0 100 100"
             >
@@ -378,8 +379,8 @@ export function HealthyPlateGame(): React.JSX.Element {
             {plateFoods.length === 0 && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
                 <div className="text-center">
-                  <div className="text-5xl mb-1 opacity-20">🍽️</div>
-                  <div className="text-sm font-bold text-gray-300">Drop or tap food</div>
+                  <div className="text-5xl mb-1 opacity-20" aria-hidden="true">🍽️</div>
+                  <div className="text-sm font-bold text-gray-600">Drop or tap food</div>
                 </div>
               </div>
             )}
