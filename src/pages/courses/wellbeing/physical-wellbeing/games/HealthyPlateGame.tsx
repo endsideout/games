@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 const GAME_ID = "healthy-plate";
 const GAME_DURATION = 90;
@@ -114,6 +115,7 @@ export function HealthyPlateGame(): React.JSX.Element {
   const [foods,      setFoods]      = useState<FoodItem[]>([]);
   const [plateFoods, setPlateFoods] = useState<FoodItem[]>([]);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  const { noTimeLimit } = useA11yPrefs();
   const [plateOver,  setPlateOver]  = useState(false);
   const [flash,      setFlash]      = useState<{ text: string; good: boolean } | null>(null);
 
@@ -136,7 +138,7 @@ export function HealthyPlateGame(): React.JSX.Element {
   }
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const interval = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -148,7 +150,7 @@ export function HealthyPlateGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function finishGame(items: FoodItem[]) {
     const score = calcHealthPct(items);
@@ -208,7 +210,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           Build My Plate! 🍽️
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-green-600 hover:text-green-800 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="text-green-700 hover:text-green-800 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -228,11 +230,11 @@ export function HealthyPlateGame(): React.JSX.Element {
             <h2 className="text-3xl font-black text-gray-800 mb-4">{msg}</h2>
             <div className="flex justify-center gap-6 mb-5">
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">{pct}</div>
+                <div className="text-3xl font-black text-green-700">{pct}</div>
                 <div className="text-sm text-green-800 font-bold">Health Score</div>
               </div>
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">
+                <div className="text-3xl font-black text-green-700">
                   {plateFoods.filter(f => f.healthScore >= 6).length}/{plateFoods.length}
                 </div>
                 <div className="text-sm text-green-800 font-bold">Healthy Picks</div>
@@ -249,7 +251,7 @@ export function HealthyPlateGame(): React.JSX.Element {
                     style={{ background: good ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)", border: `2px solid ${good ? "#22c55e" : "#ef4444"}` }}>
                     <span className="text-4xl">{food.emoji}</span>
                     <span className="text-xs font-bold" style={{ color: good ? "#15803d" : "#b91c1c" }}>{food.name} {good ? "✅" : "❌"}</span>
-                    <span className="text-xs text-gray-400">{food.healthScore}/10</span>
+                    <span className="text-xs text-gray-600">{food.healthScore}/10</span>
                   </div>
                 );
               })}
@@ -280,7 +282,7 @@ export function HealthyPlateGame(): React.JSX.Element {
         <div className="h-full transition-all duration-1000" style={{ width: `${timerPct}%`, background: timerColor }} />
       </div>
       <div className="flex justify-between px-6 py-1 flex-shrink-0">
-        <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>⏱️ {timeLeft}s</span>
+        <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
         <span className="text-white/70 text-sm">Drag foods onto the plate!</span>
       </div>
 

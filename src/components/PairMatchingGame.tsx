@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Card, PairMatchingGameProps } from "../types";
 import { Logo } from "./Logo";
+import { useA11yPrefs } from "../lib/a11yPrefs";
 
 // Utility to shuffle array
 function shuffleArray(array: string[]): Card[] {
@@ -30,6 +31,7 @@ export function PairMatchingGame({
   const [completed, setCompleted] = useState(false);
   const [moves, setMoves] = useState(0);
   const [timeLeft, setTimeLeft] = useState(gameConfig.time);
+  const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const [gridCols, setGridCols] = useState(4);
@@ -71,13 +73,14 @@ export function PairMatchingGame({
 
   // Timer effect
   useEffect(() => {
+    if (noTimeLimit) return;
     if (timeLeft > 0 && !completed && !gameOver) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       return () => clearTimeout(timer);
     } else if (timeLeft === 0 && !completed) {
       setGameOver(true);
     }
-  }, [timeLeft, completed, gameOver]);
+  }, [timeLeft, completed, gameOver, noTimeLimit]);
 
   useEffect(() => {
     if (firstCard && secondCard) {
@@ -159,14 +162,14 @@ export function PairMatchingGame({
               <div className="text-lg font-black text-blue-600 mb-1">⏰ TIME</div>
               <div
                 className={`text-2xl font-black ${
-                  timeLeft <= 10 ? "text-red-500 animate-pulse" : "text-blue-800"
+                  timeLeft <= 10 ? "text-red-700 animate-pulse" : "text-blue-800"
                 }`}
               >
-                {timeLeft}s
+                {noTimeLimit ? "No limit" : `${timeLeft}s`}
               </div>
             </div>
             <div className="text-center bg-white bg-opacity-70 rounded-xl p-2 border border-green-200 shadow-md">
-              <div className="text-lg font-black text-green-600 mb-1">⭐ SCORE</div>
+              <div className="text-lg font-black text-green-700 mb-1">⭐ SCORE</div>
               <div className="text-2xl font-black text-green-800">{score}</div>
             </div>
           </div>
@@ -240,7 +243,7 @@ export function PairMatchingGame({
               Don't worry, try again! You made {moves} moves.
             </p>
             <div className="bg-white rounded-xl p-4 mb-6 border-2 border-red-300">
-              <p className="text-3xl font-black text-orange-600">
+              <p className="text-3xl font-black text-orange-700">
                 Final Score: {score} points
               </p>
             </div>
@@ -304,7 +307,7 @@ export function PairMatchingGame({
                     {moves} moves • {timeLeft} seconds remaining
                   </p>
                 </div>
-                <p className="text-2xl mb-4 font-black text-orange-600">
+                <p className="text-2xl mb-4 font-black text-orange-700">
                   These are the principles of a healthy relationship!
                 </p>
 

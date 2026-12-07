@@ -297,7 +297,7 @@ export function FiltersPanel({
             <p className="text-2xl font-bold text-blue-800">{selectedGamesSummary.started}</p>
           </div>
           <div className="bg-green-50 p-4 rounded-lg">
-            <p className="text-sm text-green-600 font-medium">Games Completed</p>
+            <p className="text-sm text-green-700 font-medium">Games Completed</p>
             <p className="text-2xl font-bold text-green-800">{selectedGamesSummary.completed}</p>
           </div>
           <div className="bg-purple-50 p-4 rounded-lg">

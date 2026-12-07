@@ -18,6 +18,7 @@ import johnCakeImg from "../../../../../assets/images/games/emotinalwellbeingsce
 import sarahMovieImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/Sarah is watching a scary movie alone at night.webp";
 import benNoiseImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/Ben heard a loud noise outside his window at night.webp";
 import davidLunchImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/David's friend shared their lunch with him when he forgot his.webp";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 interface Scenario {
   id: number;
@@ -170,6 +171,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
   const [gameComplete, setGameComplete] = useState(false);
   const [showMenu, setShowMenu] = useState(true);
   const [timeLeft, setTimeLeft] = useState(15);
+  const { noTimeLimit } = useA11yPrefs();
 
   const currentScenario = scenarios[currentScenarioIndex];
   const progress = ((currentScenarioIndex + 1) / scenarios.length) * 100;
@@ -193,7 +195,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
 
   // Timer effect
   useEffect(() => {
-    if (!showMenu && !gameComplete && feedback === null) {
+    if (!showMenu && !gameComplete && feedback === null && !noTimeLimit) {
       if (timeLeft > 0) {
         const timer = setTimeout(() => {
           setTimeLeft(timeLeft - 1);
@@ -221,7 +223,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         });
       }
     }
-  }, [timeLeft, showMenu, gameComplete, feedback, currentScenarioIndex, score]);
+  }, [timeLeft, showMenu, gameComplete, feedback, currentScenarioIndex, score, noTimeLimit]);
 
   // Reset timer when moving to a new question
   useEffect(() => {
@@ -520,7 +522,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             >
               <div
                 className={`text-xs font-bold ${
-                  timeLeft <= 5 ? "text-red-600" : "text-orange-600"
+                  timeLeft <= 5 ? "text-red-700" : "text-orange-700"
                 }`}
               >
                 TIME
@@ -530,7 +532,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                   timeLeft <= 5 ? "text-red-800" : "text-orange-800"
                 }`}
               >
-                ⏰ {timeLeft}s
+                ⏰ {noTimeLimit ? "No limit" : `${timeLeft}s`}
               </div>
             </div>
             <div className="bg-white bg-opacity-90 rounded-xl p-2 border-2 border-pink-300 shadow-lg">
@@ -620,7 +622,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                       <p className="text-2xl font-black text-green-700">
                         ✨ Correct! Great job! ✨
                       </p>
-                      <p className="text-base text-green-600 mt-1">
+                      <p className="text-base text-green-700 mt-1">
                         +10 points!
                       </p>
                     </div>
@@ -629,7 +631,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                       <p className="text-2xl font-black text-orange-700">
                         ⏰ Time's Up! ⏰
                       </p>
-                      <p className="text-base text-orange-600 mt-1">
+                      <p className="text-base text-orange-700 mt-1">
                         -5 points
                       </p>
                     </div>
@@ -638,7 +640,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                       <p className="text-2xl font-black text-red-700">
                         Not quite! Next question! 💪
                       </p>
-                      <p className="text-base text-red-600 mt-1">-5 points</p>
+                      <p className="text-base text-red-700 mt-1">-5 points</p>
                     </div>
                   )}
                 </div>

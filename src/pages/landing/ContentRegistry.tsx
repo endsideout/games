@@ -58,7 +58,7 @@ function GameHeader({ game }: { game: Game }) {
   return (
     <div style={{ marginBottom: "0.6rem" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: "0.35rem" }}>
-        <span style={{ fontFamily: "sans-serif", fontSize: "0.72rem", fontWeight: 700, color: "#9ca3af", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+        <span style={{ fontFamily: "sans-serif", fontSize: "0.72rem", fontWeight: 700, color: "#4b5563", letterSpacing: "0.06em", textTransform: "uppercase" }}>
           {game.id}
         </span>
         <SectionBadge label={game.module} />
@@ -109,7 +109,7 @@ function QATable({ rows }: { rows: QARow[] }) {
             <tr key={r.id} style={{ background: i % 2 === 0 ? "white" : BRAND_L, borderBottom: "1px solid #e5e7eb" }}>
               <td style={TD}>
                 <span style={{ fontWeight: 700, color: BRAND, fontFamily: "sans-serif" }}>{r.id}</span>
-                {r.scenario && <span style={{ display: "block", color: "#6b7280", fontSize: "0.75rem", marginTop: 2, fontStyle: "italic" }}>{r.scenario}</span>}
+                {r.scenario && <span style={{ display: "block", color: "#4b5563", fontSize: "0.75rem", marginTop: 2, fontStyle: "italic" }}>{r.scenario}</span>}
               </td>
               <td style={TD}>{r.question}</td>
               <td style={TD}>{r.optionA}</td>
@@ -399,9 +399,9 @@ export function ContentRegistry(): React.JSX.Element {
         </section>
 
         {/* Footer */}
-        <footer style={{ borderTop: `2px solid ${BRAND}`, paddingTop: "1rem", fontFamily: "sans-serif", fontSize: "0.8rem", color: "#6b7280" }}>
+        <footer style={{ borderTop: `2px solid ${BRAND}`, paddingTop: "1rem", fontFamily: "sans-serif", fontSize: "0.8rem", color: "#4b5563" }}>
           For questions regarding this document, contact{" "}
-          <a href="mailto:info@endsideout.org" style={{ color: BRAND }}>info@endsideout.org</a>
+          <a href="mailto:info@endsideout.org" style={{ color: BRAND, textDecoration: "underline" }}>info@endsideout.org</a>
         </footer>
 
       </div>

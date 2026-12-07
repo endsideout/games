@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 
 const GAME_ID        = "least-sugar-game";
 const GAME_DURATION  = 120; // 2 minutes
@@ -89,6 +90,7 @@ export function LeastSugarGame(): React.JSX.Element {
   const [answers,     setAnswers]     = useState<Answer[]>([]);
   const [score,       setScore]       = useState(0);
   const [timeLeft,    setTimeLeft]    = useState(GAME_DURATION);
+  const { noTimeLimit } = useA11yPrefs();
   const [picked,      setPicked]      = useState<"left" | "right" | null>(null); // chosen this round
 
   const sessionIdRef = useRef("");
@@ -116,7 +118,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
   // Countdown timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -129,7 +131,7 @@ export function LeastSugarGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function startGame() {
     setRoundIdx(0);
@@ -235,7 +237,7 @@ export function LeastSugarGame(): React.JSX.Element {
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correct} / {total}</div>
+              <div className="text-2xl font-black text-green-700">{correct} / {total}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
@@ -329,7 +331,7 @@ export function LeastSugarGame(): React.JSX.Element {
           <div className="flex items-center gap-1 rounded-full px-3 py-1 border-2"
             style={{ background: timerBg, borderColor: timerBorder }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}s</span>
+            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
           </div>
         </div>
       </div>
@@ -345,7 +347,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
         {/* Question + round indicator */}
         <div className="text-center">
-          <p className="text-base font-bold text-gray-400 uppercase tracking-widest mb-3">
+          <p className="text-base font-bold text-gray-600 uppercase tracking-widest mb-3">
             Round {roundIdx + 1} of {ROUNDS.length}
           </p>
           <h2 className="text-5xl font-black text-gray-800">{round.question}</h2>
@@ -371,14 +373,14 @@ export function LeastSugarGame(): React.JSX.Element {
                 {picked && (
                   <div className="mt-4 text-center px-2">
                     <p className="text-sm font-semibold italic text-gray-500">{food.fact}</p>
-                    {isCorrect && <p className="text-green-600 font-black text-base mt-2">✅ Correct!</p>}
-                    {isWrong   && <p className="text-red-500 font-black text-base mt-2">❌ Not quite!</p>}
+                    {isCorrect && <p className="text-green-700 font-black text-base mt-2">✅ Correct!</p>}
+                    {isWrong   && <p className="text-red-700 font-black text-base mt-2">❌ Not quite!</p>}
                   </div>
                 )}
 
                 {/* Explanation below both cards */}
                 {!picked && (
-                  <p className="text-gray-400 text-sm mt-4 font-semibold">Tap to choose</p>
+                  <p className="text-gray-600 text-sm mt-4 font-semibold">Tap to choose</p>
                 )}
               </div>
             );

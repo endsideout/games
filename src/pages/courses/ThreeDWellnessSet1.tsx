@@ -153,7 +153,7 @@ export function ThreeDWellnessSet1(): React.JSX.Element {
               <p className={`font-black text-base leading-snug mb-1 ${game.text}`}>{game.name}</p>
 
               {/* Dimension tag */}
-              <span className="text-xs font-bold text-gray-400 bg-white/70 rounded-full px-2 py-0.5 mb-4">
+              <span className="text-xs font-bold text-gray-600 bg-white/70 rounded-full px-2 py-0.5 mb-4">
                 {game.dimension}
               </span>
 

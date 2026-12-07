@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice } from "../../../../lib/audio";
 import { gradeToMode } from "../../../../utils/gradeMode";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 
 const GAME_ID       = "sometimes-anytime-food";
 const GAME_DURATION = 60; // seconds
@@ -264,6 +265,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
   const [placedSometimes, setPlacedSometimes] = useState<PlacedEntry[]>([]);
   const [placedAnytime,   setPlacedAnytime]   = useState<PlacedEntry[]>([]);
   const [timeLeft,        setTimeLeft]        = useState(GAME_DURATION);
+  const { noTimeLimit } = useA11yPrefs();
   const [score,           setScore]           = useState(0);
 
   const sessionIdRef = useRef("");
@@ -281,7 +283,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
 
   // Countdown timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -294,7 +296,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   // Auto-start from grade on mount
   const hasAutoStarted = React.useRef(false);
@@ -371,7 +373,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           <p className="text-gray-500 text-sm mb-6 leading-relaxed">
             Drag each food to the right group —{" "}
             <strong className="text-orange-500">Sometimes</strong> foods are treats,{" "}
-            <strong className="text-green-600">Anytime</strong> foods are always good for you!
+            <strong className="text-green-700">Anytime</strong> foods are always good for you!
           </p>
           <p className="text-gray-700 font-black text-base mb-4">Choose your level:</p>
           <div className="flex flex-col gap-4">
@@ -417,7 +419,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correctCount} / {total}</div>
+              <div className="text-2xl font-black text-green-700">{correctCount} / {total}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
@@ -437,8 +439,8 @@ export function SometimesAnytimeGame(): React.JSX.Element {
                       ? `✅ Correct — ${r.food.category === "sometimes" ? "Sometimes" : "Anytime"} food`
                       : `❌ It's a ${r.food.category === "sometimes" ? "Sometimes" : "Anytime"} food`}
                   </p>
-                  {r.food.benefit    && <p className="text-xs text-green-600 font-semibold mt-0.5">✨ {r.food.benefit.text}</p>}
-                  {r.food.nonBenefit && <p className="text-xs text-orange-600 font-semibold mt-0.5">⚠️ {r.food.nonBenefit.text}</p>}
+                  {r.food.benefit    && <p className="text-xs text-green-700 font-semibold mt-0.5">✨ {r.food.benefit.text}</p>}
+                  {r.food.nonBenefit && <p className="text-xs text-orange-700 font-semibold mt-0.5">⚠️ {r.food.nonBenefit.text}</p>}
                 </div>
               </div>
             ))}
@@ -482,8 +484,8 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               borderColor: timeLeft <= 10 ? "#ef4444" : "#22c55e",
             }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timeLeft <= 10 ? "#ef4444" : "#16a34a" }}>
-              {timeLeft}s
+            <span className="font-black text-sm" style={{ color: timeLeft <= 10 ? "#b91c1c" : "#15803d" }}>
+              {noTimeLimit ? "No limit" : `${timeLeft}s`}
             </span>
           </div>
         </div>
@@ -518,7 +520,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
         >
           <div className="text-center mb-3 flex-shrink-0">
             <div className="text-4xl">🎉</div>
-            <p className="text-xl font-black text-orange-600">Sometimes</p>
+            <p className="text-xl font-black text-orange-700">Sometimes</p>
             <p className="text-xs text-orange-500 font-semibold">Treat foods</p>
           </div>
           <div className="flex-1 flex flex-wrap gap-3 content-start justify-center overflow-y-auto">
@@ -551,7 +553,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               >
                 <div style={{ fontSize: 100, lineHeight: 1 }}>{current.emoji}</div>
                 <p className="font-black text-gray-800 text-2xl mt-4">{current.name}</p>
-                <p className="text-gray-400 text-xs mt-2 font-semibold">Drag to Sometimes or Anytime →</p>
+                <p className="text-gray-600 text-xs mt-2 font-semibold">Drag to Sometimes or Anytime →</p>
               </div>
 
               <div className="flex gap-3">
@@ -601,7 +603,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
         >
           <div className="text-center mb-3 flex-shrink-0">
             <div className="text-4xl">✅</div>
-            <p className="text-xl font-black text-green-600">Anytime</p>
+            <p className="text-xl font-black text-green-700">Anytime</p>
             <p className="text-xs text-green-500 font-semibold">Healthy foods</p>
           </div>
           <div className="flex-1 flex flex-wrap gap-3 content-start justify-center overflow-y-auto">

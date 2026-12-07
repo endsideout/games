@@ -753,7 +753,7 @@ function CriteriaTable({ criteria, tableNum, title }: {
                     {c.id} {c.label}
                   </a>
                   {c.badge && (
-                    <span style={{ display: "block", fontSize: "0.72rem", color: "#6b7280", marginTop: 2, fontFamily: "sans-serif" }}>
+                    <span style={{ display: "block", fontSize: "0.72rem", color: "#4b5563", marginTop: 2, fontFamily: "sans-serif" }}>
                       ({c.badge})
                     </span>
                   )}
@@ -886,7 +886,7 @@ export function VPATReport(): React.JSX.Element {
                   </th>
                   <td style={{ padding: "9px 0", fontFamily: "sans-serif", color: "#374151", lineHeight: 1.75 }}>
                     {k === "Contact Information"
-                      ? <a href={`mailto:${v}`} style={{ color: BRAND }}>{v}</a>
+                      ? <a href={`mailto:${v}`} style={{ color: BRAND, textDecoration: "underline" }}>{v}</a>
                       : v}
                   </td>
                 </tr>
@@ -1116,7 +1116,7 @@ export function VPATReport(): React.JSX.Element {
           <h2 id="wcag-h" style={{ fontSize: "1.1rem", fontWeight: 800, color: BRAND, fontFamily: "sans-serif", marginBottom: "0.4rem" }}>
             WCAG 2.x Report
           </h2>
-          <p style={{ fontFamily: "sans-serif", fontSize: "0.83rem", color: "#6b7280", marginBottom: "2rem" }}>
+          <p style={{ fontFamily: "sans-serif", fontSize: "0.83rem", color: "#4b5563", marginBottom: "2rem" }}>
             Criteria are evaluated for full pages and complete processes, using technology in ways that
             are supported by accessibility features, in accordance with the WCAG 2.0 Conformance
             Requirements. Each criterion title links to the corresponding section of the W3C WCAG 2.2
@@ -1129,10 +1129,10 @@ export function VPATReport(): React.JSX.Element {
         </section>
 
         {/* Footer */}
-        <footer style={{ borderTop: `2px solid ${BRAND}`, paddingTop: "1rem", marginTop: "2rem", fontSize: "0.77rem", color: "#6b7280", fontFamily: "sans-serif" }}>
+        <footer style={{ borderTop: `2px solid ${BRAND}`, paddingTop: "1rem", marginTop: "2rem", fontSize: "0.77rem", color: "#4b5563", fontFamily: "sans-serif" }}>
           <p>
             For questions regarding this report, contact{" "}
-            <a href={`mailto:${META.contact}`} style={{ color: BRAND }}>{META.contact}</a>
+            <a href={`mailto:${META.contact}`} style={{ color: BRAND, textDecoration: "underline" }}>{META.contact}</a>
           </p>
         </footer>
 

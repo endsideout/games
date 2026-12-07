@@ -5,6 +5,7 @@ import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
 import { speak as speakShared, stopVoice, getPreferredVoice } from "../../../../../lib/audio";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 const GAME_ID = "job-path-maze";
 const LIVES = 3;
@@ -133,6 +134,7 @@ export function JobPathMaze(): React.JSX.Element {
   const [checkpoint,     setCheckpoint]     = useState(0);
   const [lives,          setLives]          = useState(LIVES);
   const [timeLeft,       setTimeLeft]       = useState(SECONDS_PER_JOB);
+  const { noTimeLimit } = useA11yPrefs();
   const [answerState,    setAnswerState]    = useState<AnswerState>("idle");
   const [chosenOption,   setChosenOption]   = useState<number | null>(null);
   const [totalScore,     setTotalScore]     = useState(0);
@@ -185,7 +187,7 @@ export function JobPathMaze(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (phase !== "playing" || answerState !== "idle") return;
+    if (phase !== "playing" || answerState !== "idle" || noTimeLimit) return;
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -206,7 +208,7 @@ export function JobPathMaze(): React.JSX.Element {
       });
     }, 1000);
     return stopTimer;
-  }, [phase, answerState, stopTimer]);
+  }, [phase, answerState, stopTimer, noTimeLimit]);
 
   function startGame() {
     const picked = shuffleArray(ALL_JOBS).slice(0, 3);
@@ -362,7 +364,7 @@ export function JobPathMaze(): React.JSX.Element {
           <h2 className="text-3xl font-black text-gray-800 mb-2">Journey Complete!</h2>
           <div className="inline-block bg-orange-100 border-2 border-orange-300 rounded-xl px-6 py-3 mb-4">
             <div className="text-orange-800 font-black text-2xl">{totalScore} / {totalJobs * 4} correct</div>
-            <div className="text-orange-600 text-sm font-semibold">{pct}% accuracy</div>
+            <div className="text-orange-700 text-sm font-semibold">{pct}% accuracy</div>
           </div>
           <div className="flex gap-4 justify-center mb-4">
             {Array.from({ length: LIVES }).map((_, i) => (
@@ -403,7 +405,7 @@ export function JobPathMaze(): React.JSX.Element {
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-sm font-semibold">Job {jobIndex + 1} / {totalJobs}</span>
           <div className="font-black text-xl px-4 py-1 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
-            ⏱️ {timeLeft}s
+            ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -498,7 +500,7 @@ export function JobPathMaze(): React.JSX.Element {
           <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-white/50 p-6 flex-shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
-                <p className="text-gray-400 text-xs font-bold uppercase tracking-wide mb-2">Question {checkpoint + 1}</p>
+                <p className="text-gray-600 text-xs font-bold uppercase tracking-wide mb-2">Question {checkpoint + 1}</p>
                 <p className="text-xl font-black text-gray-800 leading-snug">{cp.question}</p>
               </div>
               <button

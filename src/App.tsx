@@ -5,6 +5,7 @@ import { GameUserProvider } from "./context/GameUserContext";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { EnvironmentBanner, RequirePlayerProfile, GradeModeWrapper, CopyrightFooter } from "./components";
+import { SkipLink, MainContent, RouteTitle, FocusRescue } from "./components/A11yLayout";
 
 const MascotWidget = lazy(() =>
   import("./components/Mascot/MascotWidget").then(m => ({ default: m.MascotWidget }))
@@ -72,10 +73,14 @@ export default function App(): React.JSX.Element {
     <Router>
       <AuthProvider>
         <GameUserProvider>
+          <SkipLink />
+          <RouteTitle />
           <EnvironmentBanner />
           <Suspense fallback={null}>
             <MascotWidget />
           </Suspense>
+          <MainContent>
+          <FocusRescue />
           <RequirePlayerProfile>
           <Routes>
         <Route path="/" element={<Home />} />
@@ -166,6 +171,7 @@ export default function App(): React.JSX.Element {
         />
       </Routes>
           </RequirePlayerProfile>
+          </MainContent>
           <CopyrightFooter />
       </GameUserProvider>
       </AuthProvider>

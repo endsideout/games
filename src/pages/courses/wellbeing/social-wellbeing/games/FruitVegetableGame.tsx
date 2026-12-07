@@ -27,6 +27,7 @@ import onionImg from "../../../../../assets/images/games/vegetables/onion.webp";
 import spinachImg from "../../../../../assets/images/games/vegetables/spinach.webp";
 import potatoImg from "../../../../../assets/images/games/vegetables/potato.webp";
 import brinjalImg from "../../../../../assets/images/games/vegetables/brinjal.webp";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 interface Item {
   id: number;
@@ -73,6 +74,7 @@ export function FruitVegetableGame(): React.JSX.Element {
   const [remainingItems, setRemainingItems] = useState<Item[]>([]);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(40);
+  const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [fruitsColumn, setFruitsColumn] = useState<Item[]>([]);
@@ -107,6 +109,7 @@ export function FruitVegetableGame(): React.JSX.Element {
 
   // Timer effect
   useEffect(() => {
+    if (noTimeLimit) return;
     if (gameStarted && !gameOver && timeLeft > 0) {
       const timer = setTimeout(() => {
         setTimeLeft((prev) => prev - 1);
@@ -123,7 +126,7 @@ export function FruitVegetableGame(): React.JSX.Element {
         moves: movesRef.current,
       });
     }
-  }, [gameStarted, gameOver, timeLeft, score, trackEvent]);
+  }, [gameStarted, gameOver, timeLeft, score, trackEvent, noTimeLimit]);
 
   // Handle drag start
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>): void => {
@@ -241,7 +244,7 @@ export function FruitVegetableGame(): React.JSX.Element {
             Game Over!
           </h1>
           <div className="mb-8">
-            <p className="text-4xl font-bold text-green-600 mb-4">
+            <p className="text-4xl font-bold text-green-700 mb-4">
               Final Score: {score} points
             </p>
             <p className="text-2xl text-gray-700">
@@ -287,7 +290,7 @@ export function FruitVegetableGame(): React.JSX.Element {
           <div className="flex items-center gap-3">
             <Logo size="sm" />
             <div className="text-3xl font-bold text-blue-600">
-              Time: {timeLeft}s
+              Time: {noTimeLimit ? "No limit" : `${timeLeft}s`}
             </div>
           </div>
           <button

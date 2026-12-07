@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 
 const GAME_ID = "budgeting-game";
 const GAME_TIME_SECONDS = 120;
@@ -55,6 +56,7 @@ export function BudgetingGame(): React.JSX.Element {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_TIME_SECONDS);
+  const { noTimeLimit } = useA11yPrefs();
   const [needGlow, setNeedGlow] = useState<JarGlow>(null);
   const [wantGlow, setWantGlow] = useState<JarGlow>(null);
   const [animatingOut, setAnimatingOut] = useState(false);
@@ -82,7 +84,7 @@ export function BudgetingGame(): React.JSX.Element {
   );
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     timerRef.current = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
@@ -94,7 +96,7 @@ export function BudgetingGame(): React.JSX.Element {
       });
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function startGame() {
     sessionIdRef.current = generateSessionId();
@@ -201,7 +203,7 @@ export function BudgetingGame(): React.JSX.Element {
             🎮 Start Game!
           </button>
           <div className="mt-6">
-            <Link to={backTo} className="text-gray-400 hover:text-gray-600 underline text-sm">
+            <Link to={backTo} className="text-gray-600 hover:text-gray-600 underline text-sm">
               ← Back to Financial Literacy
             </Link>
           </div>
@@ -221,7 +223,7 @@ export function BudgetingGame(): React.JSX.Element {
             <div className="text-5xl mb-3">{pct === 100 ? "🏆" : pct >= 70 ? "🌟" : "💪"}</div>
             <h2 className="text-3xl font-bold text-gray-800 mb-1">Game Over!</h2>
             <p className="text-xl text-gray-600 mb-6">
-              You got <span className="font-bold text-green-600">{score}</span> out of{" "}
+              You got <span className="font-bold text-green-700">{score}</span> out of{" "}
               <span className="font-bold">{ALL_ITEMS.length}</span> correct ({pct}%)
             </p>
             <div className="flex justify-center gap-4 flex-wrap">
@@ -261,7 +263,7 @@ export function BudgetingGame(): React.JSX.Element {
             ✅ {score} / {ALL_ITEMS.length}
           </div>
           <div className={`border-2 rounded-xl px-4 py-1.5 font-bold text-lg ${isLowTime ? "bg-red-100 border-red-400 text-red-700 animate-pulse" : "bg-blue-100 border-blue-400 text-blue-800"}`}>
-            ⏱️ {formatTime(timeLeft)}
+            ⏱️ {noTimeLimit ? "No limit" : formatTime(timeLeft)}
           </div>
         </div>
       </div>
@@ -302,8 +304,8 @@ export function BudgetingGame(): React.JSX.Element {
           >
             <div style={{ fontSize: 100, lineHeight: 1.1 }} className="pointer-events-none mb-4">{currentItem?.emoji}</div>
             <div className="text-3xl font-extrabold text-gray-800 pointer-events-none leading-tight">{currentItem?.name}</div>
-            <div className="text-2xl font-bold text-green-600 pointer-events-none mt-1">${currentItem?.value}</div>
-            <div className="text-sm text-gray-400 mt-2 pointer-events-none font-medium">{currentIndex + 1} / {items.length}</div>
+            <div className="text-2xl font-bold text-green-700 pointer-events-none mt-1">${currentItem?.value}</div>
+            <div className="text-sm text-gray-600 mt-2 pointer-events-none font-medium">{currentIndex + 1} / {items.length}</div>
           </div>
           <p className="text-white/70 text-sm font-medium text-center">
             {isDragging ? "Drop it in a jar! 🎯" : "Drag to a jar\nor tap one 👆"}
@@ -528,7 +530,7 @@ function ResultJar({ title, color, placedItems }: ResultJarProps) {
       <h3 className={`text-xl font-bold ${header} mb-1 text-center`}>{title}</h3>
       <p className="text-center text-green-700 font-bold text-lg mb-4">Total: ${total}</p>
       {placedItems.length === 0 ? (
-        <p className="text-center text-gray-400 text-sm">No items placed here</p>
+        <p className="text-center text-gray-600 text-sm">No items placed here</p>
       ) : (
         <ul className="space-y-2">
           {placedItems.map((item, i) => (

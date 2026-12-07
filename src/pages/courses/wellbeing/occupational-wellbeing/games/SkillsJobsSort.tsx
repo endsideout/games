@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 
 const GAME_ID = "skills-jobs-sort";
 const GAME_DURATION = 90;
@@ -50,6 +51,7 @@ export function SkillsJobsSort(): React.JSX.Element {
   const [results,    setResults]    = useState<Result[]>([]);
   const [feedback,   setFeedback]   = useState<FeedbackState>(null);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  const { noTimeLimit } = useA11yPrefs();
   const [dragOver,   setDragOver]   = useState<string | null>(null);
 
   const sessionIdRef = useRef("");
@@ -78,7 +80,7 @@ export function SkillsJobsSort(): React.JSX.Element {
 
   // Countdown timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const interval = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -92,7 +94,7 @@ export function SkillsJobsSort(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function handleDrop(careerId: string, skill: Skill) {
     if (feedbackRef.current) return;
@@ -173,11 +175,11 @@ export function SkillsJobsSort(): React.JSX.Element {
             </h2>
             <div className="flex justify-center gap-6 mb-4">
               <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-orange-600">{score}</div>
+                <div className="text-3xl font-black text-orange-700">{score}</div>
                 <div className="text-sm text-orange-800 font-bold">Points</div>
               </div>
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">{correct}/{total}</div>
+                <div className="text-3xl font-black text-green-700">{correct}/{total}</div>
                 <div className="text-sm text-green-800 font-bold">Correct</div>
               </div>
             </div>
@@ -237,7 +239,7 @@ export function SkillsJobsSort(): React.JSX.Element {
       </div>
       <div className="flex justify-between items-center px-6 py-1 flex-shrink-0">
         <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>
-          ⏱️ {timeLeft}s
+          ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
         </span>
         <span className="text-white/70 text-sm font-semibold">
           {currentIdx + 1} / {SKILLS.length}
