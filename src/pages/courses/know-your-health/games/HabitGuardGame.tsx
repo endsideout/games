@@ -14,8 +14,8 @@ const MAX_PIMPLES = 5;
 const SPAWN_MS   = 2100;
 const SPEED_MIN  = 68;
 const SPEED_MAX  = 108;
-// "No time limit" setting: items fall at a third of the speed and arrive less often (WCAG 2.2.1)
-const SLOW_FACTOR = 3;
+// "No time limit" setting: items fall at a tenth of the speed and arrive less often (WCAG 2.2.1)
+const SLOW_FACTOR = 10;
 const isSlow = () => getA11yPrefs().noTimeLimit;
 
 // Fixed pimple positions on the face (SVG coords, face center ≈ cx=70,cy=76)
@@ -42,6 +42,8 @@ function CharacterSVG({
     state === "happy" ? "#22c55e" : state === "hurt" ? "#ef4444" : "transparent";
   return (
     <svg
+      role="img"
+      aria-label={`Your character${pimpleCount ? `, ${pimpleCount} pimple${pimpleCount > 1 ? "s" : ""}` : ", no pimples"}`}
       viewBox="0 0 140 200"
       style={{
         height: "50vh",
@@ -230,6 +232,7 @@ export function HabitGuardGame(): React.JSX.Element {
   // Tap / keyboard alternative to dragging: pick up an item, then press the character.
   // A picked-up item stops falling, like an item being dragged.
   const pickedRef = useRef<number | null>(null);
+  const focusedIdRef = useRef<number | null>(null); // an item with keyboard focus holds still
   const rafRef          = useRef(0);
   const lastTsRef       = useRef(0);
   const idCtrRef        = useRef(0);
@@ -277,7 +280,7 @@ export function HabitGuardGame(): React.JSX.Element {
     spawnQueueRef.current = [...items].sort(() => Math.random() - 0.5);
     nextSpawnRef.current = 0;
 
-    speak("Habits are falling! Drag good habits to the character to heal pimples. Let bad habits go down and fall away!");
+    speak("Habits are falling! Drag good habits to the character, or tap a habit and then tap the character, to heal pimples. Let bad habits go down and fall away!");
     setPhase("playing");
   }, []);
 
@@ -322,13 +325,13 @@ export function HabitGuardGame(): React.JSX.Element {
             isDragging: false, dragOffX: 0, dragOffY: 0, removed: false,
           },
         ];
-        nextSpawnRef.current = ts + SPAWN_MS * (isSlow() ? 2 : 1);
+        nextSpawnRef.current = ts + SPAWN_MS * (isSlow() ? 4 : 1);
         speak(def.voice);
       }
 
       // Items just fall — no effect when they reach the bottom or character
       itemsRef.current = itemsRef.current.map(item => {
-        if (item.removed || item.isDragging || item.id === pickedRef.current) return item;
+        if (item.removed || item.isDragging || item.id === pickedRef.current || item.id === focusedIdRef.current) return item;
         const ny = item.y + item.speed * dt;
         // Fell off screen — silently remove, no effect
         if (ny > ch + 10) return { ...item, y: ny, removed: true };
@@ -472,16 +475,16 @@ export function HabitGuardGame(): React.JSX.Element {
       >
         <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-lg w-full mx-4 text-center">
           <Logo size="md" className="mx-auto mb-4" />
-          <div style={{ fontSize: "3.5rem" }}>🛡️</div>
+          <div style={{ fontSize: "3.5rem" }} aria-hidden="true">🛡️</div>
           <h1 className="text-3xl font-black text-gray-800 mb-1 mt-1">Guard Your Health!</h1>
           <p className="text-gray-600 mb-3 text-sm leading-relaxed">
             Habits fall from the sky on both sides!<br />
-            <span className="text-green-700 font-bold">🟢 Drag good habits</span> onto the character to earn points and heal pimples.<br />
+            <span className="text-green-700 font-bold">🟢 Drag good habits</span> onto the character (or tap a habit, then tap the character) to earn points and heal pimples.<br />
             <span className="text-red-700 font-bold">🔴 Let bad habits</span> go down — or they cause pimples!
           </p>
           <div className="flex gap-3 justify-center mb-5 text-sm flex-wrap">
             <div className="flex items-center gap-1 bg-green-50 rounded-xl px-3 py-2 border border-green-300">
-              <span>🟢</span><span className="text-green-700 font-semibold">Drag to character = heals</span>
+              <span>🟢</span><span className="text-green-700 font-semibold">Drag or tap to character = heals</span>
             </div>
             <div className="flex items-center gap-1 bg-red-50 rounded-xl px-3 py-2 border border-red-300">
               <span>🔴</span><span className="text-red-700 font-semibold">Drops on character = pimple</span>
@@ -504,7 +507,7 @@ export function HabitGuardGame(): React.JSX.Element {
               🚀 3rd – 8th Grade
             </button>
           </div>
-          <Link to={backTo} className="mt-5 inline-block text-gray-600 hover:text-gray-600 text-sm">
+          <Link to={backTo} className="mt-5 inline-block py-1 text-gray-600 hover:text-gray-700 text-sm">
             ← Back
           </Link>
         </div>
@@ -583,22 +586,18 @@ export function HabitGuardGame(): React.JSX.Element {
         userSelect: "none",
       }}
     >
-      <style>{`
-        @keyframes cloudMove { from { transform: translateX(-160px); } to { transform: translateX(108vw); } }
-      `}</style>
-
-      {/* Clouds */}
+      {/* Clouds: still, so the only movement on screen is the habits (WCAG 2.2.2) */}
       {[0, 1, 2].map(i => (
         <div
           key={i}
+          aria-hidden="true"
           style={{
             position: "absolute",
             top: `${6 + i * 9}%`,
+            left: `${[8, 62, 34][i]}%`,
             fontSize: "3rem",
             opacity: 0.4,
             pointerEvents: "none",
-            animation: `cloudMove ${17 + i * 7}s linear infinite`,
-            animationDelay: `${-i * 5}s`,
           }}
         >
           ☁️
@@ -699,6 +698,8 @@ export function HabitGuardGame(): React.JSX.Element {
             aria-label={`${it.label}${pickedRef.current === it.id ? ", picked up" : ". Pick it up"}`}
             aria-pressed={pickedRef.current === it.id}
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickItem(it.id); } }}
+            onFocus={() => { focusedIdRef.current = it.id; }}
+            onBlur={() => { if (focusedIdRef.current === it.id) focusedIdRef.current = null; }}
             onPointerDown={e => onPtrDown(e, it.id)}
             onPointerMove={e => onPtrMove(e, it.id)}
             onPointerUp={e => onPtrUp(e, it.id)}

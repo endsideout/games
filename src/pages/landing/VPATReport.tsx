@@ -42,7 +42,7 @@ const META = {
     "announcements for game feedback. Ratings below have been revised to match, and some earlier " +
     "Supports ratings have been lowered where they had not been verified. A manual screen-reader " +
     "and tablet review is still to be completed. EndsideOut now targets WCAG 2.1 Level AA conformance, " +
-    "the standard named in the ADA Title II rule for state and local government, by March 31, 2027. " +
+    "the standard named in the ADA Title II rule for state and local government, by December 20, 2026. " +
     "This document will be updated as each phase is completed.",
 };
 
@@ -75,18 +75,19 @@ const LEVEL_A: Criterion[] = [
     id: "1.1.1", label: "Non-text Content", anchor: "#text-equiv-all", badge: "Level A",
     level: "Partially Supports",
     remarks:
-      "The decorative 3D mascot canvas is now hidden from assistive technology, and interactive game pieces that are shown mainly as emoji or images now carry accessible names (for example \"Add Apple to the plate\"). Some SVG characters and illustrations, and some emoji used as static content, still have no text alternative.",
+      "The decorative 3D mascot canvas is now hidden from assistive technology, and interactive game pieces that are shown mainly as emoji or images now carry accessible names (for example \"Add Apple to the plate\"). SVG characters and illustrations that carry meaning (for example the water glass and the race track) now have text alternatives that update as the game changes, and decorative SVGs and emoji are hidden from screen readers. A full screen-reader review to confirm this is scheduled.",
   },
   {
     id: "1.2.1", label: "Audio-only and Video-only (Prerecorded)", anchor: "#audio-only-and-video-only-prerecorded", badge: "Level A",
-    level: "Not Applicable",
-    remarks: "The platform does not contain standalone prerecorded audio-only or video-only content.",
+    level: "Partially Supports",
+    remarks:
+      "Each game opens with a prerecorded instruction clip spoken by the helper character. The same instructions are shown as text in the helper's speech bubble while the clip plays, and can be shown again at any time with the Help button. With sound turned off, the text is shown instead of playing the clip and is sent to screen readers. The First Paycheck pages read aloud text that is already on screen. The wording of every clip has not yet been checked word for word against its text.",
   },
   {
     id: "1.2.2", label: "Captions (Prerecorded)", anchor: "#captions-prerecorded", badge: "Level A",
-    level: "Does Not Support",
+    level: "Not Applicable",
     remarks:
-      "Prerecorded instruction audio clips do not have synchronized captions. The mascot's speech bubble shows the message text while a clip plays, and when sound is turned off the text stays on screen and is sent to screen readers, but this is not yet a synchronized caption for every clip.",
+      "The platform has no prerecorded video. Its instruction clips are audio-only and are covered under 1.2.1.",
   },
   {
     id: "1.2.3", label: "Audio Description or Media Alternative (Prerecorded)", anchor: "#audio-description-or-media-alternative-prerecorded", badge: "Level A",
@@ -143,15 +144,15 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.2.1", label: "Timing Adjustable", anchor: "#timing-adjustable", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "A \"No time limit\" setting in the same settings (⚙️) menu turns off the countdown in all timed games, and the timer shows \"No limit\". In the two arcade games the same setting slows items to one third of their normal speed, spaces them further apart and adds a Finish button. WCAG asks that time be extendable by at least ten times, which the arcade slow mode does not yet reach.",
+      "A \"No time limit\" setting in the same settings (⚙️) menu turns off the countdown in all timed games, and the timer shows \"No limit\". In the two arcade games the same setting slows falling items to one tenth of their normal speed, spaces them further apart and adds a Finish button, and an item that has keyboard focus or has been picked up stops falling. The setting is remembered between games.",
   },
   {
     id: "2.2.2", label: "Pause, Stop, Hide", anchor: "#pause-stop-hide", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "The Surya Namaskar pose animation now has a pause button and starts paused when the user has asked their system to reduce motion. The mascot's attention pulse stops after a few seconds. Other looping animations in the games have not yet been reviewed for a pause control.",
+      "The Surya Namaskar pose animation has a pause button and starts paused when the user has asked their system to reduce motion. Other looping animations (bouncing, pulsing and the race runner) stop on their own within about five seconds, and all animation is turned off when the user has asked their system to reduce motion.",
   },
   {
     id: "2.3.1", label: "Three Flashes or Below Threshold", anchor: "#three-flashes-or-below-threshold", badge: "Level A",
@@ -313,11 +314,11 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "1.4.10", label: "Reflow", anchor: "#reflow", badge: "Level AA — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "The 25%/75% split-panel layout used in the BrainHealthGame and FinishRaceGame does not " +
-      "reflow to a single column at a 320-pixel viewport width. Users at that viewport width " +
-      "must scroll horizontally to access both panels.",
+      "Game screens tested at a 320-pixel viewport width, including Least Sugar, Pair Matching, " +
+      "Fruit or Vegetable, Eco Fix-It and Job Path Maze, now reflow without horizontal scrolling; " +
+      "three-column layouts stack into one column. A check of every page at 400% zoom is still to be completed.",
   },
   {
     id: "1.4.11", label: "Non-text Contrast", anchor: "#non-text-contrast", badge: "Level AA — 2.1 and 2.2",
@@ -347,8 +348,9 @@ const LEVEL_AA: Criterion[] = [
     id: "2.4.6", label: "Headings and Labels", anchor: "#headings-and-labels", badge: "Level AA",
     level: "Partially Supports",
     remarks:
-      "Each game page includes an h1 heading. ARIA landmark regions are not used, and " +
-      "programmatic labels are absent for several form fields and interactive sections.",
+      "Every game screen, including the First Paycheck pages, has one level-one heading, and skipped " +
+      "heading levels have been fixed. Every page uses a main landmark. Labels on form fields and " +
+      "interactive sections will be confirmed in the manual screen-reader review.",
   },
   {
     id: "2.4.7", label: "Focus Visible", anchor: "#focus-visible", badge: "Level AA",
@@ -373,7 +375,7 @@ const LEVEL_AA: Criterion[] = [
     id: "2.5.8", label: "Target Size (Minimum)", anchor: "#target-size-minimum", badge: "Level AA — 2.2 only",
     level: "Partially Supports",
     remarks:
-      "Most controls meet the 24 by 24 pixel minimum, and the mascot close button was enlarged to meet it. Some small game controls and letter-grid cells on narrow screens have not been measured.",
+      "Most controls meet the 24 by 24 pixel minimum, and the mascot close button was enlarged to meet it. Small Back links and icon-only buttons in the games have been enlarged to meet it. Letter-grid cells on narrow screens have not yet been measured.",
   },
   {
     id: "3.1.2", label: "Language of Parts", anchor: "#language-of-parts", badge: "Level AA",
@@ -853,7 +855,7 @@ export function VPATReport(): React.JSX.Element {
           </h2>
           <p style={{ fontFamily: "sans-serif", fontSize: "0.88rem", color: "#374151", marginBottom: "0.75rem" }}>
             The following table shows remediation work completed since the May 2026 report and the work that
-            remains. Remaining work targets WCAG 2.1 Level AA conformance by March 31, 2027.
+            remains. Remaining work targets WCAG 2.1 Level AA conformance by December 20, 2026.
           </p>
           <table style={{ borderCollapse: "collapse", fontSize: "0.83rem", width: "100%", border: "1px solid #c9cdd4" }}>
             <thead>
@@ -907,46 +909,52 @@ export function VPATReport(): React.JSX.Element {
                   "Completed December 2026",
                 ],
                 [
+                  "Done",
+                  "1.1.1, 1.3.1, 2.4.6",
+                  "Text alternatives for SVG characters and content emoji; a level-one heading on every game screen, including the First Paycheck pages; skipped heading levels fixed.",
+                  "Completed December 2026",
+                ],
+                [
+                  "Done",
+                  "2.2.1, 2.2.2",
+                  "Arcade slow mode raised to ten times normal time, with items holding still while focused; looping animations stop within five seconds and respect the reduced-motion setting.",
+                  "Completed December 2026",
+                ],
+                [
+                  "Done",
+                  "1.4.10, 2.5.8",
+                  "Game layouts reflow at 320-pixel width without sideways scrolling; small Back links and icon buttons enlarged to at least 24 pixels.",
+                  "Completed December 2026",
+                ],
+                [
+                  "Phase 3",
+                  "1.2.1",
+                  "Check that every instruction clip matches the text shown in the helper's speech bubble word for word, and correct any that differ.",
+                  "December 15, 2026",
+                ],
+                [
+                  "Phase 3",
+                  "1.4.4, 1.4.12",
+                  "Test layouts at 200% zoom and with increased text spacing, and fix anything found.",
+                  "December 15, 2026",
+                ],
+                [
                   "Phase 3",
                   "All criteria marked Partially Supports",
                   "Manual review with VoiceOver, NVDA and an iPad: full keyboard-only and tap-only play-through of every game, with fixes for anything found.",
-                  "January 31, 2027",
-                ],
-                [
-                  "Phase 3",
-                  "1.1.1, 1.3.1, 2.4.6",
-                  "Text alternatives for SVG characters and content emoji; a level-one heading on every game screen; fix skipped heading levels; label score and timer displays.",
-                  "February 15, 2027",
-                ],
-                [
-                  "Phase 3",
-                  "1.2.2",
-                  "On-screen captions shown in time with every prerecorded instruction clip.",
-                  "February 28, 2027",
-                ],
-                [
-                  "Phase 3",
-                  "2.2.1, 2.2.2",
-                  "Raise arcade slow mode to at least ten times normal time, and add pause controls to remaining looping animations.",
-                  "February 28, 2027",
-                ],
-                [
-                  "Phase 3",
-                  "1.4.4, 1.4.10, 1.4.12, 2.5.8",
-                  "Test and fix layouts at 200% zoom, 320-pixel width and increased text spacing; enlarge any controls under 24 pixels.",
-                  "March 15, 2027",
+                  "December 17, 2026",
                 ],
                 [
                   "Phase 3",
                   "1.4.11, 2.5.3, 1.3.5, 2.4.5",
                   "Check component borders for 3:1 contrast, match accessible names to visible labels, add autocomplete to profile fields, and add a second way to find games.",
-                  "March 15, 2027",
+                  "December 18, 2026",
                 ],
                 [
                   "Review",
                   "All",
                   "Updated Accessibility Conformance Report published after re-testing.",
-                  "March 31, 2027",
+                  "December 20, 2026",
                 ],
               ] as [string, string, string, string][]).map(([phase, criterion, work, date], i) => (
                 <tr key={i} style={{ background: i % 2 === 0 ? "white" : "#f4f6f8", borderBottom: "1px solid #e2e5e9" }}>

@@ -159,7 +159,7 @@ useEffect(() => {
 ```
 
 For action games where speed *is* the game, use **slow mode** instead of stopping time: divide speeds
-by `SLOW_FACTOR = 3`, space out spawns, and add a "Finish" button so the player can end the round
+by `SLOW_FACTOR = 10` (WCAG asks for at least 10× more time), space out spawns, hold an item still while it has keyboard focus, and add a "Finish" button so the player can end the round
 themselves. See `PlanetProtectorGame.tsx` and `HabitGuardGame.tsx`.
 
 Known trade-off: in no-time-limit mode, "time used" and time bonuses don't mean much. That's

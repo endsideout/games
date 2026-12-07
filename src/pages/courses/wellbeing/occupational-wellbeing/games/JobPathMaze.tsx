@@ -296,7 +296,7 @@ export function JobPathMaze(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-orange-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🗺️</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🗺️</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Job Path Maze</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Navigate your character to their <strong>Dream Job</strong> by answering the right questions at each checkpoint!
@@ -319,7 +319,7 @@ export function JobPathMaze(): React.JSX.Element {
           Start Journey! 🚀
         </button>
         <div className="mt-4">
-          <Link to="/occupational-wellbeing" className="text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
+          <Link to="/occupational-wellbeing" className="inline-block py-1 text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -329,7 +329,7 @@ export function JobPathMaze(): React.JSX.Element {
   if (phase === "job_complete" && currentJob) return (
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-10 max-w-lg w-full text-center">
-        <div className="text-7xl mb-3 animate-bounce">🏆</div>
+        <div className="text-7xl mb-3 animate-bounce" aria-hidden="true">🏆</div>
         <h2 className="text-3xl font-black text-orange-800 mb-2">You made it!</h2>
         <div className="text-6xl mb-2">{currentJob.emoji}</div>
         <h3 className="text-2xl font-black mb-4" style={{ color: currentJob.color }}>{currentJob.title}</h3>
@@ -433,10 +433,10 @@ export function JobPathMaze(): React.JSX.Element {
         ))}
       </div>
 
-      <div className="flex-1 flex gap-4 px-4 pb-4" style={{ minHeight: 0 }}>
+      <div className="flex-1 flex gap-2 sm:gap-4 px-2 sm:px-4 pb-4" style={{ minHeight: 0 }}>
 
         {/* LEFT: Path visualization */}
-        <div className="flex flex-col items-center justify-between py-4" style={{ width: 120, flexShrink: 0 }}>
+        <div className="flex flex-col items-center justify-between py-4" style={{ width: "clamp(64px, 18vw, 120px)", flexShrink: 0 }}>
           {/* Dream job at top */}
           <div className="flex flex-col items-center">
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-xl border-4 border-yellow-300"
@@ -475,7 +475,7 @@ export function JobPathMaze(): React.JSX.Element {
           {/* Character at bottom */}
           <div className={`flex flex-col items-center transition-all duration-700 ${shaking ? "animate-shake" : ""}`}
             style={{ transform: `translateY(-${characterPos * 1.5}px)` }}>
-            <div className="text-4xl">🧒</div>
+            <div className="text-4xl" aria-hidden="true">🧒</div>
             <span className="text-white text-xs font-bold">You!</span>
           </div>
         </div>
@@ -484,9 +484,9 @@ export function JobPathMaze(): React.JSX.Element {
         <div className="flex-1 flex flex-col gap-4" style={{ minWidth: 0 }}>
 
           {/* Job banner */}
-          <div className="rounded-2xl px-5 py-3 flex items-center gap-3 flex-shrink-0"
+          <div className="rounded-2xl px-3 sm:px-5 py-3 flex flex-wrap items-center gap-3 flex-shrink-0"
             style={{ background: currentJob.accent, border: `3px solid ${currentJob.color}` }}>
-            <span className="text-4xl">{currentJob.emoji}</span>
+            <span className="text-4xl" aria-hidden="true">{currentJob.emoji}</span>
             <div>
               <div className="font-black text-lg" style={{ color: currentJob.color }}>Dream Job: {currentJob.title}</div>
               <div className="text-sm text-gray-600">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
@@ -499,7 +499,7 @@ export function JobPathMaze(): React.JSX.Element {
           </div>
 
           {/* Question card */}
-          <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-white/50 p-6 flex-shrink-0">
+          <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-white/50 p-3 sm:p-6 flex-shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
                 <p className="text-gray-600 text-xs font-bold uppercase tracking-wide mb-2">Question {checkpoint + 1}</p>

@@ -189,7 +189,7 @@ export function LeastSugarGame(): React.JSX.Element {
     <div className="min-h-screen flex flex-col items-center justify-center py-10 px-4" style={bg}>
       <div className="bg-white/90 rounded-3xl shadow-2xl border-4 border-purple-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-6xl mb-3">🍬🚫</div>
+        <div className="text-6xl mb-3" aria-hidden="true">🍬🚫</div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Added vs. Natural Sugar 🍃</h1>
         <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Each round asks a <strong className="text-purple-600">different question</strong> about sugar —
@@ -212,7 +212,7 @@ export function LeastSugarGame(): React.JSX.Element {
         </button>
       </div>
       <div className="mt-6">
-        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -322,7 +322,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/60 backdrop-blur-sm border-b border-white/40 flex-shrink-0">
-        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
         <span className="font-black text-gray-700">🍃 Added vs. Natural Sugar</span>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-400 rounded-full px-3 py-1">
@@ -351,11 +351,11 @@ export function LeastSugarGame(): React.JSX.Element {
           <p className="text-base font-bold text-gray-600 uppercase tracking-widest mb-3">
             Round {roundIdx + 1} of {ROUNDS.length}
           </p>
-          <h2 className="text-5xl font-black text-gray-800">{round.question}</h2>
+          <h2 className="text-3xl sm:text-5xl font-black text-gray-800">{round.question}</h2>
         </div>
 
         {/* Food cards */}
-        <div className="flex gap-10 w-full max-w-3xl">
+        <div className="flex flex-col sm:flex-row gap-6 sm:gap-10 w-full max-w-3xl">
           {(["left", "right"] as const).map(side => {
             const food = side === "left" ? round.left : round.right;
             const isCorrect = picked && side === correctSide;
@@ -365,9 +365,9 @@ export function LeastSugarGame(): React.JSX.Element {
                 key={side}
                 {...pressable(() => handlePick(side), { disabled: !!picked })}
                 className="flex-1 flex flex-col items-center rounded-3xl select-none"
-                style={{ ...cardStyle(side), padding: "40px 32px" }}
+                style={{ ...cardStyle(side), padding: "clamp(16px, 5vw, 40px) clamp(12px, 4vw, 32px)" }}
               >
-                <div style={{ fontSize: 160, lineHeight: 1 }}>{food.emoji}</div>
+                <div style={{ fontSize: "clamp(80px, 22vw, 160px)", lineHeight: 1 }}>{food.emoji}</div>
                 <p className="font-black text-gray-800 text-3xl mt-7">{food.name}</p>
 
                 {/* Reveal after pick */}

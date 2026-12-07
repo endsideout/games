@@ -259,7 +259,7 @@ export function StudyHabitsGame(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-indigo-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-6xl mb-3">📚</div>
+        <div className="text-6xl mb-3" aria-hidden="true">📚</div>
         <h1 className="text-4xl font-black text-indigo-800 mb-2">Study Habits Sort</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Match each habit to <span className="font-bold text-green-700">Good Habit</span> or{" "}
@@ -275,7 +275,7 @@ export function StudyHabitsGame(): React.JSX.Element {
           Let's Study! 📖
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-indigo-400 hover:text-indigo-600 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-indigo-400 hover:text-indigo-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -332,7 +332,7 @@ export function StudyHabitsGame(): React.JSX.Element {
     <div className="min-h-screen flex flex-col" style={bgStyle}>
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <div className="flex items-center gap-4">
           <div className="bg-indigo-900/60 border border-indigo-400 rounded-xl px-4 py-1.5 font-bold text-white text-sm">✅ {score} / {habits.length}</div>
           <div className="font-black text-2xl px-5 py-1.5 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
@@ -362,7 +362,7 @@ export function StudyHabitsGame(): React.JSX.Element {
         onMouseUp={onMouseUp}
       >
         {/* SVG overlay */}
-        <svg className="absolute inset-0 pointer-events-none" style={{ width: "100%", height: "100%", overflow: "visible", zIndex: 30 }}>
+        <svg aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ width: "100%", height: "100%", overflow: "visible", zIndex: 30 }}>
           <defs>
             <style>{`@keyframes dashAnim { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }`}</style>
             <marker id="ah-dark"  markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e1b4b" /></marker>
@@ -480,7 +480,7 @@ export function StudyHabitsGame(): React.JSX.Element {
               transform: hoveredRight === "good" ? "scale(1.04)" : "scale(1)",
             }}
           >
-            <div className="text-6xl mb-3">🌟</div>
+            <div className="text-6xl mb-3" aria-hidden="true">🌟</div>
             <div className="font-black text-2xl text-green-800">Good Habit</div>
             <div className="text-sm text-green-700 mt-1">Helps you learn better</div>
             <div className="mt-3 bg-green-100 text-green-700 font-bold text-sm rounded-full px-4 py-1">
@@ -510,7 +510,7 @@ export function StudyHabitsGame(): React.JSX.Element {
               transform: hoveredRight === "bad" ? "scale(1.04)" : "scale(1)",
             }}
           >
-            <div className="text-6xl mb-3">🚫</div>
+            <div className="text-6xl mb-3" aria-hidden="true">🚫</div>
             <div className="font-black text-2xl text-red-800">Bad Habit</div>
             <div className="text-sm text-red-700 mt-1">Hurts your learning</div>
             <div className="mt-3 bg-red-100 text-red-700 font-bold text-sm rounded-full px-4 py-1">

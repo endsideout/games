@@ -37,6 +37,8 @@ function FlameManCharacter({
 
   return (
     <svg
+      role="img"
+      aria-label={`Flame-man, flame level ${flameLevel}`}
       viewBox="0 0 225 330"
       width="100%"
       height="100%"
@@ -200,7 +202,7 @@ function FlameManCharacter({
 // ── Scenario illustration SVGs ────────────────────────────────────────────────
 function FriendsTalkingSVG() {
   return (
-    <svg width="130" height="100" viewBox="0 0 130 100" fill="none">
+    <svg width="130" height="100" viewBox="0 0 130 100" fill="none" aria-hidden="true">
       {/* Left figure */}
       <circle cx="30" cy="22" r="14" fill="#6ee7b7" stroke="#059669" strokeWidth="2"/>
       <circle cx="25" cy="19" r="2" fill="#065f46"/>
@@ -235,7 +237,7 @@ function FriendsTalkingSVG() {
 
 function AloneSadSVG() {
   return (
-    <svg width="130" height="100" viewBox="0 0 130 100" fill="none">
+    <svg width="130" height="100" viewBox="0 0 130 100" fill="none" aria-hidden="true">
       {/* Single figure, centred */}
       <circle cx="65" cy="24" r="16" fill="#c4b5fd" stroke="#7c3aed" strokeWidth="2"/>
       {/* Sad eyes */}
@@ -472,7 +474,7 @@ export function BrainHealthGame(): React.JSX.Element {
           Help Flame-man! 🔥
         </button>
         <div className="mt-5">
-          <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
+          <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
             {backLabel}
           </Link>
         </div>
@@ -573,7 +575,7 @@ export function BrainHealthGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-black/20 backdrop-blur-sm border-b border-white/10 flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="font-black text-white text-sm">🦸 Help Flame-man!</span>
         <div className="flex items-center gap-3">
           <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-full px-3 py-1 flex items-center gap-1">

@@ -218,7 +218,7 @@ export function BudgetingGame(): React.JSX.Element {
             🎮 Start Game!
           </button>
           <div className="mt-6">
-            <Link to={backTo} className="text-gray-600 hover:text-gray-600 underline text-sm">
+            <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-600 underline text-sm">
               ← Back to Financial Literacy
             </Link>
           </div>

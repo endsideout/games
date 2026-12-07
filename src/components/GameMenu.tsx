@@ -28,7 +28,7 @@ export function GameMenu({ onStartGame, title, description }: GameMenuProps): Re
         </p>
 
         <div className="mb-8">
-          <div className="text-6xl mb-4">🎮</div>
+          <div className="text-6xl mb-4" aria-hidden="true">🎮</div>
           <p className="text-lg text-gray-600 mb-8">
             Remember where each card is before they flip back over!
             <br />

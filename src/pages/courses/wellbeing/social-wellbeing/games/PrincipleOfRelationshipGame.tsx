@@ -94,6 +94,8 @@ export function PrincipleOfRelationshipGame(): React.JSX.Element {
               fontWeight: 700,
               fontSize: "0.9rem",
               textDecoration: "none",
+              display: "inline-block",
+              padding: "4px 6px",
             }}
           >
             ← Back

@@ -168,7 +168,7 @@ export function DreamJobBuilder(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-orange-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🏗️</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🏗️</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Dream Job Builder</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Answer <strong>5 fun questions</strong> and discover which career matches your personality!
@@ -188,7 +188,7 @@ export function DreamJobBuilder(): React.JSX.Element {
           Build My Dream Job! 🚀
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -201,7 +201,7 @@ export function DreamJobBuilder(): React.JSX.Element {
       <div className="min-h-screen py-8 px-4" style={bgStyle}>
         <div className="max-w-xl mx-auto space-y-5">
           <div className="text-center">
-            <div className="text-5xl mb-2 animate-bounce">🎉</div>
+            <div className="text-5xl mb-2 animate-bounce" aria-hidden="true">🎉</div>
             <h2 className="text-3xl font-black text-white mb-1">Your Dream Job is…</h2>
           </div>
 
@@ -257,7 +257,7 @@ export function DreamJobBuilder(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <div className="flex gap-1">
           {QUESTIONS.map((_, i) => (
             <div key={i} className="w-8 h-2 rounded-full transition-all duration-500"
@@ -266,7 +266,7 @@ export function DreamJobBuilder(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-sm font-semibold">{currentQ + 1} / {QUESTIONS.length}</span>
-          <button onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }} className="text-white/80 hover:text-white text-lg leading-none" title={muted ? "Unmute" : "Mute"} aria-label={muted ? "Unmute voice" : "Mute voice"} aria-pressed={muted}>
+          <button onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }} className="text-white/80 hover:text-white text-lg leading-none min-w-[24px] min-h-[24px]" title={muted ? "Unmute" : "Mute"} aria-label={muted ? "Unmute voice" : "Mute voice"} aria-pressed={muted}>
             {muted ? "🔇" : "🔊"}
           </button>
         </div>

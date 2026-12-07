@@ -68,10 +68,10 @@ export function SocialWellbeing(): React.JSX.Element {
               className={`bg-gradient-to-br ${game.color} rounded-2xl p-8 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block`}
             >
               <div className="text-center">
-                <div className="text-6xl mb-4">{game.icon}</div>
-                <h3 className={`text-3xl font-bold mb-4 ${game.textColor}`}>
+                <div className="text-6xl mb-4" aria-hidden="true">{game.icon}</div>
+                <h2 className={`text-3xl font-bold mb-4 ${game.textColor}`}>
                   {game.name}
-                </h3>
+                </h2>
                 <p className="text-lg text-gray-700 mb-6 leading-relaxed">
                   {game.description}
                 </p>

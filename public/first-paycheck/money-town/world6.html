@@ -226,12 +226,27 @@ body.calm .bl{opacity:1}
 
 /* Accessibility: darker accents so text meets WCAG 1.4.3 contrast */
 .bubble .who{color:#b91c1c!important}
-</style>
 
-<div class="app" id="app">
+/* Accessibility: in-game text contrast (WCAG 1.4.3) */
+.popup h2{font-family:var(--display);font-weight:900;font-size:22px;line-height:1.1;color:#C2185B}.qform h2{font-family:var(--display);font-weight:900;font-size:20px;color:var(--purple);text-align:center}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tag{color:#b91c1c!important}:root:not([data-theme="dark"]) .why .tag{color:#1d4ed8!important}}
+:root[data-theme="light"] .tag{color:#b91c1c!important}:root[data-theme="light"] .why .tag{color:#1d4ed8!important}
+.card h2#ttl{font-size:20px;line-height:1.25}
+/* Accessibility: skip link (WCAG 2.4.1) */
+.skip{position:absolute;left:8px;top:-80px;z-index:10000;background:#fff;color:#005d5b;font-weight:700;padding:8px 14px;border-radius:8px;outline:2px solid #005d5b;text-decoration:none}
+.skip:focus{top:8px}
+main:focus{outline:none}
+</style>
+<a class="skip" href="#app">Skip to main content</a>
+
+<main class="app" id="app" tabindex="-1">
+  <h1 class="sr" id="page-h1">Troll Town</h1>
   <div id="root"></div>
   <div id="live" class="sr" aria-live="assertive"></div>
-</div>
+</main>
+<script>/* Keep one <h1> on every screen: show this hidden page heading only while the game screen has none (WCAG 1.3.1) */
+(function(){var m=document.getElementById("app"),h=document.getElementById("page-h1");function c(){var real=[].some.call(m.querySelectorAll("h1"),function(e){return e!==h});h.hidden=real}new MutationObserver(c).observe(m,{childList:true,subtree:true});c();})();</script>
+
 
 <script>
 /* =========================================================================
@@ -478,7 +493,7 @@ function sceneCard(){ const s=L.scene; return `<section class="card ${fresh?'pop
 function popupScreen(P){ return `<div class="phone"><div class="app-bg" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
   <div class="popup" role="dialog" aria-label="Pop-up ad">
     <button class="fakex" data-act="fakex" aria-label="Close (✕)">✕</button>
-    <span class="confe" aria-hidden="true">${P.icon}</span><h3>${P.head}</h3><p style="font-size:14px">${P.body}</p>
+    <span class="confe" aria-hidden="true">${P.icon}</span><h2>${P.head}</h2><p style="font-size:14px">${P.body}</p>
     <span class="timer" id="ptimer">${PREFS.calm?'Offer ends soon!':`Offer ends in 0:${String(popSec).padStart(2,'0')}`}</span>
     <button class="cta" id="cta" data-act="cta">${P.cta} »</button>
     <button class="tiny" data-act="safeclose">No thanks, close this</button>
@@ -488,7 +503,7 @@ function linksScreen(S,items){ return `<div class="phone" style="background:var(
     <span class="prev"><span class="logo" style="background:${S.color}">${S.brand[0]}</span><span><b>${S.brand} · Log in</b><br><span style="font-size:13px;color:#666">${it.flashy?'Fast, secure login. Trusted by millions!':'Sign in to continue'}</span></span>${it.flashy?'<span class="badge">✓ Official</span>':''}</span></button>`).join('')}</div>${overlayHTML()}</div>`; }
 function chatScreen(){ return `<div class="phone" style="background:var(--card2)"><div class="chat">${chat.map(m=>`<div class="msg ${m.c}">${m.w?`<span class="who">${m.w}</span>`:''}${m.t}</div>`).join('')}</div>${overlayHTML()}</div>
   ${outcome?'':`<section class="opts pop">${chatOpts().map((o,k)=>`<button class="opt" data-act="chat" data-k="${k}"><span class="k" aria-hidden="true">${'ABC'[k]}</span><span class="l">${o.l}</span></button>`).join('')}</section>`}`; }
-function quizScreen(){ const Q=L.quizForm; return `<div class="phone" style="background:#F3EDFF"><div class="qform"><h3>${Q.head}</h3>${Q.fields.map(f=>`<label>${f}</label><div class="fld">type here…</div>`).join('')}<p style="font-size:12px;color:#888;text-align:center">🔥 48,201 people played today!</p></div>${overlayHTML()}</div>
+function quizScreen(){ const Q=L.quizForm; return `<div class="phone" style="background:#F3EDFF"><div class="qform"><h2>${Q.head}</h2>${Q.fields.map(f=>`<label>${f}</label><div class="fld">type here…</div>`).join('')}<p style="font-size:12px;color:#888;text-align:center">🔥 48,201 people played today!</p></div>${overlayHTML()}</div>
   ${outcome?'':`<section class="opts pop"><button class="opt" data-act="qfill"><span class="k" aria-hidden="true">A</span><span class="l">Fill it in. It looks fun!</span></button><button class="opt" data-act="qskip"><span class="k" aria-hidden="true">B</span><span class="l">Skip this quiz</span></button></section>`}`; }
 function checkoutScreen(){ const G=L.gadget, tax=r2(G.p*0.06); return `<div class="phone" style="background:var(--card2)"><div class="cart"><b style="font-size:17px">Checkout · ShopZoom</b>
   <div class="row"><span>${G.n}</span><span>${m2(G.p)}</span></div><div class="row"><span>Tax (6%)</span><span>${m2(tax)}</span></div><div class="row tot"><span>Total today</span><span>${m2(G.p+tax)}</span></div>
@@ -496,7 +511,7 @@ function checkoutScreen(){ const G=L.gadget, tax=r2(G.p*0.06); return `<div clas
   <button class="go" data-act="pay" style="min-height:52px;font-size:18px">Pay now</button></div>${overlayHTML()}</div>`; }
 function returnScreen(){ const G=L.gadget; return `<div class="phone" style="background:var(--card2)"><div class="chat"><div class="msg sys">2 weeks later…</div><div class="msg in"><span class="who">You</span>My ${G.n.toLowerCase()} stopped working!</div><div class="msg in"><span class="who">Store sign</span>NO REFUNDS. NO RETURNS. 🚫</div><div class="msg sys">The box says: 1-year manufacturer warranty.</div></div>${overlayHTML()}</div>
   ${outcome?'':`<section class="opts pop"><button class="opt" data-act="ret" data-k="0"><span class="k" aria-hidden="true">A</span><span class="l">Give up. The sign says no refunds.</span></button><button class="opt" data-act="ret" data-k="1"><span class="k" aria-hidden="true">B</span><span class="l">Use the 1-year warranty to get it replaced</span></button><button class="opt" data-act="ret" data-k="2"><span class="k" aria-hidden="true">C</span><span class="l">Buy a new one</span></button></section>`}`; }
-function sortScreen(){ return `<section class="card ${fresh?'pop':''}"><span class="tag">Share or keep private?</span><h3 id="ttl" tabindex="-1">Sort each one</h3></section>
+function sortScreen(){ return `<section class="card ${fresh?'pop':''}"><span class="tag">Share or keep private?</span><h2 id="ttl" tabindex="-1">Sort each one</h2></section>
   ${L.items.map(([n],i)=>`<div class="sitem"><span class="n">${n}</span><span class="pair"><button class="sh" data-act="sort" data-i="${i}" data-v="sh" aria-pressed="${sorts[i]==='sh'}">OK to share</button><button class="pv" data-act="sort" data-i="${i}" data-v="pv" aria-pressed="${sorts[i]==='pv'}">Private</button></span></div>`).join('')}
   ${hintsHTML(fails>=2)}<button class="go" data-act="sortcheck" ${L.items.every((_,i)=>sorts[i])?'':'disabled'}>Check my answers</button>`; }
 function playHTML(){ const t=curType();
@@ -550,7 +565,7 @@ function towerHTML(){
     ${shieldsHTML(st)}${learnCard(st,[['Cleared the tower',''],['1 mistake or fewer','Replay to try'],['Lost $0 to tricks','Replay to try']])}
     <div class="row2 pop"><button class="ghost" data-act="open" data-i="${li}">Replay · new tower</button><button class="go" data-act="world">Back to Troll Town</button></div>`; }
   const t=curType();
-  return towerHUD()+`<section class="card ${fresh?'pop':''}"><span class="tag">${ROOMNAME[t]}</span><h3 id="ttl" tabindex="-1">${t==='links'?`Log in to ${L.set.brand}`:ROOMTIP[t]}</h3></section>`+playHTML()+hintsHTML(T.mistakes>=2);
+  return towerHUD()+`<section class="card ${fresh?'pop':''}"><span class="tag">${ROOMNAME[t]}</span><h2 id="ttl" tabindex="-1">${t==='links'?`Log in to ${L.set.brand}`:ROOMTIP[t]}</h2></section>`+playHTML()+hintsHTML(T.mistakes>=2);
 }
 function levelHTML(){
   let h=hostHTML();
@@ -558,7 +573,7 @@ function levelHTML(){
   if(L.type==='tower') return h+towerHTML();
   if(L.type==='std') return h+stdHTML();
   if(ph==='play') return h+playHTML();
-  if(ph==='quiz'){ const q=L.quiz; return h+`<section class="card pop"><span class="tag">Quick check</span><h3 id="ttl" tabindex="-1">${q.q}</h3></section><section class="opts pop">${q.a.map(([l],k)=>`<button class="opt" data-act="quiz" data-k="${k}"><span class="k" aria-hidden="true">${'ABC'[k]}</span><span class="l">${l}</span></button>`).join('')}</section>`; }
+  if(ph==='quiz'){ const q=L.quiz; return h+`<section class="card pop"><span class="tag">Quick check</span><h2 id="ttl" tabindex="-1">${q.q}</h2></section><section class="opts pop">${q.a.map(([l],k)=>`<button class="opt" data-act="quiz" data-k="${k}"><span class="k" aria-hidden="true">${'ABC'[k]}</span><span class="l">${l}</span></button>`).join('')}</section>`; }
   if(ph==='sort') return h+sortScreen();
   if(ph==='reveal') return h+revealGeneric();
   return h;

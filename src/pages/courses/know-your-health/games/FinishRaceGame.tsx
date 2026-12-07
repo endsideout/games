@@ -25,7 +25,7 @@ function RunnerFigure({
   const cls        = animate ? "rg-bounce" : undefined;
 
   return (
-    <svg viewBox="0 0 56 90" width="56" height="90" style={{ display: "block", overflow: "visible" }}>
+    <svg viewBox="0 0 56 90" width="56" height="90" style={{ display: "block", overflow: "visible" }} aria-hidden="true">
       <defs>
         <style>{`
           @keyframes rgBounce { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-6px)} }
@@ -33,11 +33,11 @@ function RunnerFigure({
           @keyframes rgArmL   { 0%,100%{transform:rotate(0deg)}   50%{transform:rotate(38deg)}   }
           @keyframes rgLegR   { 0%,100%{transform:rotate(0deg)}   50%{transform:rotate(-42deg)}  }
           @keyframes rgLegL   { 0%,100%{transform:rotate(0deg)}   50%{transform:rotate(42deg)}   }
-          .rg-bounce { animation: rgBounce 0.38s ease-in-out infinite; }
-          .rg-arm-r  { transform-origin:32px 24px; animation: rgArmR  0.38s ease-in-out infinite; }
-          .rg-arm-l  { transform-origin:24px 24px; animation: rgArmL  0.38s ease-in-out infinite; }
-          .rg-leg-r  { transform-origin:29px 42px; animation: rgLegR  0.38s ease-in-out infinite; }
-          .rg-leg-l  { transform-origin:27px 42px; animation: rgLegL  0.38s ease-in-out infinite; }
+          .rg-bounce { animation: rgBounce 0.38s ease-in-out 13; }
+          .rg-arm-r  { transform-origin:32px 24px; animation: rgArmR  0.38s ease-in-out 13; }
+          .rg-arm-l  { transform-origin:24px 24px; animation: rgArmL  0.38s ease-in-out 13; }
+          .rg-leg-r  { transform-origin:29px 42px; animation: rgLegR  0.38s ease-in-out 13; }
+          .rg-leg-l  { transform-origin:27px 42px; animation: rgLegL  0.38s ease-in-out 13; }
         `}</style>
       </defs>
 
@@ -124,6 +124,8 @@ function RaceTrack({
 
   return (
     <svg
+      role="img"
+      aria-label={finished ? "Race track: you reached the finish line" : `Race track: you are ${Math.round(position * 100)}% of the way to the finish`}
       viewBox={`0 0 ${TRACK_W} ${TRACK_H}`}
       width="100%"
       style={{ display: "block" }}
@@ -142,7 +144,7 @@ function RaceTrack({
           @keyframes finishPulse {
             0%,100% { opacity:1; } 50% { opacity:0.55; }
           }
-          .finish-flag { animation: finishPulse 0.7s ease-in-out infinite; }
+          .finish-flag { animation: finishPulse 0.7s ease-in-out 7; }
         `}</style>
       </defs>
 
@@ -454,7 +456,7 @@ export function FinishRaceGame(): React.JSX.Element {
           </button>
         </div>
 
-        <Link to={backTo} className="text-gray-600 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -543,7 +545,7 @@ export function FinishRaceGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-2.5 bg-black/20 backdrop-blur-sm border-b border-white/10 flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="font-black text-white text-sm">🏁 Finish the Race!</span>
         <div className="flex items-center gap-3">
           <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-full px-3 py-1 flex items-center gap-1">

@@ -149,7 +149,7 @@ export function SkillsJobsSort(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-orange-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🔧</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🔧</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Skills & Jobs Sort</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Drag each skill to the career that needs it most!
@@ -168,7 +168,7 @@ export function SkillsJobsSort(): React.JSX.Element {
           Start Sorting! 🎯
         </button>
         <div className="mt-4">
-          <Link to="/occupational-wellbeing" className="text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
+          <Link to="/occupational-wellbeing" className="inline-block py-1 text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -242,7 +242,7 @@ export function SkillsJobsSort(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm flex-shrink-0">
-        <Link to="/occupational-wellbeing" className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to="/occupational-wellbeing" className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="text-white font-black text-lg">🔧 Skills & Jobs</span>
         <span className="text-yellow-300 font-black text-lg">⭐ {score}</span>
       </div>
