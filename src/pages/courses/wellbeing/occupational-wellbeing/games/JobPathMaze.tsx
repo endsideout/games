@@ -38,7 +38,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Doctor",
     emoji: "👨‍⚕️",
-    color: "#dc2626",
+    color: "#b91c1c",
     accent: "#fef2f2",
     fact: "Doctors can work in hospitals, clinics, or even on rescue helicopters!",
     checkpoints: [
@@ -77,7 +77,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Engineer",
     emoji: "👷",
-    color: "#16a34a",
+    color: "#15803d",
     accent: "#f0fdf4",
     fact: "Engineers built bridges, rockets, smartphones, and the internet — they solve the world's problems!",
     checkpoints: [
@@ -103,7 +103,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Pilot",
     emoji: "✈️",
-    color: "#0284c7",
+    color: "#0369a1",
     accent: "#f0f9ff",
     fact: "Pilots can fly to over 100 different countries and see the world from above the clouds!",
     checkpoints: [
@@ -339,7 +339,7 @@ export function JobPathMaze(): React.JSX.Element {
         </div>
         {jobIndex + 1 < totalJobs ? (
           <>
-            <p className="text-gray-500 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
+            <p className="text-gray-600 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
             <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
               Next Job! →
             </button>
@@ -371,7 +371,7 @@ export function JobPathMaze(): React.JSX.Element {
               <span key={i} className="text-3xl">{i < lives ? "❤️" : "🖤"}</span>
             ))}
           </div>
-          <p className="text-gray-500 mb-6">
+          <p className="text-gray-600 mb-6">
             {pct >= 80 ? "Amazing! You're ready for any career!" : pct >= 50 ? "Great effort! Keep exploring careers!" : "Keep learning — every expert started somewhere!"}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
@@ -489,7 +489,7 @@ export function JobPathMaze(): React.JSX.Element {
             <span className="text-4xl">{currentJob.emoji}</span>
             <div>
               <div className="font-black text-lg" style={{ color: currentJob.color }}>Dream Job: {currentJob.title}</div>
-              <div className="text-sm text-gray-500">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
+              <div className="text-sm text-gray-600">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
             </div>
             <div className="ml-auto flex gap-1">
               {currentJob.checkpoints.map((_, i) => (
