@@ -60,3 +60,46 @@ test.describe("Accessibility basics", () => {
     await expect(page.getByRole("button", { name: /no time limit/i })).toBeVisible();
   });
 });
+
+test.describe("Games can be played without a mouse", () => {
+  test("Least Sugar answer cards work with the keyboard", async ({ page }) => {
+    await withProfile(page);
+    await page.goto("/least-sugar-game");
+    await page.getByRole("button", { name: /let's go!/i }).click();
+    const choice = page.getByRole("button", { name: /donut|orange|tap to choose/i }).first();
+    await choice.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(/correct!|not quite!/i).first()).toBeVisible();
+  });
+
+  test("Healthy Plate foods can be added by pressing them", async ({ page }) => {
+    await withProfile(page);
+    await page.goto("/healthy-plate");
+    await page.getByRole("button", { name: /build my plate/i }).click();
+    const food = page.getByRole("button", { name: /^Add .+ to the plate$/ }).first();
+    const name = (await food.getAttribute("aria-label"))!.replace(/^Add | to the plate$/g, "");
+    await food.press("Enter");
+    await expect(page.getByRole("button", { name: `Remove ${name} from the plate` })).toBeVisible();
+  });
+
+  test("Budgeting jars can be chosen with the keyboard", async ({ page }) => {
+    await withProfile(page);
+    await page.goto("/budgeting-game");
+    await page.getByRole("button", { name: /start|play|let/i }).first().click();
+    const jar = page.getByRole("button", { name: /in the Needs jar$/ });
+    await jar.press("Enter");
+    await expect(page.getByText(/2 \/ 10/)).toBeVisible();
+  });
+
+  test("Banking Word Hunt letters are reachable with arrow keys", async ({ page }) => {
+    await withProfile(page);
+    await page.goto("/banking-word-search");
+    await page.getByRole("button", { name: /start word hunt/i }).click();
+    const first = page.getByRole("gridcell", { name: /row 1, column 1$/ });
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("gridcell", { name: /row 1, column 2/ })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("gridcell", { name: /row 1, column 2, chosen/ })).toBeVisible();
+  });
+});

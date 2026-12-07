@@ -51,7 +51,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Chef",
     emoji: "👨‍🍳",
-    color: "#d97706",
+    color: "#b45309",
     accent: "#fffbeb",
     fact: "Chefs can work in restaurants, hotels, cruise ships, or even the White House!",
     checkpoints: [
@@ -416,6 +416,8 @@ export function JobPathMaze(): React.JSX.Element {
             onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }}
             className="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg transition-all"
             title={muted ? "Unmute voice" : "Mute voice"}
+            aria-label={muted ? "Unmute voice" : "Mute voice"}
+            aria-pressed={muted}
           >
             {muted ? "🔇" : "🔊"}
           </button>
@@ -507,6 +509,7 @@ export function JobPathMaze(): React.JSX.Element {
                 onClick={() => speak(cp.question, false)}
                 className="w-10 h-10 rounded-xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 flex items-center justify-center text-xl flex-shrink-0 transition-all hover:scale-110"
                 title="Replay question"
+                aria-label="Replay question"
               >
                 🔊
               </button>

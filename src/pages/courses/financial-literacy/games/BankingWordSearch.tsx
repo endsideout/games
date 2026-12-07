@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { announce } from "../../../../lib/announce";
 
 // Banking vocabulary words with definitions (Grade 5 level)
 interface BankingWord {
@@ -254,6 +255,9 @@ export function BankingWordSearch(): React.JSX.Element {
   const [placedWords, setPlacedWords] = useState<PlacedWord[]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [selectedCells, setSelectedCells] = useState<CellPosition[]>([]);
+  // Click/keyboard alternative to dragging: choose the first letter, then the last letter
+  const [tapAnchor, setTapAnchor] = useState<CellPosition | null>(null);
+  const [focusCell, setFocusCell] = useState<CellPosition>({ row: 0, col: 0 });
   const [isSelecting, setIsSelecting] = useState(false);
   const [startCell, setStartCell] = useState<CellPosition | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; word?: string } | null>(null);
@@ -298,6 +302,7 @@ export function BankingWordSearch(): React.JSX.Element {
       if (!gameOverEventSentRef.current && sessionIdRef.current) {
         gameOverEventSentRef.current = true;
         setGameOver(true);
+        announce(`Time's up! You found ${foundWords.length} of ${currentGameWords.length} words.`);
         trackEvent({
           gameId: GAME_ID,
           event: "game_over",
@@ -330,6 +335,7 @@ export function BankingWordSearch(): React.JSX.Element {
     ) {
       completedEventSentRef.current = true;
       setGameComplete(true);
+      announce(`You found all ${currentGameWords.length} words! Score ${score}.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_completed",
@@ -394,8 +400,13 @@ export function BankingWordSearch(): React.JSX.Element {
     if (!isSelecting) return;
     setIsSelecting(false);
 
-    // Check if selection matches a word
-    const matchedWord = checkSelection(selectedCells, placedWords, foundWords);
+    evaluateSelection(selectedCells);
+    setStartCell(null);
+  };
+
+  // Checks a finished selection (from a drag, or from choosing first and last letters)
+  const evaluateSelection = (cells: CellPosition[]): void => {
+    const matchedWord = checkSelection(cells, placedWords, foundWords);
 
     if (matchedWord) {
       // Found a word!
@@ -404,27 +415,76 @@ export function BankingWordSearch(): React.JSX.Element {
       const wordData = currentGameWords.find((w: BankingWord) => w.word === matchedWord);
       setShowDefinition(wordData || null);
       setFeedback({ type: "success", word: matchedWord });
+      announce(`Found ${matchedWord}! ${wordData?.definition ?? ""} ${foundWords.length + 1} of ${currentGameWords.length} words found.`);
 
       // Clear feedback after delay
       setTimeout(() => {
         setFeedback(null);
         setShowDefinition(null);
       }, 2500);
-    } else if (selectedCells.length > 1) {
+    } else if (cells.length > 1) {
       // Invalid selection
       setFeedback({ type: "error" });
+      announce("That's not one of the words. Try again.");
       setTimeout(() => {
         setFeedback(null);
       }, 1000);
     }
 
-    // Clear selection after checking (keep if found)
-    if (!matchedWord) {
-      setSelectedCells([]);
-    } else {
-      setSelectedCells([]);
+    setSelectedCells([]);
+  };
+
+  // Click or Enter/Space on a letter: first choice marks the start, second choice the end
+  const handleCellActivate = (row: number, col: number): void => {
+    if (!tapAnchor) {
+      setTapAnchor({ row, col });
+      setSelectedCells([{ row, col }]);
+      setFeedback(null);
+      announce(`${grid[row][col]} chosen. Now choose the last letter of the word.`);
+      return;
     }
-    setStartCell(null);
+    if (tapAnchor.row === row && tapAnchor.col === col) {
+      setTapAnchor(null);
+      setSelectedCells([]);
+      announce("Choice cleared.");
+      return;
+    }
+    const cells = getCellsBetween(tapAnchor, { row, col });
+    setTapAnchor(null);
+    if (cells.length < 2) {
+      setSelectedCells([]);
+      announce("Words go in a straight line: across, down or diagonal. Choose the first letter again.");
+      return;
+    }
+    evaluateSelection(cells);
+  };
+
+  // Arrow keys move between letters; only one letter is in the Tab order at a time
+  const handleGridKeyDown = (e: React.KeyboardEvent, row: number, col: number): void => {
+    const moves: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
+    };
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleCellActivate(row, col);
+      return;
+    }
+    let next: CellPosition | null = null;
+    if (moves[e.key]) {
+      const [dr, dc] = moves[e.key];
+      next = { row: Math.min(GRID_SIZE - 1, Math.max(0, row + dr)), col: Math.min(GRID_SIZE - 1, Math.max(0, col + dc)) };
+    } else if (e.key === "Home") next = { row, col: 0 };
+    else if (e.key === "End") next = { row, col: GRID_SIZE - 1 };
+    else if (e.key === "Escape" && tapAnchor) {
+      setTapAnchor(null);
+      setSelectedCells([]);
+      announce("Choice cleared.");
+    }
+    if (next) {
+      e.preventDefault();
+      setFocusCell(next);
+      gridRef.current?.querySelector<HTMLElement>(`[data-cell="${next.row}-${next.col}"]`)?.focus();
+    }
   };
 
   // Touch handlers for mobile
@@ -812,12 +872,19 @@ export function BankingWordSearch(): React.JSX.Element {
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
             >
+              <p id="word-grid-help" className="sr-only">
+                Use the arrow keys to move between letters. Press Enter on the first letter of a word, then on its last letter.
+              </p>
               <div
+                role="grid"
+                aria-label="Letter grid"
+                aria-describedby="word-grid-help"
                 className="grid gap-1 sm:gap-1.5 md:gap-2"
                 style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))` }}
               >
-                {grid.map((row, rowIndex) =>
-                  row.map((letter, colIndex) => {
+                {grid.map((row, rowIndex) => (
+                  <div role="row" key={rowIndex} className="contents">
+                  {row.map((letter, colIndex) => {
                     const foundWord = isCellInFoundWord(rowIndex, colIndex);
                     const isSelected = isCellSelected(rowIndex, colIndex);
                     const hasError = feedback?.type === "error" && isSelected;
@@ -843,6 +910,14 @@ export function BankingWordSearch(): React.JSX.Element {
                               : "bg-gray-100 text-gray-800 hover:bg-green-100 hover:scale-105 hover:border-green-300"
                           }
                         `}
+                        role="gridcell"
+                        data-cell={`${rowIndex}-${colIndex}`}
+                        tabIndex={focusCell.row === rowIndex && focusCell.col === colIndex ? 0 : -1}
+                        aria-selected={isSelected}
+                        aria-label={`${letter}, row ${rowIndex + 1}, column ${colIndex + 1}${foundWord ? `, part of ${foundWord}` : ""}${isSelected ? ", chosen" : ""}`}
+                        onClick={() => handleCellActivate(rowIndex, colIndex)}
+                        onKeyDown={(e) => handleGridKeyDown(e, rowIndex, colIndex)}
+                        onFocus={() => setFocusCell({ row: rowIndex, col: colIndex })}
                         onMouseDown={() => !foundWord && handleCellMouseDown(rowIndex, colIndex)}
                         onMouseEnter={() => handleCellMouseEnter(rowIndex, colIndex)}
                         onTouchStart={(e) => !foundWord && handleTouchStart(rowIndex, colIndex, e)}
@@ -850,8 +925,9 @@ export function BankingWordSearch(): React.JSX.Element {
                         {letter}
                       </div>
                     );
-                  })
-                )}
+                  })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

@@ -5,6 +5,8 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { announce } from "../../../../lib/announce";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID = "budgeting-game";
 const GAME_TIME_SECONDS = 120;
@@ -72,6 +74,7 @@ export function BudgetingGame(): React.JSX.Element {
       if (timerRef.current) clearInterval(timerRef.current);
       setPhase("finished");
       const correct = remaining.filter((i) => i.correct).length;
+      announce(`Game over! You sorted ${correct} items correctly.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_completed",
@@ -97,6 +100,14 @@ export function BudgetingGame(): React.JSX.Element {
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [phase, noTimeLimit]);
+
+  // Tell screen reader users which item to sort next
+  useEffect(() => {
+    const item = items[currentIndex];
+    if (phase !== "playing" || !item) return;
+    const t = setTimeout(() => announce(`Item ${currentIndex + 1} of ${items.length}: ${item.name}, $${item.value}. Need or want?`), 1200);
+    return () => clearTimeout(t);
+  }, [phase, currentIndex, items]);
 
   function startGame() {
     sessionIdRef.current = generateSessionId();
@@ -128,6 +139,10 @@ export function BudgetingGame(): React.JSX.Element {
     setNeedGlow(null);
     setWantGlow(null);
     setGlow(correct ? "correct" : "incorrect");
+
+    announce(correct
+      ? `Correct! ${item.name} is a ${item.category}.`
+      : `Not quite. ${item.name} is a ${item.category}, not a ${jar}.`);
 
     const newPlaced: PlacedItem = { ...item, placedIn: jar, correct };
     const updatedPlaced = [...placedItems, newPlaced];
@@ -285,7 +300,10 @@ export function BudgetingGame(): React.JSX.Element {
           onDragOver={(e) => onDragOver(e, "need")}
           onDragLeave={() => onDragLeave("need")}
           onDrop={(e) => onDrop(e, "need")}
-          onClick={() => !animatingOut && handlePlace("need")}
+          {...pressable(() => handlePlace("need"), {
+            label: currentItem ? `Put ${currentItem.name} in the Needs jar` : "Needs jar",
+            disabled: animatingOut,
+          })}
         >
           <GlassJar label="Needs" color="blue" items={needsPlaced} glow={needGlow} fill />
           <p className="mt-4 text-white/80 text-base font-semibold text-center">Things you must have</p>
@@ -318,7 +336,10 @@ export function BudgetingGame(): React.JSX.Element {
           onDragOver={(e) => onDragOver(e, "want")}
           onDragLeave={() => onDragLeave("want")}
           onDrop={(e) => onDrop(e, "want")}
-          onClick={() => !animatingOut && handlePlace("want")}
+          {...pressable(() => handlePlace("want"), {
+            label: currentItem ? `Put ${currentItem.name} in the Wants jar` : "Wants jar",
+            disabled: animatingOut,
+          })}
         >
           <GlassJar label="Wants" color="purple" items={wantsPlaced} glow={wantGlow} fill />
           <p className="mt-4 text-white/80 text-base font-semibold text-center">Nice but not essential</p>

@@ -3,6 +3,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { Card, PairMatchingGameProps } from "../types";
 import { Logo } from "./Logo";
 import { useA11yPrefs } from "../lib/a11yPrefs";
+import { announce } from "../lib/announce";
+import { pressable } from "../lib/a11y";
 
 // Utility to shuffle array
 function shuffleArray(array: string[]): Card[] {
@@ -92,8 +94,10 @@ export function PairMatchingGame({
           )
         );
         setScore((prev) => prev + 10); // Add 10 points for each correct match
+        announce(`${secondCard.word}. It's a match! Plus 10 points.`);
         resetTurn();
       } else {
+        announce(`${secondCard.word}. Not a match. The cards turn back over.`);
         setTimeout(() => resetTurn(), 1000);
       }
     }
@@ -107,12 +111,14 @@ export function PairMatchingGame({
 
   useEffect(() => {
     if (completed) {
+      announce(`All pairs matched! Score ${score}, in ${moves} moves.`);
       onGameComplete?.(score, moves, timeLeft);
     }
   }, [completed]);
 
   useEffect(() => {
     if (gameOver) {
+      announce(`Time's up! Score ${score}.`);
       onGameOver?.(score, moves);
     }
   }, [gameOver]);
@@ -123,6 +129,7 @@ export function PairMatchingGame({
       prev.map((c: Card) => (c.id === card.id ? { ...c, flipped: true } : c))
     );
     if (!firstCard) {
+      announce(`${card.word}. Now pick its match.`);
       setFirstCard(card);
     } else {
       setSecondCard(card);
@@ -200,10 +207,13 @@ export function PairMatchingGame({
               gap: "1.5rem",
             }}
           >
-            {cards.map((card: Card) => (
+            {cards.map((card: Card, i: number) => (
               <div
                 key={card.id}
-                onClick={() => handleClick(card)}
+                {...pressable(() => handleClick(card), {
+                  label: `Card ${i + 1}: ${card.matched ? `${card.word}, matched` : card.flipped ? card.word : "face down"}`,
+                  disabled: card.matched,
+                })}
                 className="flex items-center justify-center cursor-pointer transform transition-all duration-200 hover:scale-105 border-4 border-white shadow-2xl"
                 style={{
                   aspectRatio: "4 / 3",

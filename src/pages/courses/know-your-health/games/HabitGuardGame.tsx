@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice, playNotes } from "../../../../lib/audio";
+import { getA11yPrefs } from "../../../../lib/a11yPrefs";
 
 const GAME_ID    = "habit-guard-game";
 const ITEM_SIZE   = 215; // circle diameter (+25% from prev 173×153)
@@ -11,6 +12,9 @@ const MAX_PIMPLES = 5;
 const SPAWN_MS   = 2100;
 const SPEED_MIN  = 68;
 const SPEED_MAX  = 108;
+// "No time limit" setting: items fall at a third of the speed and arrive less often (WCAG 2.2.1)
+const SLOW_FACTOR = 3;
+const isSlow = () => getA11yPrefs().noTimeLimit;
 
 // Fixed pimple positions on the face (SVG coords, face center ≈ cx=70,cy=76)
 const PIMPLE_SPOTS = [
@@ -309,11 +313,11 @@ export function HabitGuardGame(): React.JSX.Element {
             id: ++idCtrRef.current,
             x: spawnX,
             y: -ITEM_SIZE - 8,
-            speed: SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN),
+            speed: (SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN)) / (isSlow() ? SLOW_FACTOR : 1),
             isDragging: false, dragOffX: 0, dragOffY: 0, removed: false,
           },
         ];
-        nextSpawnRef.current = ts + SPAWN_MS;
+        nextSpawnRef.current = ts + SPAWN_MS * (isSlow() ? 2 : 1);
         speak(def.voice);
       }
 
@@ -347,9 +351,40 @@ export function HabitGuardGame(): React.JSX.Element {
     return () => cancelAnimationFrame(rafRef.current);
   }, [phase, trackEvent]);
 
+  // ── Good/bad effect when an item reaches the character ──────────────────────
+  function applyToCharacter(it: FallingItem) {
+    if (it.type === "good") {
+      scoreRef.current += 10;
+      setScore(scoreRef.current);
+      goodCollectedRef.current++;
+      setGoodCollected(goodCollectedRef.current);
+      removePimple();
+      flashChar("happy"); playGood();
+      speak("Great! That good habit keeps you healthy!");
+    } else {
+      addPimple(); flashChar("hurt"); playBad();
+      speak("Oh no! That bad habit caused a pimple! Let bad habits go down next time!");
+    }
+  }
+
+  // Tap, click or Enter/Space on an item gives it to the character: the alternative to dragging (WCAG 2.1.1, 2.5.7)
+  function feedItem(id: number) {
+    let fed: FallingItem | undefined;
+    itemsRef.current = itemsRef.current.map(it => {
+      if (it.id !== id || it.removed) return it;
+      fed = it;
+      return { ...it, isDragging: false, removed: true };
+    });
+    if (fed) applyToCharacter(fed);
+    forceRender(n => n + 1);
+  }
+
   // ── Drag handlers ────────────────────────────────────────────────────────────
+  const downPosRef = useRef<{ x: number; y: number } | null>(null);
+
   function onPtrDown(e: React.PointerEvent, id: number) {
     e.preventDefault(); e.stopPropagation();
+    downPosRef.current = { x: e.clientX, y: e.clientY };
     const r = containerRef.current?.getBoundingClientRect();
     if (!r) return;
     const px = e.clientX - r.left, py = e.clientY - r.top;
@@ -372,9 +407,15 @@ export function HabitGuardGame(): React.JSX.Element {
     forceRender(n => n + 1);
   }
 
-  function onPtrUp(_e: React.PointerEvent, id: number) {
+  function onPtrUp(e: React.PointerEvent, id: number) {
     const container = containerRef.current;
     if (!container) return;
+    const down = downPosRef.current;
+    downPosRef.current = null;
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
+      feedItem(id); // a tap, not a drag
+      return;
+    }
     const cw = container.offsetWidth, ch = container.offsetHeight;
 
     // Character occupies center — hit zone: middle 36% wide, middle 62% tall
@@ -392,18 +433,7 @@ export function HabitGuardGame(): React.JSX.Element {
       const onCharacter = cx > charLeft && cx < charRight && cy > charTop && cy < charBottom;
 
       if (onCharacter) {
-        if (it.type === "good") {
-          scoreRef.current += 10;
-          setScore(scoreRef.current);
-          goodCollectedRef.current++;
-          setGoodCollected(goodCollectedRef.current);
-          removePimple();
-          flashChar("happy"); playGood();
-          speak("Great! That good habit keeps you healthy!");
-        } else {
-          addPimple(); flashChar("hurt"); playBad();
-          speak("Oh no! That bad habit caused a pimple! Let bad habits go down next time!");
-        }
+        applyToCharacter(it);
         return { ...it, isDragging: false, removed: true };
       }
 
@@ -633,6 +663,10 @@ export function HabitGuardGame(): React.JSX.Element {
         .map(it => (
           <div
             key={it.id}
+            role="button"
+            tabIndex={0}
+            aria-label={`${it.label}. Give it to your character`}
+            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); feedItem(it.id); } }}
             onPointerDown={e => onPtrDown(e, it.id)}
             onPointerMove={e => onPtrMove(e, it.id)}
             onPointerUp={e => onPtrUp(e, it.id)}

@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID        = "finish-race-game";
 const GAME_DURATION  = 120;
@@ -607,7 +608,7 @@ export function FinishRaceGame(): React.JSX.Element {
             return (
               <div
                 key={opt.id}
-                onClick={() => handlePick(opt.id)}
+                {...pressable(() => handlePick(opt.id), { disabled: !!picked })}
                 className="flex items-center gap-4 rounded-2xl px-5 py-4 transition-all duration-200 select-none"
                 style={{
                   background: cardBg,

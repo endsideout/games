@@ -266,7 +266,7 @@ export function DreamJobBuilder(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-sm font-semibold">{currentQ + 1} / {QUESTIONS.length}</span>
-          <button onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }} className="text-white/80 hover:text-white text-lg leading-none" title={muted ? "Unmute" : "Mute"}>
+          <button onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }} className="text-white/80 hover:text-white text-lg leading-none" title={muted ? "Unmute" : "Mute"} aria-label={muted ? "Unmute voice" : "Mute voice"} aria-pressed={muted}>
             {muted ? "🔇" : "🔊"}
           </button>
         </div>

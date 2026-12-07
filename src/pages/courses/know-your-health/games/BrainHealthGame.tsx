@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID        = "brain-health-game";
 const GAME_DURATION  = 90;
@@ -657,7 +658,7 @@ export function BrainHealthGame(): React.JSX.Element {
               return (
                 <div
                   key={side}
-                  onClick={() => handlePick(side)}
+                  {...pressable(() => handlePick(side), { disabled: !!picked })}
                   className="flex-1 flex flex-col items-center text-center rounded-3xl p-5 transition-all duration-200 select-none"
                   style={{
                     background: cardBg,

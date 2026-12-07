@@ -5,6 +5,8 @@ import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
 
 const GAME_ID = "skills-jobs-sort";
 const GAME_DURATION = 90;
@@ -101,6 +103,10 @@ export function SkillsJobsSort(): React.JSX.Element {
     const correct = skill.correctCareer === careerId;
     const career = CAREERS.find(c => c.id === careerId)!;
     const newFeedback = { correct, careerTitle: career.title };
+    const rightCareer = CAREERS.find(c => c.id === skill.correctCareer);
+    announce(correct
+      ? `Correct! ${skill.name} goes with ${career.title}.`
+      : `Not quite. ${skill.name} goes with ${rightCareer?.title ?? "another job"}.`);
     setFeedback(newFeedback);
     feedbackRef.current = newFeedback;
 
@@ -117,6 +123,7 @@ export function SkillsJobsSort(): React.JSX.Element {
         if (next >= SKILLS.length) {
           const score = newResults.filter(r => r.correct).length * POINTS_PER_CORRECT;
           trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
+          announce(`All done! You matched ${newResults.filter(r => r.correct).length} of ${SKILLS.length} skills.`);
           setPhase("finished");
         }
         return next;
@@ -126,6 +133,13 @@ export function SkillsJobsSort(): React.JSX.Element {
 
   const bgStyle = { background: "linear-gradient(135deg, #f97316 0%, #ea580c 30%, #c2410c 70%, #9a3412 100%)" };
   const currentSkill = skillQueue[currentIdx];
+
+  // Tell screen reader users which skill to match next
+  useEffect(() => {
+    if (phase !== "playing" || !currentSkill) return;
+    const t = setTimeout(() => announce(`Skill ${currentIdx + 1} of ${SKILLS.length}: ${currentSkill.name}. Which job uses it?`), 1000);
+    return () => clearTimeout(t);
+  }, [phase, currentIdx, currentSkill]);
   const score = results.filter(r => r.correct).length * POINTS_PER_CORRECT;
   const timerPct = (timeLeft / GAME_DURATION) * 100;
   const timerColor = timeLeft > 30 ? "#22c55e" : timeLeft > 10 ? "#f59e0b" : "#ef4444";
@@ -263,7 +277,7 @@ export function SkillsJobsSort(): React.JSX.Element {
 
         {/* LEFT — skill card */}
         <div className="flex flex-col items-center justify-center gap-6" style={{ width: "25%", flexShrink: 0 }}>
-          <p className="text-white/70 text-xs font-bold uppercase tracking-widest text-center">Drag this →</p>
+          <p className="text-white/70 text-xs font-bold uppercase tracking-widest text-center">Drag this, or tap a job →</p>
 
           {currentSkill && (
             <div
@@ -306,6 +320,10 @@ export function SkillsJobsSort(): React.JSX.Element {
             return (
               <div
                 key={career.id}
+                {...pressable(() => currentSkill && handleDrop(career.id, currentSkill), {
+                  label: currentSkill ? `Give ${currentSkill.name} to ${career.title}` : career.title,
+                  disabled: !currentSkill || !!feedback,
+                })}
                 onDragOver={e => { e.preventDefault(); setDragOver(career.id); }}
                 onDragLeave={() => setDragOver(null)}
                 onDrop={e => {

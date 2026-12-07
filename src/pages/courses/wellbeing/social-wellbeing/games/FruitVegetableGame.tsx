@@ -28,6 +28,8 @@ import spinachImg from "../../../../../assets/images/games/vegetables/spinach.we
 import potatoImg from "../../../../../assets/images/games/vegetables/potato.webp";
 import brinjalImg from "../../../../../assets/images/games/vegetables/brinjal.webp";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
 
 interface Item {
   id: number;
@@ -118,6 +120,7 @@ export function FruitVegetableGame(): React.JSX.Element {
     } else if (timeLeft === 0 && gameStarted && !gameOver) {
       // Time ran out - game over
       setGameOver(true);
+      announce(`Time's up! Your score is ${score}.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_over",
@@ -127,6 +130,13 @@ export function FruitVegetableGame(): React.JSX.Element {
       });
     }
   }, [gameStarted, gameOver, timeLeft, score, trackEvent, noTimeLimit]);
+
+  // Tell screen reader users which item to sort next
+  useEffect(() => {
+    if (!gameStarted || gameOver || !currentItem) return;
+    const t = setTimeout(() => announce(`Next: ${currentItem.name}. Fruit or vegetable?`), 900);
+    return () => clearTimeout(t);
+  }, [currentItem, gameStarted, gameOver]);
 
   // Handle drag start
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>): void => {
@@ -146,10 +156,19 @@ export function FruitVegetableGame(): React.JSX.Element {
     dropZone: "fruit" | "vegetable"
   ): void => {
     e.preventDefault();
-    if (!draggedItem || !currentItem) return;
+    if (!draggedItem) return;
+    placeItem(dropZone, draggedItem);
+  };
+
+  // Sorts an item into a column: from a drop, or from clicking / pressing Enter on the column
+  const placeItem = (dropZone: "fruit" | "vegetable", draggedItem: Item): void => {
+    if (!currentItem || feedback) return;
 
     movesRef.current += 1;
     const isCorrect = draggedItem.type === dropZone;
+    announce(isCorrect
+      ? `Correct! ${draggedItem.name} is a ${dropZone}. Plus 10 points.`
+      : `Not quite. ${draggedItem.name} is a ${draggedItem.type}.`);
 
     if (isCorrect) {
       setScore((prev) => prev + 10);
@@ -173,6 +192,7 @@ export function FruitVegetableGame(): React.JSX.Element {
       } else {
         // Game completed - all items sorted (send event once per session; ref guards against double-invoke e.g. Strict Mode)
         setGameOver(true);
+        announce("All items sorted! Game over.");
         if (!completedEventSentRef.current) {
           completedEventSentRef.current = true;
           const finalScore = score + (isCorrect ? 10 : 0);
@@ -216,7 +236,7 @@ export function FruitVegetableGame(): React.JSX.Element {
             Fruit & Vegetable Matching Game
           </h1>
           <p className="text-xl text-gray-700 mb-8">
-            Drag fruits and vegetables to their correct columns! Earn 10 points
+            Drag (or tap) fruits and vegetables to their correct columns! Earn 10 points
             for each correct match. You have 40 seconds to complete as many as
             you can!
           </p>
@@ -308,6 +328,10 @@ export function FruitVegetableGame(): React.JSX.Element {
           {/* Vegetables Column */}
           <div
             className="bg-green-200/50 rounded-3xl p-6 border-4 border-green-400 flex flex-col"
+            {...pressable(() => currentItem && placeItem("vegetable", currentItem), {
+              label: currentItem ? `Put ${currentItem.name} in Vegetables` : "Vegetables",
+              disabled: !currentItem || !!feedback,
+            })}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, "vegetable")}
           >
@@ -352,7 +376,7 @@ export function FruitVegetableGame(): React.JSX.Element {
                   {currentItem.name}
                 </p>
                 <p className="text-center text-gray-600 mt-2">
-                  Drag me to the correct column!
+                  Drag me to the correct column, or tap the column!
                 </p>
               </div>
             )}
@@ -361,6 +385,10 @@ export function FruitVegetableGame(): React.JSX.Element {
           {/* Fruits Column */}
           <div
             className="bg-orange-200/50 rounded-3xl p-6 border-4 border-orange-400 flex flex-col"
+            {...pressable(() => currentItem && placeItem("fruit", currentItem), {
+              label: currentItem ? `Put ${currentItem.name} in Fruits` : "Fruits",
+              disabled: !currentItem || !!feedback,
+            })}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, "fruit")}
           >

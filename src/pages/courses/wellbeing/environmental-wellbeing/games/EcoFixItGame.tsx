@@ -5,6 +5,8 @@ import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
 
 // Game configuration
 const GAME_ID = "eco-fix-it-game";
@@ -104,6 +106,7 @@ export function EcoFixItGame(): React.JSX.Element {
     } else if (timeLeft === 0 && gameStarted && !gameOver) {
       // Time ran out - game over
       setGameOver(true);
+      announce(`Time's up! Your score is ${score}.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_over",
@@ -113,6 +116,13 @@ export function EcoFixItGame(): React.JSX.Element {
       });
     }
   }, [gameStarted, gameOver, timeLeft, score, trackEvent, noTimeLimit]);
+
+  // Tell screen reader users which item to sort next
+  useEffect(() => {
+    if (!gameStarted || gameOver || !currentItem) return;
+    const t = setTimeout(() => announce(`Next: ${currentItem.name}. ${currentItem.description}. Eco-friendly or not?`), 900);
+    return () => clearTimeout(t);
+  }, [currentItem, gameStarted, gameOver]);
 
   // Handle drag start
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>): void => {
@@ -132,10 +142,22 @@ export function EcoFixItGame(): React.JSX.Element {
     dropZone: "eco-friendly" | "not-eco-friendly"
   ): void => {
     e.preventDefault();
-    if (!draggedItem || !currentItem) return;
+    if (!draggedItem) return;
+    placeItem(dropZone, draggedItem);
+  };
+
+  // Sorts an item into a side: from a drop, or from clicking / pressing Enter on the side
+  const placeItem = (
+    dropZone: "eco-friendly" | "not-eco-friendly",
+    draggedItem: EcoItem
+  ): void => {
+    if (!currentItem || feedback) return;
 
     movesRef.current += 1;
     const isCorrect = draggedItem.type === dropZone;
+    announce(isCorrect
+      ? `Correct! ${draggedItem.name} is ${dropZone === "eco-friendly" ? "eco-friendly" : "not eco-friendly"}. Plus 10 points.`
+      : `Not quite. ${draggedItem.name} is ${draggedItem.type === "eco-friendly" ? "eco-friendly" : "not eco-friendly"}.`);
 
     if (isCorrect) {
       setScore((prev) => prev + 10);
@@ -159,6 +181,7 @@ export function EcoFixItGame(): React.JSX.Element {
       } else {
         // Game completed - all items sorted
         setGameOver(true);
+        announce("All items sorted! Game over.");
         if (!completedEventSentRef.current) {
           completedEventSentRef.current = true;
           const finalScore = score + (isCorrect ? 10 : 0);
@@ -453,6 +476,10 @@ export function EcoFixItGame(): React.JSX.Element {
         <div className="grid grid-cols-3 gap-6">
           {/* Left Column - Eco-Friendly Drop Zone */}
           <div
+            {...pressable(() => currentItem && placeItem("eco-friendly", currentItem), {
+              label: currentItem ? `Put ${currentItem.name} in Eco-Friendly` : "Eco-Friendly",
+              disabled: !currentItem || !!feedback,
+            })}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, "eco-friendly")}
             className="bg-green-100 bg-opacity-90 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-green-500 min-h-[600px]"
@@ -521,7 +548,7 @@ export function EcoFixItGame(): React.JSX.Element {
                 {!feedback && (
                   <div className="mt-6 text-center">
                     <p className="text-xl font-bold text-blue-600 animate-bounce">
-                      👆 Drag Me!
+                      👆 Drag me, or tap a side!
                     </p>
                   </div>
                 )}
@@ -531,6 +558,10 @@ export function EcoFixItGame(): React.JSX.Element {
 
           {/* Right Column - Not Eco-Friendly Drop Zone */}
           <div
+            {...pressable(() => currentItem && placeItem("not-eco-friendly", currentItem), {
+              label: currentItem ? `Put ${currentItem.name} in Not Eco-Friendly` : "Not Eco-Friendly",
+              disabled: !currentItem || !!feedback,
+            })}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, "not-eco-friendly")}
             className="bg-red-100 bg-opacity-90 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-red-500 min-h-[600px]"

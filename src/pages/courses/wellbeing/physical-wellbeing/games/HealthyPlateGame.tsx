@@ -5,6 +5,8 @@ import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
 
 const GAME_ID = "healthy-plate";
 const GAME_DURATION = 90;
@@ -69,12 +71,14 @@ function calcHealthPct(items: FoodItem[]) {
   return Math.round(items.reduce((s, f) => s + f.healthScore, 0) / (items.length * 10) * 100);
 }
 
-interface FoodCardProps { food: FoodItem; placed: boolean; }
+interface FoodCardProps { food: FoodItem; placed: boolean; onAdd: (foodId: string) => void; }
 
-function FoodCard({ food, placed }: FoodCardProps) {
+// Drag onto the plate, or click / press Enter to add it (WCAG 2.1.1, 2.5.7)
+function FoodCard({ food, placed, onAdd }: FoodCardProps) {
   const isJunk = food.healthScore < 6;
   return (
     <div
+      {...pressable(() => onAdd(food.id), { label: placed ? `${food.name}, on the plate` : `Add ${food.name} to the plate`, disabled: placed })}
       draggable={!placed}
       onDragStart={e => { if (!placed) e.dataTransfer.setData("foodId", food.id); }}
       className="flex flex-col items-center justify-center gap-1 rounded-2xl select-none transition-all duration-200"
@@ -86,7 +90,7 @@ function FoodCard({ food, placed }: FoodCardProps) {
           : "rgba(255,255,255,0.92)",
         border: `2px solid ${placed ? "rgba(255,255,255,0.12)" : isJunk ? "#fca5a5" : "rgba(255,255,255,0.5)"}`,
         opacity: placed ? 0.3 : 1,
-        cursor: placed ? "default" : "grab",
+        cursor: placed ? "default" : "pointer",
         boxShadow: placed ? "none" : "0 2px 8px rgba(0,0,0,0.12)",
       }}
     >
@@ -155,6 +159,7 @@ export function HealthyPlateGame(): React.JSX.Element {
   function finishGame(items: FoodItem[]) {
     const score = calcHealthPct(items);
     trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
+    announce(`Plate finished! Your plate is ${score}% healthy.`);
     setPlateFoods(items);
     setPhase("finished");
   }
@@ -166,6 +171,7 @@ export function HealthyPlateGame(): React.JSX.Element {
     if (!food || current.find(f => f.id === foodId)) return;
     const good = food.healthScore >= 6;
     setFlash({ text: good ? `Healthy! ${food.emoji}` : `Junk food! ${food.emoji}`, good });
+    announce(`${food.name} added. ${good ? "Healthy choice!" : "That's a junk food."} ${current.length + 1} of ${MAX_PLATE} on the plate.`);
     setTimeout(() => setFlash(null), 1000);
     const newPlate = [...current, food];
     setPlateFoods(newPlate);
@@ -175,7 +181,9 @@ export function HealthyPlateGame(): React.JSX.Element {
 
   function removeFromPlate(foodId: string) {
     if (phase !== "playing") return;
+    const removed = plateFoodsRef.current.find(f => f.id === foodId);
     const newPlate = plateFoodsRef.current.filter(f => f.id !== foodId);
+    if (removed) announce(`${removed.name} removed. ${newPlate.length} of ${MAX_PLATE} on the plate.`);
     setPlateFoods(newPlate);
     plateFoodsRef.current = newPlate;
   }
@@ -196,7 +204,7 @@ export function HealthyPlateGame(): React.JSX.Element {
         <div className="text-7xl mb-3">🍽️</div>
         <h1 className="text-4xl font-black text-green-800 mb-2">Healthy Plate Builder</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
-          Build a healthy meal! Drag <strong>6 foods</strong> onto the plate — choose wisely!
+          Build a healthy meal! Drag or tap <strong>6 foods</strong> onto the plate — choose wisely!
         </p>
         <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-4 mb-6 text-left text-sm text-green-800 space-y-1">
           <p className="font-black mb-1">How to play:</p>
@@ -304,7 +312,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           <p className="text-white/60 text-xs font-bold uppercase tracking-widest text-center flex-shrink-0 mb-1">Foods</p>
           <div className="flex-1 grid grid-cols-2 gap-2" style={{ gridTemplateRows: `repeat(${Math.ceil(leftFoods.length / 2)}, 1fr)` }}>
             {leftFoods.map(food => (
-              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} />
+              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} onAdd={handleDrop} />
             ))}
           </div>
         </div>
@@ -371,7 +379,7 @@ export function HealthyPlateGame(): React.JSX.Element {
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
                 <div className="text-center">
                   <div className="text-5xl mb-1 opacity-20">🍽️</div>
-                  <div className="text-sm font-bold text-gray-300">Drop food here</div>
+                  <div className="text-sm font-bold text-gray-300">Drop or tap food</div>
                 </div>
               </div>
             )}
@@ -382,7 +390,7 @@ export function HealthyPlateGame(): React.JSX.Element {
               return (
                 <div
                   key={i}
-                  onClick={() => food && removeFromPlate(food.id)}
+                  {...(food ? pressable(() => removeFromPlate(food.id), { label: `Remove ${food.name} from the plate` }) : {})}
                   className="absolute flex flex-col items-center justify-center rounded-full transition-all duration-300 z-20"
                   style={{
                     top: pos.top,
@@ -433,7 +441,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           <p className="text-white/60 text-xs font-bold uppercase tracking-widest text-center flex-shrink-0 mb-1">Foods</p>
           <div className="flex-1 grid grid-cols-2 gap-2" style={{ gridTemplateRows: `repeat(${Math.ceil(rightFoods.length / 2)}, 1fr)` }}>
             {rightFoods.map(food => (
-              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} />
+              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} onAdd={handleDrop} />
             ))}
           </div>
         </div>

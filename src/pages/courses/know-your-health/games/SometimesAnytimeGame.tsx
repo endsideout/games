@@ -324,7 +324,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
     setPhase("playing");
     sessionIdRef.current = `${GAME_ID}-${Date.now().toString(36)}`;
     trackEvent({ gameId: GAME_ID, event: "game_started", sessionId: sessionIdRef.current, score: 0 });
-    speak("Drag each food to the green side if it is an anytime food, or to the red side if it is a sometimes food!");
+    speak("Drag each food to the Anytime side if you can eat it every day, or to the Sometimes side if it is a treat. You can also use the Sometimes and Anytime buttons.");
   }
 
   function handleDrop(zone: "sometimes" | "anytime") {
@@ -553,18 +553,18 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               >
                 <div style={{ fontSize: 100, lineHeight: 1 }}>{current.emoji}</div>
                 <p className="font-black text-gray-800 text-2xl mt-4">{current.name}</p>
-                <p className="text-gray-600 text-xs mt-2 font-semibold">Drag to Sometimes or Anytime →</p>
+                <p className="text-gray-600 text-xs mt-2 font-semibold">Drag, or use the buttons below</p>
               </div>
 
               <div className="flex gap-3">
                 <button onClick={() => handleDrop("sometimes")}
                   className="px-4 py-2 rounded-full text-white font-bold text-sm shadow hover:scale-105 transition-transform"
-                  style={{ background: "#f97316" }}>
+                  style={{ background: "#c2410c" }}>
                   ← Sometimes
                 </button>
                 <button onClick={() => handleDrop("anytime")}
                   className="px-4 py-2 rounded-full text-white font-bold text-sm shadow hover:scale-105 transition-transform"
-                  style={{ background: "#22c55e" }}>
+                  style={{ background: "#15803d" }}>
                   Anytime →
                 </button>
               </div>

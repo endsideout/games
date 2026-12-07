@@ -19,6 +19,7 @@ import sarahMovieImg from "../../../../../assets/images/games/emotinalwellbeings
 import benNoiseImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/Ben heard a loud noise outside his window at night.webp";
 import davidLunchImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/David's friend shared their lunch with him when he forgot his.webp";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
 
 interface Scenario {
   id: number;
@@ -224,6 +225,24 @@ export function EmotionDetectiveGame(): React.JSX.Element {
       }
     }
   }, [timeLeft, showMenu, gameComplete, feedback, currentScenarioIndex, score, noTimeLimit]);
+
+  // Screen reader feedback: each new scenario, the answer result, and the final score
+  useEffect(() => {
+    if (showMenu || gameComplete || !currentScenario) return;
+    announce(`Question ${currentScenarioIndex + 1} of ${scenarios.length}: ${currentScenario.text}. How do they feel?`);
+  }, [currentScenarioIndex, showMenu, gameComplete]);
+
+  useEffect(() => {
+    if (!feedback || !currentScenario) return;
+    const answer = currentScenario.correctAnswers.join(" or ");
+    announce(feedback === "correct" ? "Correct! Plus 10 points."
+      : feedback === "timeout" ? `Time's up. The answer was ${answer}.`
+      : `Not quite. The answer was ${answer}.`);
+  }, [feedback]);
+
+  useEffect(() => {
+    if (gameComplete) announce(`Game complete! Your score is ${score}.`);
+  }, [gameComplete]);
 
   // Reset timer when moving to a new question
   useEffect(() => {

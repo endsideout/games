@@ -5,6 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID        = "water-glass-game";
 const GAME_DURATION  = 120;
@@ -489,7 +490,7 @@ export function WaterGlassGame(): React.JSX.Element {
               return (
                 <div
                   key={opt.id}
-                  onClick={() => handlePick(opt.id)}
+                  {...pressable(() => handlePick(opt.id), { disabled: !!picked })}
                   className="flex flex-col items-center justify-center text-center rounded-3xl p-5 transition-all duration-200 select-none"
                   style={{
                     background: cardBg,

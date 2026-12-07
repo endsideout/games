@@ -5,6 +5,8 @@ import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
 
 const GAME_ID = "surya-namaskar";
 const GAME_DURATION = 120;
@@ -73,8 +75,12 @@ function PoseCard({ pose, compact = false }: { pose: Pose; compact?: boolean }) 
 function PoseAnimator({ size = 160 }: { size?: number }) {
   const [idx,     setIdx]     = useState(0);
   const [visible, setVisible] = useState(true);
+  const [paused,  setPaused]  = useState(
+    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
 
   useEffect(() => {
+    if (paused) { setVisible(true); return; }
     const timer = setInterval(() => {
       setVisible(false);
       setTimeout(() => {
@@ -83,7 +89,7 @@ function PoseAnimator({ size = 160 }: { size?: number }) {
       }, 160);
     }, 900);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   const pose = POSES[idx];
 
@@ -131,6 +137,16 @@ function PoseAnimator({ size = 160 }: { size?: number }) {
           />
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setPaused(p => !p)}
+        aria-pressed={paused}
+        className="mt-2 px-3 py-1 rounded-full text-xs font-bold text-white border border-white/60"
+        style={{ minHeight: 24 }}
+      >
+        {paused ? "▶ Play animation" : "⏸ Pause animation"}
+      </button>
     </div>
   );
 }
@@ -190,6 +206,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
   function endGame(s: (Pose | null)[]) {
     const score = calcScore(s);
     trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
+    announce(`Sequence checked! ${s.filter((p, i) => p?.id === i + 1).length} of 12 poses are in the right step.`);
     setSlots(s);
     setPhase("result");
   }
@@ -217,6 +234,8 @@ export function SuryaNamaskarGame(): React.JSX.Element {
     slotsRef.current = newSlots;
     setDragSrc(null);
     setOverSlot(null);
+    const placed = newSlots[slotIdx];
+    if (placed) announce(`${placed.name} placed in step ${slotIdx + 1}.`);
   }
 
   function dropToPool() {
@@ -240,6 +259,23 @@ export function SuryaNamaskarGame(): React.JSX.Element {
     setPool(p => [...p, pose]);
     setSlots(newSlots);
     slotsRef.current = newSlots;
+    announce(`${pose.name} taken out of step ${idx + 1}.`);
+  }
+
+  // Click / keyboard alternative to dragging: choose a pose, then the step it goes in
+  function choosePoolPose(i: number) {
+    if (dragSrc?.from === "pool" && dragSrc.idx === i) {
+      setDragSrc(null);
+      announce("Choice cleared.");
+      return;
+    }
+    setDragSrc({ from: "pool", idx: i });
+    announce(`${pool[i].name} chosen. Now choose a step from 1 to 12.`);
+  }
+
+  function activateSlot(i: number) {
+    if (dragSrc) dropToSlot(i);
+    else if (slots[i]) returnToPool(i);
   }
 
   const bgStyle = {
@@ -445,7 +481,10 @@ export function SuryaNamaskarGame(): React.JSX.Element {
                       transform: isOver ? "scale(1.03)" : "scale(1)",
                       cursor: pose ? "pointer" : "default",
                     }}
-                    onClick={() => pose && returnToPool(i)}
+                    {...pressable(() => activateSlot(i), {
+                      label: `Step ${i + 1}: ${pose ? pose.name : "empty"}${dragSrc ? ". Place the chosen pose here" : pose ? ". Press to take it out" : ""}`,
+                      disabled: !pose && !dragSrc,
+                    })}
                     title={pose ? "Click to return to pool" : ""}
                   >
                     <div className="absolute top-1 left-2 text-xs font-black z-10"
@@ -489,12 +528,16 @@ export function SuryaNamaskarGame(): React.JSX.Element {
             }}
           >
             <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2 text-center">
-              {pool.length > 0 ? "Drag a pose to a step above" : "All poses placed! Hit Submit ✓"}
+              {pool.length > 0 ? "Drag a pose to a step above, or tap a pose then a step" : "All poses placed! Hit Submit ✓"}
             </p>
             <div className="flex gap-2 flex-wrap justify-center">
               {pool.map((pose, i) => (
                 <div
                   key={pose.id}
+                  {...pressable(() => choosePoolPose(i), {
+                    label: `${pose.name}, ${pose.subtitle}`,
+                    pressed: dragSrc?.from === "pool" && dragSrc.idx === i,
+                  })}
                   draggable
                   onDragStart={() => setDragSrc({ from: "pool", idx: i })}
                   className="rounded-2xl bg-white/95 shadow-xl transition-all duration-150 hover:scale-105"
@@ -502,7 +545,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
                     width: 90,
                     height: 120,
                     cursor: "grab",
-                    border: "3px solid rgba(255,255,255,0.6)",
+                    border: dragSrc?.from === "pool" && dragSrc.idx === i ? "4px solid #065f46" : "3px solid rgba(255,255,255,0.6)",
                     padding: 4,
                     flexShrink: 0,
                   }}
