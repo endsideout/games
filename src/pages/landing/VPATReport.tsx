@@ -934,10 +934,10 @@ export function VPATReport(): React.JSX.Element {
                   "December 12, 2026",
                 ],
                 [
-                  "Phase 3",
+                  "Done",
                   "1.4.11, 2.5.3, 1.3.5, 2.4.5",
-                  "Check component borders for 3:1 contrast, match accessible names to visible labels, add autocomplete to profile fields, and add a second way to find games.",
-                  "December 14, 2026",
+                  "Form field borders and focus outlines meet 3:1, accessible names start with the visible label, profile and sign-in fields use autocomplete, and an All games page offers a second way to find games.",
+                  "Completed December 2026",
                 ],
                 [
                   "Review",
