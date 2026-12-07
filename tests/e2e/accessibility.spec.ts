@@ -79,17 +79,17 @@ test.describe("Games can be played without a mouse", () => {
     await withProfile(page);
     await page.goto("/healthy-plate");
     await page.getByRole("button", { name: /build my plate/i }).click();
-    const food = page.getByRole("button", { name: /^Add .+ to the plate$/ }).first();
-    const name = (await food.getAttribute("aria-label"))!.replace(/^Add | to the plate$/g, "");
+    const food = page.getByRole("button", { name: /^.+: add to the plate$/ }).first();
+    const name = (await food.getAttribute("aria-label"))!.replace(/: add to the plate$/, "");
     await food.press("Enter");
-    await expect(page.getByRole("button", { name: `Remove ${name} from the plate` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `${name}: remove from the plate` })).toBeVisible();
   });
 
   test("Budgeting jars can be chosen with the keyboard", async ({ page }) => {
     await withProfile(page);
     await page.goto("/budgeting-game");
     await page.getByRole("button", { name: /start|play|let/i }).first().click();
-    const jar = page.getByRole("button", { name: /in the Needs jar$/ });
+    const jar = page.getByRole("button", { name: /^Needs: put .+ in this jar$/ });
     await jar.press("Enter");
     await expect(page.getByText(/2 \/ 10/)).toBeVisible();
   });

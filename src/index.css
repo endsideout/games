@@ -1,12 +1,16 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
 @import "tailwindcss";
 
-/* Visible keyboard focus for custom game pieces (WCAG 2.4.7) */
-[role="button"]:focus-visible,
-[role="gridcell"]:focus-visible,
-[tabindex="0"]:focus-visible {
-  outline: 3px solid #005d5b;
-  outline-offset: 3px;
+/* Visible keyboard focus on every control (WCAG 2.4.7, 1.4.11).
+   A two-tone ring: a white band hugging the control, then a near-black band outside it. One of the two
+   always contrasts at least 3:1 with whatever is behind it, on light pages, dark game boards and gradients.
+   This sits outside Tailwind's layers on purpose, so it wins over `focus:outline-none` utilities.
+   Elements with tabindex="-1" (headings and <main>, focused by script) are left without a ring. */
+:where(a[href], button, input, select, textarea, summary, [role="button"], [role="gridcell"], [role="link"],
+  [role="checkbox"], [role="radio"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
 }
 
 /* Decorative looping animations stop after about 5 seconds (WCAG 2.2.2 Pause, Stop, Hide).

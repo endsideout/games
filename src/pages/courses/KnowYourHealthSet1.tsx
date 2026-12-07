@@ -8,7 +8,7 @@ export const SET1_GAMES = [
   {
     number: 1,
     name: "Sometimes or Anytime?",
-    description: "Drag each food to the right group — treat foods vs. foods you can eat anytime!",
+    description: "Drag or tap each food into the right group — treat foods vs. foods you can eat anytime!",
     icon: "🍎🍪",
     route: "/sometimes-anytime-food",
     module: "Module 1",

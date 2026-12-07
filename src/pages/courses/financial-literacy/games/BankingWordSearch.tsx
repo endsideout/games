@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 import { announce } from "../../../../lib/announce";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 // Banking vocabulary words with definitions (Grade 5 level)
 interface BankingWord {
@@ -268,6 +269,7 @@ export function BankingWordSearch(): React.JSX.Element {
   const [gameComplete, setGameComplete] = useState(false);
   const [currentGameWords, setCurrentGameWords] = useState<BankingWord[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_TIME_SECONDS);
+  useLowTimeWarning(timeLeft, 30);
   const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
 
@@ -776,7 +778,7 @@ export function BankingWordSearch(): React.JSX.Element {
                 You learned {currentGameWords.length} banking words!
               </p>
               <p className="text-lg text-green-700 mt-1">
-                Time remaining: {noTimeLimit ? "No limit" : formatTime(timeLeft)}
+                Time remaining: {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 30, formatTime(timeLeft))}
               </p>
             </div>
 
@@ -859,7 +861,7 @@ export function BankingWordSearch(): React.JSX.Element {
                 TIME
               </div>
               <div className={`text-xl sm:text-2xl md:text-3xl font-black ${timeLeft <= 30 ? "text-red-700" : "text-orange-700"}`}>
-                ⏰ {noTimeLimit ? "No limit" : formatTime(timeLeft)}
+                ⏰ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 30, formatTime(timeLeft))}
               </div>
             </div>
           </div>
@@ -995,7 +997,7 @@ export function BankingWordSearch(): React.JSX.Element {
                     {showDefinition.definition}
                   </p>
                 )}
-                <p className="text-sm sm:text-base text-green-500 mt-2">+10 points!</p>
+                <p className="text-sm sm:text-base text-green-700 mt-2">+10 points!</p>
               </div>
             ) : (
               <div className="bg-red-100 border-4 border-red-500 rounded-2xl p-4 sm:p-6 shadow-2xl animate-shake">

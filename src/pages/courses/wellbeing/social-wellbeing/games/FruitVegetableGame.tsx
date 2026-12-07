@@ -329,7 +329,7 @@ export function FruitVegetableGame(): React.JSX.Element {
           <div
             className="bg-green-200/50 rounded-3xl p-4 sm:p-6 border-4 border-green-400 flex flex-col"
             {...pressable(() => currentItem && placeItem("vegetable", currentItem), {
-              label: currentItem ? `Put ${currentItem.name} in Vegetables` : "Vegetables",
+              label: currentItem ? `Vegetables: put ${currentItem.name} here` : "Vegetables",
               disabled: !currentItem || !!feedback,
             })}
             onDragOver={handleDragOver}
@@ -386,7 +386,7 @@ export function FruitVegetableGame(): React.JSX.Element {
           <div
             className="bg-orange-200/50 rounded-3xl p-4 sm:p-6 border-4 border-orange-400 flex flex-col"
             {...pressable(() => currentItem && placeItem("fruit", currentItem), {
-              label: currentItem ? `Put ${currentItem.name} in Fruits` : "Fruits",
+              label: currentItem ? `Fruits: put ${currentItem.name} here` : "Fruits",
               disabled: !currentItem || !!feedback,
             })}
             onDragOver={handleDragOver}

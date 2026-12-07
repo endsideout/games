@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "finish-race-game";
 const GAME_DURATION  = 120;
@@ -318,6 +319,7 @@ export function FinishRaceGame(): React.JSX.Element {
   const [answers,  setAnswers]  = useState<Answer[]>([]);
   const [score,    setScore]    = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 20);
   const { noTimeLimit } = useA11yPrefs();
   const [picked,   setPicked]   = useState<string | null>(null);
   const [correct,  setCorrect]  = useState(0);   // # correct (moves runner)
@@ -504,7 +506,7 @@ export function FinishRaceGame(): React.JSX.Element {
                 <span className="text-xl mt-0.5">{a.ok ? "✅" : "❌"}</span>
                 <div>
                   <p className="text-xs text-gray-600 font-bold">{a.q.question}</p>
-                  <p className="text-xs italic mt-1" style={{ color: a.ok ? "#16a34a" : "#dc2626" }}>
+                  <p className="text-xs italic mt-1" style={{ color: a.ok ? "#15803d" : "#b91c1c" }}>
                     {a.q.explanation}
                   </p>
                 </div>
@@ -555,7 +557,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 20)}</span>
           </div>
         </div>
       </div>

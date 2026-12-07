@@ -7,6 +7,7 @@ import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
 import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "healthy-plate";
 const GAME_DURATION = 90;
@@ -78,7 +79,7 @@ function FoodCard({ food, placed, onAdd }: FoodCardProps) {
   const isJunk = food.healthScore < 6;
   return (
     <div
-      {...pressable(() => onAdd(food.id), { label: placed ? `${food.name}, on the plate` : `Add ${food.name} to the plate`, disabled: placed })}
+      {...pressable(() => onAdd(food.id), { label: placed ? `${food.name}, on the plate` : `${food.name}: add to the plate`, disabled: placed })}
       draggable={!placed}
       onDragStart={e => { if (!placed) e.dataTransfer.setData("foodId", food.id); }}
       className="flex flex-col items-center justify-center gap-1 rounded-2xl select-none transition-all duration-200"
@@ -119,6 +120,7 @@ export function HealthyPlateGame(): React.JSX.Element {
   const [foods,      setFoods]      = useState<FoodItem[]>([]);
   const [plateFoods, setPlateFoods] = useState<FoodItem[]>([]);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [plateOver,  setPlateOver]  = useState(false);
   const [flash,      setFlash]      = useState<{ text: string; good: boolean } | null>(null);
@@ -290,7 +292,7 @@ export function HealthyPlateGame(): React.JSX.Element {
         <div className="h-full transition-all duration-1000" style={{ width: `${timerPct}%`, background: timerColor }} />
       </div>
       <div className="flex justify-between px-6 py-1 flex-shrink-0">
-        <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+        <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}</span>
         <span className="text-white/70 text-sm">Drag foods onto the plate!</span>
       </div>
 
@@ -391,7 +393,7 @@ export function HealthyPlateGame(): React.JSX.Element {
               return (
                 <div
                   key={i}
-                  {...(food ? pressable(() => removeFromPlate(food.id), { label: `Remove ${food.name} from the plate` }) : {})}
+                  {...(food ? pressable(() => removeFromPlate(food.id), { label: `${food.name}: remove from the plate` }) : {})}
                   className="absolute flex flex-col items-center justify-center rounded-full transition-all duration-300 z-20"
                   style={{
                     top: pos.top,

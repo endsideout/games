@@ -554,14 +554,14 @@ export function HabitGuardGame(): React.JSX.Element {
             <button
               onClick={() => startGame(mode)}
               className="w-full py-3 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
-              style={{ background: "linear-gradient(135deg, #22c55e, #0ea5e9)" }}
+              style={{ background: "linear-gradient(135deg, #15803d, #0369a1)" }}
             >
               🔄 Play Again
             </button>
             <Link
               to={backTo}
               className="w-full py-3 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform block"
-              style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
+              style={{ background: "linear-gradient(135deg, #4f46e5, #6d28d9)" }}
             >
               ← Back
             </Link>
@@ -751,7 +751,7 @@ export function HabitGuardGame(): React.JSX.Element {
               style={{
                 padding: "2px 12px",
                 borderRadius: 20,
-                background: it.type === "good" ? "#16a34a" : "#dc2626",
+                background: it.type === "good" ? "#15803d" : "#b91c1c",
                 fontSize: "0.72rem",
                 color: "white",
                 fontWeight: 900,

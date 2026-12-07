@@ -7,6 +7,7 @@ import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
 import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "surya-namaskar";
 const GAME_DURATION = 120;
@@ -164,6 +165,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
   const [pool,     setPool]     = useState<Pose[]>([]);
   const [slots,    setSlots]    = useState<(Pose | null)[]>(Array(12).fill(null));
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 20);
   const { noTimeLimit } = useA11yPrefs();
   const [dragSrc,  setDragSrc]  = useState<DragSrc>(null);
   const [overSlot, setOverSlot] = useState<number | null>(null);
@@ -309,7 +311,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
         </p>
         <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 mb-6 text-left text-sm text-orange-900 space-y-1">
           <p className="font-black mb-1">How to play:</p>
-          <p>1️⃣ Watch the sequence animation on the left</p>
+          <p>1️⃣ Watch the pose animation</p>
           <p>2️⃣ Drag shuffled cards into slots 1 → 12</p>
           <p>3️⃣ Swap cards between slots to rearrange</p>
           <p>4️⃣ Hit Submit when you're ready!</p>
@@ -362,7 +364,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
                       background: correct ? "rgba(34,197,94,0.08)" : "rgba(239,68,68,0.08)",
                     }}>
                     <div className="text-xs font-black text-center py-1"
-                      style={{ background: correct ? "#22c55e" : "#ef4444", color: "white" }}>
+                      style={{ background: correct ? "#15803d" : "#b91c1c", color: "white" }}>
                       {correct ? `✓ Step ${i + 1}` : `✗ Step ${i + 1}`}
                     </div>
                     <div style={{ height: 80 }}>
@@ -420,7 +422,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
       </div>
       <div className="flex justify-between items-center px-6 py-1 flex-shrink-0">
         <span className="font-black" style={{ color: timeLeft <= 20 ? "#fca5a5" : "white" }}>
-          ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
+          ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 20)}
         </span>
         <span className="text-white/90 text-xs">Drag poses into the correct numbered step</span>
       </div>
@@ -529,7 +531,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
             }}
           >
             <p className="text-white/90 text-xs font-bold uppercase tracking-widest mb-2 text-center">
-              {pool.length > 0 ? "Drag a pose to a step above, or tap a pose then a step" : "All poses placed! Hit Submit ✓"}
+              {pool.length > 0 ? "Drag a pose to a numbered step, or tap a pose and then tap a step" : "All poses placed! Hit Submit ✓"}
             </p>
             <div className="flex gap-2 flex-wrap justify-center">
               {pool.map((pose, i) => (

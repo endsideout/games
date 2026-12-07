@@ -50,7 +50,7 @@ const badItems = [
 ];
 
 const gameTitle = "Environmental Wellbeing\nPlanet Protector Game";
-const gameDescription = "Let good actions naturally reach Earth for +1 point and stop the bad actions for +1 point! Bonus: Drag good actions from the right onto bad actions to cancel out the bad for +2 points!";
+const gameDescription = "Let good actions naturally reach Earth for +1 point and stop the bad actions for +1 point! Bonus: Drag a good action onto a bad action, or tap a good action and then the bad one, to cancel it out for +2 points!";
 
 export function PlanetProtectorGame(): React.JSX.Element {
   const { trackEvent } = useGameUser();
@@ -263,7 +263,7 @@ export function PlanetProtectorGame(): React.JSX.Element {
         Let good actions naturally reach Earth for +1 point and stop the bad actions for +1 point!  
       </p>
       <p className="text-lg mb-4 text-center">
-        Bonus: Drag good actions from the right onto bad actions to cancel out the bad for +2 points!
+        Bonus: Drag a good action onto a bad action to cancel it out for +2 points!
         (Or tap a good action, then tap the bad action.)
       </p>
 
@@ -324,7 +324,7 @@ export function PlanetProtectorGame(): React.JSX.Element {
               <div className="flex gap-4">
                 <button
                   onClick={handlePlayAgain}
-                  className="bg-green-400 hover:bg-green-600 active:scale-95 transition text-white px-6 py-2 rounded-xl shadow-md"
+                  className="bg-green-700 hover:bg-green-800 active:scale-95 transition text-white px-6 py-2 rounded-xl shadow-md"
                 >
                   Play Again 
                 </button>

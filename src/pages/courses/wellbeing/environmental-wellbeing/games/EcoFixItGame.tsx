@@ -7,6 +7,7 @@ import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
 import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 // Game configuration
 const GAME_ID = "eco-fix-it-game";
@@ -62,6 +63,7 @@ export function EcoFixItGame(): React.JSX.Element {
   const [remainingItems, setRemainingItems] = useState<EcoItem[]>([]);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
@@ -368,7 +370,7 @@ export function EcoFixItGame(): React.JSX.Element {
                 </p>
                 {timeLeft > 0 && (
                   <p className="text-xl text-green-700 mt-2">
-                    ⏰ Time Remaining: {noTimeLimit ? "No limit" : `${timeLeft}s`}
+                    ⏰ Time Remaining: {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
                   </p>
                 )}
                 {timeLeft === 0 && (
@@ -459,7 +461,7 @@ export function EcoFixItGame(): React.JSX.Element {
                   timeLeft <= 10 ? "text-red-800" : "text-orange-800"
                 }`}
               >
-                {noTimeLimit ? "No limit" : `${timeLeft}s`}
+                {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
               </div>
             </div>
 
@@ -477,7 +479,7 @@ export function EcoFixItGame(): React.JSX.Element {
           {/* Left Column - Eco-Friendly Drop Zone */}
           <div
             {...pressable(() => currentItem && placeItem("eco-friendly", currentItem), {
-              label: currentItem ? `Put ${currentItem.name} in Eco-Friendly` : "Eco-Friendly",
+              label: currentItem ? `Eco-Friendly: put ${currentItem.name} here` : "Eco-Friendly",
               disabled: !currentItem || !!feedback,
             })}
             onDragOver={handleDragOver}
@@ -559,7 +561,7 @@ export function EcoFixItGame(): React.JSX.Element {
           {/* Right Column - Not Eco-Friendly Drop Zone */}
           <div
             {...pressable(() => currentItem && placeItem("not-eco-friendly", currentItem), {
-              label: currentItem ? `Put ${currentItem.name} in Not Eco-Friendly` : "Not Eco-Friendly",
+              label: currentItem ? `Not Eco-Friendly: put ${currentItem.name} here` : "Not Eco-Friendly",
               disabled: !currentItem || !!feedback,
             })}
             onDragOver={handleDragOver}

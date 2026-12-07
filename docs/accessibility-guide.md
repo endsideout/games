@@ -20,10 +20,11 @@ break them.
 |---|---|---|
 | Skip link | `src/components/A11yLayout.tsx` → `SkipLink` | First Tab stop on every page: "Skip to main content". |
 | One `<main>` | `A11yLayout.tsx` → `MainContent` | Wraps all routes in `<main id="main-content">`. **Do not add another `<main>`** in a page; use `<div>` or `<section>`. |
-| Page titles | `A11yLayout.tsx` → `RouteTitle` | Sets the browser tab title from the page's `<h1>`: "Healthy Plate \| EndsideOut Games". So **every game screen needs one `<h1>`**. |
+| Page titles | `A11yLayout.tsx` → `RouteTitle` | Sets the browser tab title from the page's `<h1>`: "Healthy Plate \| EndsideOut Games". On Know Your Health and 3D Wellness pages it adds the course name if the heading lacks it ("Set 1 – Know Your Health \| …") so titles stay unique. So **every game screen needs one `<h1>`**, and its text should not repeat another page's. |
 | Focus rescue | `A11yLayout.tsx` → `FocusRescue` | When the focused button disappears (e.g. "Start" is clicked and the menu unmounts), focus moves to the first heading in `<main>`. Keep a heading on each game screen so focus has somewhere sensible to land. |
 | Settings | `src/components/Mascot/MascotWidget.tsx` | "Sound on / off" and "Timer on / No time limit" buttons, behind the ⚙️ Settings button in the mascot panel. Saved in `localStorage` and shared by all games. |
-| Focus outline | `src/index.css` | A 3px teal outline on `[role=button]`, `[role=gridcell]` and `[tabindex="0"]`. Don't remove outlines with `outline: none` unless you add a visible replacement. |
+| Focus outline | `src/index.css` | A 3px dark outline with a white inner band on every link, button, form field and custom control when it has keyboard focus (`:focus-visible`). It stays visible on light and coloured backgrounds. Don't remove outlines with `outline: none`, and don't override `box-shadow` on focus, unless you add a replacement with 3:1 contrast. |
+| All games list | `src/pages/landing/AllGames.tsx` | The `/all-games` page, linked from the footer, lists every game by course (WCAG 2.4.5). **Add each new game to `ALL_GAMES`**; an e2e test fails if a game route is missing. |
 
 ---
 
@@ -154,9 +155,13 @@ useEffect(() => {
   return () => clearInterval(id);
 }, [playing, noTimeLimit]);
 
-// display
-{noTimeLimit ? "No limit" : `${timeLeft}s`}
+// display: lowTimeText adds a ⚠️ when time is low, so urgency isn't shown by colour alone (1.4.1)
+{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
 ```
+
+Call `useLowTimeWarning(timeLeft, 10)` (from `src/lib/lowTime.ts`) right after the `timeLeft` state, using
+the same threshold. It tells screen readers "Hurry! 10 seconds left." once, and does nothing when there
+is no time limit.
 
 For action games where speed *is* the game, use **slow mode** instead of stopping time: divide speeds
 by `SLOW_FACTOR = 10` (WCAG asks for at least 10× more time), space out spawns, hold an item still while it has keyboard focus, and add a "Finish" button so the player can end the round
@@ -207,6 +212,23 @@ Don't fade content with `opacity-50/75` when it still needs to be read; use a da
 - Decorative SVGs and the 3D mascot canvas get `aria-hidden="true"`.
 - Icon-only buttons (mute 🔇, replay 🔁, close ✕) need an `aria-label`.
 - Buttons and controls should be at least 24×24px (2.5.8).
+- **Label in name (2.5.3).** If a control has visible text and an `aria-label`, the label must *start*
+  with the visible text, so voice-control users can say what they see. For a "Needs" jar, use
+  `aria-label="Needs: put Rent in this jar"`, not `"Put Rent in the Needs jar"`.
+- **Instructions (1.3.3, 3.3.2).** Name targets in words and mention both ways to play: "Drag or tap
+  each food into the right group", not "drag to the green side".
+
+## 6a. Forms (WCAG 1.3.5, 3.3.1, 3.3.2, 3.3.3)
+
+Follow `src/components/PlayerProfileForm.tsx`:
+
+- Every field has a visible `<label htmlFor>`; required fields say "(required)" and set `aria-required`.
+- Use `autoComplete` with a standard value when the field asks about the user (`name`, `email`,
+  `organization`, `current-password`); use `"off"` where none fits.
+- Use `noValidate` and check on submit. For each problem, set `aria-invalid`, show a text error under
+  the field that says how to fix it, and link it with `aria-describedby`. Show a `role="alert"` summary
+  that links to each field, and move focus to the first one that needs fixing.
+- Field borders need 3:1 against the page (`border-gray-500` or darker).
 
 ---
 
@@ -227,7 +249,9 @@ Don't fade content with `opacity-50/75` when it still needs to be read; use a da
    ```
 
    For a new game, add a test there that plays at least one move with the keyboard, following the
-   existing "Games can be played without a mouse" tests.
+   existing "Games can be played without a mouse" tests. `tests/e2e/a11y-final.spec.ts` covers the
+   profile form, the All games list, label in name, focus outlines, low-time warnings, page titles and
+   instructions; extend it when you touch those areas.
 7. **axe scan.** Run the axe DevTools browser extension (or Lighthouse's Accessibility panel) on the
    game's start, play and results screens. There should be no serious or critical issues.
 
@@ -242,7 +266,10 @@ Don't fade content with `opacity-50/75` when it still needs to be read; use a da
 - [ ] All audio goes through `src/lib/audio.ts`.
 - [ ] Timers check `noTimeLimit`; action games have slow mode and a Finish button.
 - [ ] Animations over 5 seconds can be paused and respect reduced motion.
-- [ ] Text passes 4.5:1 (see the shade table); nothing relies on colour alone.
+- [ ] Text passes 4.5:1 (see the shade table), on the results screen too; nothing relies on colour alone.
+- [ ] Timer text uses `lowTimeText()` and `useLowTimeWarning()`.
+- [ ] Accessible names start with the visible label; instructions mention tap as well as drag.
+- [ ] The game is listed in `ALL_GAMES` (`AllGames.tsx`).
 - [ ] Icon-only buttons and meaningful emoji/images have names.
 - [ ] A keyboard test is added to `tests/e2e/accessibility.spec.ts`.
 - [ ] If the change affects a rating, `/accessibility` (`VPATReport.tsx`) is updated.

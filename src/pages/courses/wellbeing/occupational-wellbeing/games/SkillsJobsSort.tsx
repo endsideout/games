@@ -7,6 +7,7 @@ import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
 import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "skills-jobs-sort";
 const GAME_DURATION = 90;
@@ -53,6 +54,7 @@ export function SkillsJobsSort(): React.JSX.Element {
   const [results,    setResults]    = useState<Result[]>([]);
   const [feedback,   setFeedback]   = useState<FeedbackState>(null);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [dragOver,   setDragOver]   = useState<string | null>(null);
 
@@ -152,12 +154,12 @@ export function SkillsJobsSort(): React.JSX.Element {
         <div className="text-7xl mb-3" aria-hidden="true">🔧</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Skills & Jobs Sort</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
-          Drag each skill to the career that needs it most!
+          Drag each skill to the career that needs it most, or tap the career!
         </p>
         <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 mb-6 text-left text-sm text-orange-800 space-y-1">
           <p className="font-black mb-1">How to play:</p>
-          <p>1️⃣ A skill card appears on the left</p>
-          <p>2️⃣ Drag it to the matching career box</p>
+          <p>1️⃣ A skill card appears</p>
+          <p>2️⃣ Drag it to the matching career box, or tap the career</p>
           <p>3️⃣ +{POINTS_PER_CORRECT} points for each correct match!</p>
           <p>⏱️ You have {GAME_DURATION} seconds — be quick!</p>
         </div>
@@ -209,7 +211,7 @@ export function SkillsJobsSort(): React.JSX.Element {
                   <span className="text-2xl">{r.skill.emoji}</span>
                   <span className="font-bold text-gray-800 flex-1">{r.skill.name}</span>
                   <span className="text-xl">{placed.emoji}</span>
-                  <span className="font-semibold text-sm" style={{ color: r.correct ? "#16a34a" : "#dc2626" }}>
+                  <span className="font-semibold text-sm" style={{ color: r.correct ? "#15803d" : "#b91c1c" }}>
                     {r.correct ? `✅ +${POINTS_PER_CORRECT}` : `❌ → ${correct.title}`}
                   </span>
                 </div>
@@ -253,7 +255,7 @@ export function SkillsJobsSort(): React.JSX.Element {
       </div>
       <div className="flex justify-between items-center px-6 py-1 flex-shrink-0">
         <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>
-          ⏱️ {noTimeLimit ? "No limit" : `${timeLeft}s`}
+          ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
         </span>
         <span className="text-white/70 text-sm font-semibold">
           {currentIdx + 1} / {SKILLS.length}
@@ -321,7 +323,7 @@ export function SkillsJobsSort(): React.JSX.Element {
               <div
                 key={career.id}
                 {...pressable(() => currentSkill && handleDrop(career.id, currentSkill), {
-                  label: currentSkill ? `Give ${currentSkill.name} to ${career.title}` : career.title,
+                  label: currentSkill ? `${career.title}: give ${currentSkill.name} to this job` : career.title,
                   disabled: !currentSkill || !!feedback,
                 })}
                 onDragOver={e => { e.preventDefault(); setDragOver(career.id); }}

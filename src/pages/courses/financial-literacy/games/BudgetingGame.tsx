@@ -7,6 +7,7 @@ import { generateSessionId } from "../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 import { announce } from "../../../../lib/announce";
 import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID = "budgeting-game";
 const GAME_TIME_SECONDS = 120;
@@ -58,6 +59,7 @@ export function BudgetingGame(): React.JSX.Element {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_TIME_SECONDS);
+  useLowTimeWarning(timeLeft, 30);
   const { noTimeLimit } = useA11yPrefs();
   const [needGlow, setNeedGlow] = useState<JarGlow>(null);
   const [wantGlow, setWantGlow] = useState<JarGlow>(null);
@@ -203,7 +205,7 @@ export function BudgetingGame(): React.JSX.Element {
             <GlassJar label="Wants" color="purple" items={[]} glow={null} small />
           </div>
           <p className="text-lg text-gray-700 mb-4 leading-relaxed">
-            Drag each item into the correct jar —{" "}
+            Drag or tap each item into the correct jar —{" "}
             <strong className="text-blue-700">Needs</strong> or{" "}
             <strong className="text-purple-700">Wants</strong>!
           </p>
@@ -278,7 +280,7 @@ export function BudgetingGame(): React.JSX.Element {
             ✅ {score} / {ALL_ITEMS.length}
           </div>
           <div className={`border-2 rounded-xl px-4 py-1.5 font-bold text-lg ${isLowTime ? "bg-red-100 border-red-400 text-red-700 animate-pulse" : "bg-blue-100 border-blue-400 text-blue-800"}`}>
-            ⏱️ {noTimeLimit ? "No limit" : formatTime(timeLeft)}
+            ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 30, formatTime(timeLeft))}
           </div>
         </div>
       </div>
@@ -301,7 +303,7 @@ export function BudgetingGame(): React.JSX.Element {
           onDragLeave={() => onDragLeave("need")}
           onDrop={(e) => onDrop(e, "need")}
           {...pressable(() => handlePlace("need"), {
-            label: currentItem ? `Put ${currentItem.name} in the Needs jar` : "Needs jar",
+            label: currentItem ? `Needs: put ${currentItem.name} in this jar` : "Needs jar",
             disabled: animatingOut,
           })}
         >
@@ -337,7 +339,7 @@ export function BudgetingGame(): React.JSX.Element {
           onDragLeave={() => onDragLeave("want")}
           onDrop={(e) => onDrop(e, "want")}
           {...pressable(() => handlePlace("want"), {
-            label: currentItem ? `Put ${currentItem.name} in the Wants jar` : "Wants jar",
+            label: currentItem ? `Wants: put ${currentItem.name} in this jar` : "Wants jar",
             disabled: animatingOut,
           })}
         >

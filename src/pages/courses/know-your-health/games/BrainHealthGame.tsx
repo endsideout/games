@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
 import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "brain-health-game";
 const GAME_DURATION  = 90;
@@ -333,6 +334,7 @@ export function BrainHealthGame(): React.JSX.Element {
   const [answers,    setAnswers]    = useState<Answer[]>([]);
   const [score,      setScore]      = useState(0);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 15);
   const { noTimeLimit } = useA11yPrefs();
   const [picked,     setPicked]     = useState<"left" | "right" | null>(null);
   const [flameLevel, setFlameLevel] = useState(0);
@@ -513,7 +515,7 @@ export function BrainHealthGame(): React.JSX.Element {
 
           <div className="flex justify-center gap-4 mb-6">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-yellow-600">{score}</div>
+              <div className="text-2xl font-black text-yellow-800">{score}</div>
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
@@ -534,7 +536,7 @@ export function BrainHealthGame(): React.JSX.Element {
                 <span className="text-xl mt-0.5">{a.correct ? "✅" : "❌"}</span>
                 <div>
                   <p className="text-xs text-gray-600 font-bold">{a.scenario.situation}</p>
-                  <p className="text-xs italic mt-1" style={{ color: a.correct ? "#16a34a" : "#dc2626" }}>
+                  <p className="text-xs italic mt-1" style={{ color: a.correct ? "#15803d" : "#b91c1c" }}>
                     {a.scenario.explanation}
                   </p>
                 </div>
@@ -585,7 +587,7 @@ export function BrainHealthGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : `${timeLeft}s`}</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 15)}</span>
           </div>
         </div>
       </div>

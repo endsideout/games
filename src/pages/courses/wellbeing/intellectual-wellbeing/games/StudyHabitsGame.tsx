@@ -7,6 +7,7 @@ import { generateSessionId } from "../../../../../lib/sessionId";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
 import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "study-habits-game";
 const GAME_TIME_SECONDS = 90;
@@ -69,6 +70,7 @@ export function StudyHabitsGame(): React.JSX.Element {
   const [connections, setConnections] = useState<Record<number, "good" | "bad">>({});
   const [submitted,   setSubmitted]   = useState(false);
   const [timeLeft,    setTimeLeft]    = useState(GAME_TIME_SECONDS);
+  useLowTimeWarning(timeLeft, 10);
   const { noTimeLimit } = useA11yPrefs();
   const [dragFrom,    setDragFrom]    = useState<number | null>(null);
   // Click / keyboard alternative to drawing a line: choose a habit, then Good or Bad
@@ -336,7 +338,7 @@ export function StudyHabitsGame(): React.JSX.Element {
         <div className="flex items-center gap-4">
           <div className="bg-indigo-900/60 border border-indigo-400 rounded-xl px-4 py-1.5 font-bold text-white text-sm">✅ {score} / {habits.length}</div>
           <div className="font-black text-2xl px-5 py-1.5 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
-            {noTimeLimit ? "No limit" : <>{mins}:{secs.toString().padStart(2, "0")}</>}
+            {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10, `${mins}:${secs.toString().padStart(2, "0")}`)}
           </div>
         </div>
         <div className="text-white/70 text-sm font-semibold">{connectedCount} / 6 matched</div>
@@ -345,7 +347,7 @@ export function StudyHabitsGame(): React.JSX.Element {
       {/* Hint text */}
       <div className="text-center py-2 flex-shrink-0 h-8">
         {hintOn && !dragFrom && (
-          <p className="text-white/60 text-xs animate-pulse">💡 Drag a line from a habit card on the left → to Good or Bad on the right</p>
+          <p className="text-white/80 text-xs animate-pulse">💡 Drag a line from a habit card to Good Habit or Bad Habit, or tap a habit and then tap Good Habit or Bad Habit</p>
         )}
         {dragFrom !== null && (
           <p className="text-yellow-300 text-xs font-bold animate-pulse">Release over Good Habit or Bad Habit →</p>
@@ -462,7 +464,7 @@ export function StudyHabitsGame(): React.JSX.Element {
           <div
             ref={goodRef}
             {...pressable(() => picked !== null && connect(picked, "good"), {
-              label: picked !== null ? `Link ${habits[picked]?.name} to Good Habit` : "Good Habit. Choose a habit first",
+              label: picked !== null ? `Good Habit: link ${habits[picked]?.name} here` : "Good Habit. Choose a habit first",
               disabled: picked === null || submitted,
             })}
             className="rounded-3xl flex flex-col items-center justify-center transition-all duration-150"
@@ -492,7 +494,7 @@ export function StudyHabitsGame(): React.JSX.Element {
           <div
             ref={badRef}
             {...pressable(() => picked !== null && connect(picked, "bad"), {
-              label: picked !== null ? `Link ${habits[picked]?.name} to Bad Habit` : "Bad Habit. Choose a habit first",
+              label: picked !== null ? `Bad Habit: link ${habits[picked]?.name} here` : "Bad Habit. Choose a habit first",
               disabled: picked === null || submitted,
             })}
             className="rounded-3xl flex flex-col items-center justify-center transition-all duration-150"
