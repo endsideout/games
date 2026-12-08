@@ -20,6 +20,7 @@ import benNoiseImg from "../../../../../assets/images/games/emotinalwellbeingsce
 import davidLunchImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/David's friend shared their lunch with him when he forgot his.webp";
 import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
 import { announce } from "../../../../../lib/announce";
+import { useFocusOnChange } from "../../../../../lib/a11y";
 import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 interface Scenario {
@@ -173,6 +174,8 @@ export function EmotionDetectiveGame(): React.JSX.Element {
   const [gameComplete, setGameComplete] = useState(false);
   const [showMenu, setShowMenu] = useState(true);
   const [timeLeft, setTimeLeft] = useState(15);
+  // Each new scenario, move focus from the emotion just picked back to the question
+  const questionRef = useFocusOnChange<HTMLHeadingElement>(currentScenarioIndex, !showMenu && !gameComplete);
   useLowTimeWarning(timeLeft, 5);
   const { noTimeLimit } = useA11yPrefs();
 
@@ -596,8 +599,8 @@ export function EmotionDetectiveGame(): React.JSX.Element {
               </div>
 
               <div className="border-t-4 border-purple-200 pt-4 flex-1 flex flex-col">
-                <h2 className="text-xl font-bold text-center text-purple-700 mb-4">
-                  How do they feel? 🤔
+                <h2 ref={questionRef} tabIndex={-1} className="text-xl font-bold text-center text-purple-700 mb-4 focus:outline-none">
+                  How do they feel? <span aria-hidden="true">🤔</span>
                 </h2>
 
                 {/* Emotion Options */}
@@ -626,7 +629,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                         }
                       `}
                     >
-                      <div className="text-5xl mb-2">{option.emoji}</div>
+                      <div aria-hidden="true" className="text-5xl mb-2">{option.emoji}</div>
                       <div className="text-xl font-black text-gray-800">
                         {option.emotion}
                       </div>

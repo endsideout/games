@@ -20,12 +20,24 @@ function makeRegion(): HTMLElement {
   return el;
 }
 
+function ensureRegions(): [HTMLElement, HTMLElement] {
+  regions ??= [makeRegion(), makeRegion()];
+  return regions;
+}
+
+// Add the regions to the page when the app loads. Some screen readers (VoiceOver especially)
+// miss the first message sent to a live region that was only just added.
+export function initAnnouncer() {
+  if (typeof document === "undefined") return;
+  ensureRegions();
+}
+
 // Two regions used in turn, so announcing the same text twice is still read out
 export function announce(text: string) {
   if (typeof document === "undefined" || !text.trim()) return;
-  regions ??= [makeRegion(), makeRegion()];
-  const next = regions[flip];
-  const prev = regions[1 - flip];
+  const [a, b] = ensureRegions();
+  const next = flip === 0 ? a : b;
+  const prev = flip === 0 ? b : a;
   flip = 1 - flip;
   prev.textContent = "";
   next.textContent = "";
