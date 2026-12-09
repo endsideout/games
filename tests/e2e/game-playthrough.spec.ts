@@ -63,6 +63,8 @@ async function findEveryWord(page: Page) {
 
 // Surya Namaskar: choose each pose in turn and put it in the next empty step, then submit
 async function fillEveryStep(page: Page) {
+  // The banner names both ways to play (WCAG 1.3.3)
+  await expect(page.getByText("Drag or tap each pose into the correct numbered step")).toBeVisible();
   for (let step = 1; step <= 12; step++) {
     // Poses waiting to be placed are named "<pose>, <what it looks like>", e.g. "Uttanasana, Fold"
     const pose = page.locator("main").getByRole("button", { name: /^(?!Step )[A-Za-z ]+, / }).first();
@@ -175,10 +177,6 @@ async function startWithKeyboard(page: Page, start: RegExp) {
   await page.clock.runFor(1500);
 }
 
-// These games send a score when they end but no game_started event when play begins, so the
-// dashboard can't count their starts. Remove a game from this list once it sends one.
-const NO_START_EVENT_YET = ["/body-image-game", "/habit-guard-game"];
-
 const finished = (events: TrackedEvent[]) => events.find((e) => e.event === "game_completed" || e.event === "game_over");
 
 for (const game of GAMES) {
@@ -209,11 +207,7 @@ for (const game of GAMES) {
     expect(typeof end!.score === "number" || end!.score === undefined).toBe(true);
     expect(end!.timeRemaining, "an untimed run should not report time remaining").toBeUndefined();
     expect(end!.metadata?.untimed).toBe(true);
-    if (NO_START_EVENT_YET.includes(game.path)) {
-      test.info().annotations.push({ type: "known gap", description: "this game does not send game_started yet" });
-    } else {
-      expect(events.some((e) => e.event === "game_started"), "no game_started event").toBe(true);
-    }
+    expect(events.some((e) => e.event === "game_started"), "no game_started event").toBe(true);
   });
 }
 

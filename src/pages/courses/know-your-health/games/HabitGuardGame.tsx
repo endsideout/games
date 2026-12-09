@@ -6,6 +6,7 @@ import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, stopVoice, playNotes } from "../../../../lib/audio";
 import { getA11yPrefs } from "../../../../lib/a11yPrefs";
 import { announce } from "../../../../lib/announce";
+import { generateSessionId } from "../../../../lib/sessionId";
 import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID    = "habit-guard-game";
@@ -213,6 +214,7 @@ interface FallingItem extends ItemDef {
 export function HabitGuardGame(): React.JSX.Element {
   const location = useLocation();
   const { trackEvent } = useGameUser();
+  const sessionIdRef = useRef("");
   const backTo =
     new URLSearchParams(location.search).get("from") === "set1"
       ? "/know-your-health-set1"
@@ -280,9 +282,12 @@ export function HabitGuardGame(): React.JSX.Element {
     spawnQueueRef.current = [...items].sort(() => Math.random() - 0.5);
     nextSpawnRef.current = 0;
 
+    sessionIdRef.current = generateSessionId();
+    trackEvent({ gameId: GAME_ID, event: "game_started", sessionId: sessionIdRef.current });
+
     speak("Habits are falling! Drag good habits to the character, or tap a habit and then tap the character, to heal pimples. Let bad habits go down and fall away!");
     setPhase("playing");
-  }, []);
+  }, [trackEvent]);
 
   // Stop any narration when leaving the game
   useEffect(() => stopVoice, []);
@@ -344,7 +349,7 @@ export function HabitGuardGame(): React.JSX.Element {
       if (allSpawned && allGone) {
         phaseRef.current = "ended";
         setPhase("end");
-        trackEvent({ gameId: GAME_ID, event: "game_completed", score: scoreRef.current });
+        trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score: scoreRef.current });
         speak(pimpleRef.current === 0
           ? "Amazing! You have a clear, healthy face!"
           : "Good try! Drag more good habits to heal your pimples next time!");

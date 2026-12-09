@@ -424,7 +424,7 @@ export function SuryaNamaskarGame(): React.JSX.Element {
         <span className="font-black" style={{ color: timeLeft <= 20 ? "#fca5a5" : "white" }}>
           ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 20)}
         </span>
-        <span className="text-white/90 text-xs">Drag poses into the correct numbered step</span>
+        <span className="text-white/90 text-xs">Drag or tap each pose into the correct numbered step</span>
       </div>
 
       {/* Sequence preview — bottom-right */}
