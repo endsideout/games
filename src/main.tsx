@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import { validateEnvironmentSafety } from "./lib/environment";
+import { initAnnouncer } from "./lib/announce";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
@@ -22,6 +23,7 @@ if (environmentSafetyError) {
     </div>
   `;
 } else {
+  initAnnouncer();
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       <App />

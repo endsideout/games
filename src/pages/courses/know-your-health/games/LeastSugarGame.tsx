@@ -5,7 +5,7 @@ import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { useA11yPrefs } from "../../../../lib/a11yPrefs";
-import { pressable } from "../../../../lib/a11y";
+import { pressable, useFocusOnChange } from "../../../../lib/a11y";
 import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "least-sugar-game";
@@ -95,6 +95,8 @@ export function LeastSugarGame(): React.JSX.Element {
   useLowTimeWarning(timeLeft, 20);
   const { noTimeLimit } = useA11yPrefs();
   const [picked,      setPicked]      = useState<"left" | "right" | null>(null); // chosen this round
+  // Each new round, move focus from the card just picked to the new question
+  const questionRef = useFocusOnChange<HTMLHeadingElement>(roundIdx, phase === "playing");
 
   const sessionIdRef = useRef("");
   const scoreRef     = useRef(0);
@@ -353,7 +355,7 @@ export function LeastSugarGame(): React.JSX.Element {
           <p className="text-base font-bold text-gray-600 uppercase tracking-widest mb-3">
             Round {roundIdx + 1} of {ROUNDS.length}
           </p>
-          <h2 className="text-3xl sm:text-5xl font-black text-gray-800">{round.question}</h2>
+          <h2 ref={questionRef} tabIndex={-1} className="text-3xl sm:text-5xl font-black text-gray-800 focus:outline-none">{round.question}</h2>
         </div>
 
         {/* Food cards */}
@@ -369,7 +371,7 @@ export function LeastSugarGame(): React.JSX.Element {
                 className="flex-1 flex flex-col items-center rounded-3xl select-none"
                 style={{ ...cardStyle(side), padding: "clamp(16px, 5vw, 40px) clamp(12px, 4vw, 32px)" }}
               >
-                <div style={{ fontSize: "clamp(80px, 22vw, 160px)", lineHeight: 1 }}>{food.emoji}</div>
+                <div aria-hidden="true" style={{ fontSize: "clamp(80px, 22vw, 160px)", lineHeight: 1 }}>{food.emoji}</div>
                 <p className="font-black text-gray-800 text-3xl mt-7">{food.name}</p>
 
                 {/* Reveal after pick */}
@@ -383,7 +385,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
                 {/* Explanation below both cards */}
                 {!picked && (
-                  <p className="text-gray-600 text-sm mt-4 font-semibold">Tap to choose</p>
+                  <p aria-hidden="true" className="text-gray-600 text-sm mt-4 font-semibold">Tap to choose</p>
                 )}
               </div>
             );
