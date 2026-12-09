@@ -1,10 +1,11 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
 import { announce } from "../../../../lib/announce";
+import { generateSessionId } from "../../../../lib/sessionId";
 
 const GAME_ID        = "body-image-game";
 const POINTS_CORRECT = 20;
@@ -186,6 +187,17 @@ export function BodyImageGame(): React.JSX.Element {
   const [correct, setCorrect]   = useState<boolean | null>(null);
   const [mood, setMood]         = useState<"neutral" | "happy" | "sad">("neutral");
 
+  const sessionIdRef = useRef("");
+
+  // Starts (or restarts) the quiz and reports the start, so the dashboard can count it
+  function startQuiz() {
+    setCurrent(0);
+    setScore(0);
+    setPhase("playing");
+    sessionIdRef.current = generateSessionId();
+    trackEvent({ gameId: GAME_ID, event: "game_started", sessionId: sessionIdRef.current });
+  }
+
   const stmt = STATEMENTS[current];
   const isLast = current === STATEMENTS.length - 1;
 
@@ -226,7 +238,7 @@ export function BodyImageGame(): React.JSX.Element {
       speak(score + POINTS_CORRECT >= STATEMENTS.length * POINTS_CORRECT * 0.8
         ? "Amazing work! You have a great understanding of body image!"
         : "Good try! Keep learning about positive body image!");
-      trackEvent({ gameId: GAME_ID, event: "game_completed", score });
+      trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
     } else {
       setCurrent(c => c + 1);
       setPhase("playing");
@@ -260,7 +272,7 @@ export function BodyImageGame(): React.JSX.Element {
             </div>
           </div>
           <button
-            onClick={() => setPhase("playing")}
+            onClick={startQuiz}
             className="w-full py-4 rounded-2xl text-white font-bold text-xl shadow-lg hover:scale-105 transition-transform"
             style={{ background: "linear-gradient(135deg, #7c3aed, #db2777)" }}
           >
@@ -312,7 +324,7 @@ export function BodyImageGame(): React.JSX.Element {
           </div>
           <div className="flex flex-col gap-3">
             <button
-              onClick={() => { setCurrent(0); setScore(0); setPhase("playing"); }}
+              onClick={startQuiz}
               className="w-full py-3 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
               style={{ background: "linear-gradient(135deg, #7c3aed, #db2777)" }}
             >
