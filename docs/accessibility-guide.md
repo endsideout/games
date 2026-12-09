@@ -252,6 +252,12 @@ Follow `src/components/PlayerProfileForm.tsx`:
    existing "Games can be played without a mouse" tests. `tests/e2e/a11y-final.spec.ts` covers the
    profile form, the All games list, label in name, focus outlines, low-time warnings, page titles and
    instructions; extend it when you touch those areas.
+
+   **Add every new game to `GAMES` in `tests/e2e/game-playthrough.spec.ts`** (a test fails if you
+   don't). That test plays each game to the end using only the keyboard with "No time limit" on, and
+   checks the timer really stops and that `game_started` and an untimed `game_completed` or
+   `game_over` event are sent. Most games need only a path and a start button; a game a random player
+   can't finish (word search, memory, ordering) gets a small `play` function.
 7. **axe scan.** Run the axe DevTools browser extension (or Lighthouse's Accessibility panel) on the
    game's start, play and results screens. There should be no serious or critical issues.
 
@@ -271,5 +277,6 @@ Follow `src/components/PlayerProfileForm.tsx`:
 - [ ] Accessible names start with the visible label; instructions mention tap as well as drag.
 - [ ] The game is listed in `ALL_GAMES` (`AllGames.tsx`).
 - [ ] Icon-only buttons and meaningful emoji/images have names.
-- [ ] A keyboard test is added to `tests/e2e/accessibility.spec.ts`.
+- [ ] A keyboard test is added to `tests/e2e/accessibility.spec.ts`, and the game is in `GAMES` in `tests/e2e/game-playthrough.spec.ts`.
+- [ ] The game sends `game_started` when play begins and `game_completed` or `game_over` at the end.
 - [ ] If the change affects a rating, `/accessibility` (`VPATReport.tsx`) is updated.
