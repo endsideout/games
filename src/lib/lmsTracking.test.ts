@@ -37,6 +37,18 @@ describe("lmsTracking", () => {
       expect(getLmsHost()).toBe("classroom.endsideout.org");
     });
 
+    it("returns staging host for localhost even in a production build", () => {
+      vi.stubGlobal("window", { location: { hostname: "localhost" } });
+      expect(getLmsHost()).toBe("staging-classroom.endsideout.org");
+    });
+
+    it("returns staging host for Netlify deploy previews", () => {
+      vi.stubGlobal("window", {
+        location: { hostname: "deploy-preview-42--endsideout-games.netlify.app" },
+      });
+      expect(getLmsHost()).toBe("staging-classroom.endsideout.org");
+    });
+
     it("allows custom VITE_LMS_HOST override", () => {
       import.meta.env.VITE_LMS_HOST = "custom-lms.example.org";
       expect(getLmsHost()).toBe("custom-lms.example.org");

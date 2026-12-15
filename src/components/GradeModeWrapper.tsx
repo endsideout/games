@@ -4,6 +4,9 @@ import { useGameUser } from "../context/GameUserContext";
 import { gradeToMode, GameMode, MODE_INFO } from "../utils/gradeMode";
 import { Logo } from "./Logo";
 
+// Mode used for LMS sessions that do not pass a grade (Grade 3 – 5).
+export const LMS_DEFAULT_MODE: GameMode = 2;
+
 // ── Context so child games can read the active mode ───────────────────────────
 const GameModeContext = createContext<GameMode>(1);
 export function useGameMode(): GameMode { return useContext(GameModeContext); }
@@ -49,8 +52,10 @@ function ModePicker({ onSelect }: { onSelect: (m: GameMode) => void }) {
 
 // ── Wrapper ───────────────────────────────────────────────────────────────────
 export function GradeModeWrapper({ children }: { children: React.ReactNode }) {
-  const { user } = useGameUser();
-  const autoMode  = gradeToMode(user?.grade);
+  const { user, isLmsSession } = useGameUser();
+  // LMS students arrive inside an iframe with only a token (no grade), so
+  // skip the picker for them and use the default mode unless a grade is given.
+  const autoMode  = gradeToMode(user?.grade) ?? (isLmsSession ? LMS_DEFAULT_MODE : null);
   const [mode, setMode] = useState<GameMode | null>(autoMode);
 
   if (!mode) {
