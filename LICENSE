@@ -9,3 +9,29 @@ or used to create derivative works, in whole or in part, without prior
 written permission from EndsideOut, Inc.
 
 Third-party libraries used as dependencies remain under their own licenses.
+
+THIRD-PARTY COMPONENTS REDISTRIBUTED IN THIS REPOSITORY
+-------------------------------------------------------
+
+Beyond build-time dependencies, this repository redistributes third-party
+files inside the published application itself. Those files are not the
+proprietary property of EndsideOut, Inc., and the terms above do not apply
+to them. Each remains under its own license, which governs it:
+
+  * public/spike-lab/ocr/ — the Tesseract.js OCR engine, the Tesseract
+    core WebAssembly builds, and the compiled English trained data.
+    Apache License, Version 2.0.
+
+  * The typefaces embedded in public/spike-lab/index.html — Baloo 2
+    (© 2019 Ek Type) and Nunito (© 2014 The Nunito Project Authors).
+    SIL Open Font License, Version 1.1.
+
+  * regenerator-runtime, bundled inside the Tesseract build. MIT License.
+
+Nothing in this LICENSE restricts the rights granted by those licenses, and
+the "all rights reserved" notice on EndsideOut's own work does not extend to
+them. Where this LICENSE and one of those licenses conflict as applied to
+such a file, that file's own license controls.
+
+The attributions and notices those licenses require are collected in
+public/spike-lab/THIRD-PARTY-NOTICES.txt, which ships with the application.
