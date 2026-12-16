@@ -64,13 +64,33 @@ about the fonts. On its own it is not sufficient attribution.
 Hexi's recorded voice
 ---------------------
    voice/hexi-en.mp3 was generated with ElevenLabs from scripts written by
-   EndsideOut. Confirm that the account's plan permits redistributing generated
-   audio in a public repository before this ships to production. NOT YET
-   CONFIRMED as of 24 November 2026.
+   EndsideOut, on a Creator (paid) plan held under EndsideOut's Executive
+   Director. Confirmed 16 December 2026.
+
+   Under ElevenLabs' Terms of Service, a paid subscriber may use Output for
+   commercial purposes (the non-commercial restriction applies only to the
+   Free plan), and the customer retains all rights in its Output as between
+   itself and ElevenLabs. EndsideOut's claim to the narration in the
+   repository LICENSE is consistent with that.
+
+   Two points are noted rather than resolved:
+     - The terms do not expressly address redistributing Output as standalone
+       files to third parties. This repository is public, so voice/hexi-en.mp3
+       is downloadable on its own, which is not the same as playing it inside
+       the application. On a paid plan this is unaddressed, not prohibited.
+     - The OEM Terms, which cover bundling, providing and sublicensing, are
+       incorporated by reference into the Terms of Service but published
+       separately, and have not been reviewed. They would become relevant if
+       Spike Lab were embedded in a third party's product, or if the
+       classroom LMS were licensed to districts as a product.
+
+   None of the above is legal advice.
 
 
-Still to do
------------
-   The repository-level LICENSE asserts "all rights reserved" over the whole
-   tree and needs a clause pointing at this file, so that the OFL and
-   Apache-2.0 components above are not misrepresented as proprietary.
+Resolved
+--------
+   The repository-level LICENSE previously asserted "all rights reserved" over
+   the whole tree with no carve-out. It now carries a "THIRD-PARTY COMPONENTS
+   REDISTRIBUTED IN THIS REPOSITORY" section naming the Apache-2.0 and OFL
+   components above, stating that their own licences govern them and control
+   in the event of conflict, and pointing at this file. Added 16 December 2026.
