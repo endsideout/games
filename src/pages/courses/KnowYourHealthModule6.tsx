@@ -12,7 +12,7 @@ export function KnowYourHealthModule6(): React.JSX.Element {
       color: "from-violet-50 to-purple-50",
       borderColor: "border-violet-400",
       textColor: "text-violet-900",
-      buttonColor: "from-violet-500 to-purple-600",
+      buttonColor: "from-violet-600 to-purple-600",
       route: "/habit-guard-game",
     },
   ];
@@ -20,7 +20,7 @@ export function KnowYourHealthModule6(): React.JSX.Element {
   return (
     <div
       className="min-h-screen py-8"
-      style={{ background: "linear-gradient(135deg, #3b0764 0%, #6d28d9 40%, #a78bfa 100%)" }}
+      style={{ background: "linear-gradient(135deg, #3b0764 0%, #6d28d9 40%, #7c3aed 100%)" }}
     >
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center mb-10">
@@ -41,7 +41,7 @@ export function KnowYourHealthModule6(): React.JSX.Element {
             <Link key={i} to={game.route}
               className={`bg-gradient-to-br ${game.color} rounded-2xl p-6 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block`}>
               <div className="text-center">
-                <div className="text-5xl mb-4">{game.icon}</div>
+                <div className="text-5xl mb-4" aria-hidden="true">{game.icon}</div>
                 <h3 className={`text-2xl font-bold mb-3 ${game.textColor}`}>{game.name}</h3>
                 <p className="text-gray-700 mb-4 text-sm leading-relaxed">{game.description}</p>
                 <div className={`inline-block px-4 py-2 bg-gradient-to-r ${game.buttonColor} text-white text-sm font-bold rounded-full shadow-lg`}>

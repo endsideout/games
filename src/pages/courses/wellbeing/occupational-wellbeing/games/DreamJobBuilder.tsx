@@ -4,19 +4,12 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { speak as speakShared, stopVoice, getPreferredVoice } from "../../../../../lib/audio";
 
+// Friendly voice through the shared audio channel; skipped while muted
 function speak(text: string, muted: boolean) {
-  if (muted || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.rate = 0.92; utt.pitch = 1.05; utt.volume = 1;
-  const voices = window.speechSynthesis.getVoices();
-  const preferred =
-    voices.find(v => v.lang.startsWith("en") && v.name.toLowerCase().includes("samantha")) ??
-    voices.find(v => v.lang.startsWith("en") && !v.name.toLowerCase().includes("compact")) ??
-    voices.find(v => v.lang.startsWith("en")) ?? null;
-  if (preferred) utt.voice = preferred;
-  window.speechSynthesis.speak(utt);
+  if (muted) return;
+  speakShared(text, undefined, { rate: 0.92, pitch: 1.05, voice: getPreferredVoice() });
 }
 
 const GAME_ID = "dream-job-builder";
@@ -134,7 +127,7 @@ export function DreamJobBuilder(): React.JSX.Element {
   }, [currentQ, phase]);
 
   // Cancel speech on unmount
-  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => stopVoice, []);
 
   function startGame() {
     setPhase("quiz"); setCurrentQ(0); setPieces([]);
@@ -175,7 +168,7 @@ export function DreamJobBuilder(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-orange-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🏗️</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🏗️</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Dream Job Builder</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Answer <strong>5 fun questions</strong> and discover which career matches your personality!
@@ -191,11 +184,11 @@ export function DreamJobBuilder(): React.JSX.Element {
             <div className="text-2xl">🎯</div><div className="font-bold">Top 3 matches</div>
           </div>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Build My Dream Job! 🚀
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -208,7 +201,7 @@ export function DreamJobBuilder(): React.JSX.Element {
       <div className="min-h-screen py-8 px-4" style={bgStyle}>
         <div className="max-w-xl mx-auto space-y-5">
           <div className="text-center">
-            <div className="text-5xl mb-2 animate-bounce">🎉</div>
+            <div className="text-5xl mb-2 animate-bounce" aria-hidden="true">🎉</div>
             <h2 className="text-3xl font-black text-white mb-1">Your Dream Job is…</h2>
           </div>
 
@@ -229,7 +222,7 @@ export function DreamJobBuilder(): React.JSX.Element {
               <div key={i} className="rounded-2xl shadow-xl border-3 p-5 text-center" style={{ background: c.bg, border: `3px solid ${c.color}` }}>
                 <div className="text-5xl mb-2">{c.emoji}</div>
                 <div className="font-black text-lg" style={{ color: c.color }}>{c.title}</div>
-                <div className="text-xs text-gray-500 mt-1">{i === 0 ? "🥈 2nd Match" : "🥉 3rd Match"}</div>
+                <div className="text-xs text-gray-600 mt-1">{i === 0 ? "🥈 2nd Match" : "🥉 3rd Match"}</div>
               </div>
             ))}
           </div>
@@ -243,10 +236,10 @@ export function DreamJobBuilder(): React.JSX.Element {
           </div>
 
           <div className="flex gap-3 justify-center pb-4">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
               Try Again 🔄
             </button>
-            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
+            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
               ← Back
             </Link>
           </div>
@@ -264,7 +257,7 @@ export function DreamJobBuilder(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <div className="flex gap-1">
           {QUESTIONS.map((_, i) => (
             <div key={i} className="w-8 h-2 rounded-full transition-all duration-500"
@@ -273,7 +266,7 @@ export function DreamJobBuilder(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-sm font-semibold">{currentQ + 1} / {QUESTIONS.length}</span>
-          <button onClick={() => setMuted(m => !m)} className="text-white/80 hover:text-white text-lg leading-none" title={muted ? "Unmute" : "Mute"}>
+          <button onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }} className="text-white/80 hover:text-white text-lg leading-none min-w-[24px] min-h-[24px]" title={muted ? "Unmute" : "Mute"} aria-label={muted ? "Unmute voice" : "Mute voice"} aria-pressed={muted}>
             {muted ? "🔇" : "🔊"}
           </button>
         </div>

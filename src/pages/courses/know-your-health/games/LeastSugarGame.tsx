@@ -3,62 +3,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
+import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable, useFocusOnChange } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "least-sugar-game";
 const GAME_DURATION  = 120; // 2 minutes
 const POINTS_CORRECT = 10;
-
-// ── Voice synthesis ───────────────────────────────────────────────────────────
-function speak(text: string, onEnd?: () => void) {
-  try {
-    if (!("speechSynthesis" in window)) { setTimeout(() => onEnd?.(), 100); return; }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.85; u.pitch = 1.10; u.volume = 1;
-    u.onend  = () => onEnd?.();
-    u.onerror = () => onEnd?.();
-    window.speechSynthesis.speak(u);
-  } catch (_) { onEnd?.(); }
-}
-
-// ── Sound effects (Web Audio API) ────────────────────────────────────────────
-function playCorrect() {
-  try {
-    const ctx = new AudioContext();
-    // Two ascending notes: C5 → E5
-    [[523, 0], [659, 0.15]].forEach(([freq, delay]) => {
-      const osc  = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.35, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.3);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + 0.3);
-    });
-    setTimeout(() => ctx.close(), 800);
-  } catch (_) {}
-}
-
-function playWrong() {
-  try {
-    const ctx  = new AudioContext();
-    const osc  = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(300, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.35);
-    gain.gain.setValueAtTime(0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.35);
-    setTimeout(() => ctx.close(), 600);
-  } catch (_) {}
-}
 
 interface FoodOption {
   name: string;
@@ -140,7 +92,11 @@ export function LeastSugarGame(): React.JSX.Element {
   const [answers,     setAnswers]     = useState<Answer[]>([]);
   const [score,       setScore]       = useState(0);
   const [timeLeft,    setTimeLeft]    = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 20);
+  const { noTimeLimit } = useA11yPrefs();
   const [picked,      setPicked]      = useState<"left" | "right" | null>(null); // chosen this round
+  // Each new round, move focus from the card just picked to the new question
+  const questionRef = useFocusOnChange<HTMLHeadingElement>(roundIdx, phase === "playing");
 
   const sessionIdRef = useRef("");
   const scoreRef     = useRef(0);
@@ -156,16 +112,18 @@ export function LeastSugarGame(): React.JSX.Element {
     const round = ROUNDS[roundIdx];
     const t = setTimeout(() => {
       const q = round.question.replace(/\p{Emoji}/gu, '').trim();
-      speak(q, () => setTimeout(() =>
-        speak(`${round.left.name}... or ${round.right.name}?`), 1200
-      ));
+      // Picking an answer interrupts the sequence, so the options line never cuts off feedback
+      speakSequence([q, `${round.left.name}... or ${round.right.name}?`], 1200);
     }, 400);
     return () => clearTimeout(t);
   }, [roundIdx, phase]);
 
+  // Stop any narration when leaving the game
+  useEffect(() => stopVoice, []);
+
   // Countdown timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -178,7 +136,7 @@ export function LeastSugarGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function startGame() {
     setRoundIdx(0);
@@ -196,6 +154,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
   function handlePick(side: "left" | "right") {
     if (picked || phase !== "playing") return;
+    stopVoice(); // stop reading the question once the player answers
     const round   = ROUNDS[roundIdx];
     const correct = side === round.answer;
 
@@ -234,9 +193,9 @@ export function LeastSugarGame(): React.JSX.Element {
     <div className="min-h-screen flex flex-col items-center justify-center py-10 px-4" style={bg}>
       <div className="bg-white/90 rounded-3xl shadow-2xl border-4 border-purple-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-6xl mb-3">🍬🚫</div>
+        <div className="text-6xl mb-3" aria-hidden="true">🍬🚫</div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Added vs. Natural Sugar 🍃</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Each round asks a <strong className="text-purple-600">different question</strong> about sugar —
           natural, added, eat more, or eat less!
         </p>
@@ -251,13 +210,13 @@ export function LeastSugarGame(): React.JSX.Element {
         <button
           onClick={startGame}
           className="w-full py-5 rounded-2xl font-black text-white text-xl shadow-lg hover:scale-105 transition-transform"
-          style={{ background: "linear-gradient(135deg, #a855f7, #ec4899)" }}
+          style={{ background: "linear-gradient(135deg, #7e22ce, #be185d)" }}
         >
           Let's Go! 🚀
         </button>
       </div>
       <div className="mt-6">
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -279,15 +238,15 @@ export function LeastSugarGame(): React.JSX.Element {
 
           <div className="flex justify-center gap-4 mb-6">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-yellow-600">{score}</div>
+              <div className="text-2xl font-black text-yellow-800">{score}</div>
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correct} / {total}</div>
+              <div className="text-2xl font-black text-green-700">{correct} / {total}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -299,12 +258,12 @@ export function LeastSugarGame(): React.JSX.Element {
                 style={{ borderColor: a.correct ? "#22c55e" : "#ef4444" }}>
                 <span className="text-2xl mt-0.5">{a.correct ? "✅" : "❌"}</span>
                 <div className="flex-1 text-sm">
-                  <p className="font-black text-gray-500 text-xs uppercase tracking-wide">{a.round.question}</p>
+                  <p className="font-black text-gray-600 text-xs uppercase tracking-wide">{a.round.question}</p>
                   <p className="font-black text-gray-800 mt-0.5">
                     {a.round.left.emoji} {a.round.left.name} vs {a.round.right.emoji} {a.round.right.name}
                   </p>
                   <p className="text-xs mt-1 italic"
-                    style={{ color: a.correct ? "#16a34a" : "#dc2626" }}>
+                    style={{ color: a.correct ? "#15803d" : "#b91c1c" }}>
                     {a.round.explanation}
                   </p>
                 </div>
@@ -315,7 +274,7 @@ export function LeastSugarGame(): React.JSX.Element {
           <div className="flex gap-3 justify-center">
             <button onClick={startGame}
               className="px-6 py-3 rounded-full font-black text-white shadow hover:scale-105 transition-transform text-sm"
-              style={{ background: "linear-gradient(135deg, #a855f7, #ec4899)" }}>
+              style={{ background: "linear-gradient(135deg, #7e22ce, #be185d)" }}>
               Play Again 🔄
             </button>
             <Link to={backTo}
@@ -367,7 +326,7 @@ export function LeastSugarGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/60 backdrop-blur-sm border-b border-white/40 flex-shrink-0">
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
         <span className="font-black text-gray-700">🍃 Added vs. Natural Sugar</span>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-400 rounded-full px-3 py-1">
@@ -377,7 +336,7 @@ export function LeastSugarGame(): React.JSX.Element {
           <div className="flex items-center gap-1 rounded-full px-3 py-1 border-2"
             style={{ background: timerBg, borderColor: timerBorder }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}s</span>
+            <span className="font-black text-sm" style={{ color: "#1f2937" }}>{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 20)}</span>
           </div>
         </div>
       </div>
@@ -393,14 +352,14 @@ export function LeastSugarGame(): React.JSX.Element {
 
         {/* Question + round indicator */}
         <div className="text-center">
-          <p className="text-base font-bold text-gray-400 uppercase tracking-widest mb-3">
+          <p className="text-base font-bold text-gray-600 uppercase tracking-widest mb-3">
             Round {roundIdx + 1} of {ROUNDS.length}
           </p>
-          <h2 className="text-5xl font-black text-gray-800">{round.question}</h2>
+          <h2 ref={questionRef} tabIndex={-1} className="text-3xl sm:text-5xl font-black text-gray-800 focus:outline-none">{round.question}</h2>
         </div>
 
         {/* Food cards */}
-        <div className="flex gap-10 w-full max-w-3xl">
+        <div className="flex flex-col sm:flex-row gap-6 sm:gap-10 w-full max-w-3xl">
           {(["left", "right"] as const).map(side => {
             const food = side === "left" ? round.left : round.right;
             const isCorrect = picked && side === correctSide;
@@ -408,25 +367,25 @@ export function LeastSugarGame(): React.JSX.Element {
             return (
               <div
                 key={side}
-                onClick={() => handlePick(side)}
+                {...pressable(() => handlePick(side), { disabled: !!picked })}
                 className="flex-1 flex flex-col items-center rounded-3xl select-none"
-                style={{ ...cardStyle(side), padding: "40px 32px" }}
+                style={{ ...cardStyle(side), padding: "clamp(16px, 5vw, 40px) clamp(12px, 4vw, 32px)" }}
               >
-                <div style={{ fontSize: 160, lineHeight: 1 }}>{food.emoji}</div>
+                <div aria-hidden="true" style={{ fontSize: "clamp(80px, 22vw, 160px)", lineHeight: 1 }}>{food.emoji}</div>
                 <p className="font-black text-gray-800 text-3xl mt-7">{food.name}</p>
 
                 {/* Reveal after pick */}
                 {picked && (
                   <div className="mt-4 text-center px-2">
-                    <p className="text-sm font-semibold italic text-gray-500">{food.fact}</p>
-                    {isCorrect && <p className="text-green-600 font-black text-base mt-2">✅ Correct!</p>}
-                    {isWrong   && <p className="text-red-500 font-black text-base mt-2">❌ Not quite!</p>}
+                    <p className="text-sm font-semibold italic text-gray-600">{food.fact}</p>
+                    {isCorrect && <p className="text-green-700 font-black text-base mt-2">✅ Correct!</p>}
+                    {isWrong   && <p className="text-red-700 font-black text-base mt-2">❌ Not quite!</p>}
                   </div>
                 )}
 
                 {/* Explanation below both cards */}
                 {!picked && (
-                  <p className="text-gray-400 text-sm mt-4 font-semibold">Tap to choose</p>
+                  <p aria-hidden="true" className="text-gray-600 text-sm mt-4 font-semibold">Tap to choose</p>
                 )}
               </div>
             );

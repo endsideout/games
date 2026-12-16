@@ -8,8 +8,8 @@ const WCAG    = "https://www.w3.org/TR/WCAG22/";
 
 const META = {
   product: "EndsideOut Games Platform",
-  version: "v1.0",
-  date:    "May 2026",
+  version: "v1.1",
+  date:    "December 2026",
   contact: "info@endsideout.org",
 
   description:
@@ -23,21 +23,27 @@ const META = {
     "It is deployed on Netlify and integrates with the Thinkific learning management system.",
 
   evalMethods:
-    "Evaluation was conducted by the product engineering team through manual source-code review of all " +
+    "The May 2026 evaluation was conducted by the product engineering team through manual source-code review of all " +
     "game React components against each applicable WCAG 2.x success criterion. Automated accessibility " +
     "checks were performed using the Storybook Accessibility Addon (axe-core ruleset) during component " +
     "development. Keyboard-only navigation was tested in Chrome 124 and Safari 17. Semantic structure " +
     "and ARIA role verification were performed using macOS VoiceOver and the Chrome Accessibility Tree " +
     "inspector. Colour contrast was evaluated using the Chrome DevTools contrast checker. All testers " +
-    "had full working knowledge of the product's functionality and interaction flows.",
+    "had full working knowledge of the product's functionality and interaction flows. The December 2026 " +
+    "update was evaluated with automated axe-core scans of the games' start and play screens in " +
+    "Chromium, automated keyboard tests using Playwright, and source-code review of each change.",
 
   notes:
-    "This report reflects the accessibility state of the platform as of the report date. A number of " +
-    "criteria are not currently met; these are identified and described honestly below. EndsideOut has " +
-    "committed to a phased remediation schedule targeting full WCAG 2.2 Level AA conformance by the " +
-    "end of Q2 2026 (June 30, 2026). A detailed remediation schedule, organized by priority and " +
-    "target completion date, is provided in the section below. This document will be updated as " +
-    "each phase is completed.",
+    "This report reflects the accessibility state of the platform as of December 2026. The May 2026 " +
+    "version of this report set a target of full conformance by June 30, 2026; that target was not met. " +
+    "Since then, two rounds of fixes have shipped: a skip link, a main landmark and per-page titles; " +
+    "focus management after game screens change; site-wide Sound off and No time limit settings; " +
+    "higher-contrast text; keyboard and tap alternatives to dragging in every game; and screen-reader " +
+    "announcements for game feedback. Ratings below have been revised to match, and some earlier " +
+    "Supports ratings have been lowered where they had not been verified. A manual screen-reader " +
+    "and tablet review is still to be completed. EndsideOut now targets WCAG 2.1 Level AA conformance, " +
+    "the standard named in the ADA Title II rule for state and local government, by December 15, 2026. " +
+    "This document will be updated as each phase is completed.",
 };
 
 type Level =
@@ -67,27 +73,21 @@ const LEVEL_STYLE: Record<Level, { color: string; bg: string; border: string }> 
 const LEVEL_A: Criterion[] = [
   {
     id: "1.1.1", label: "Non-text Content", anchor: "#text-equiv-all", badge: "Level A",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "SVG game characters, including the FlameMan character and the 3D mascot widget, are " +
-      "rendered without a role of img or an accessible label. Emoji characters that serve as " +
-      "primary game content, such as food items and activity icons, have no text alternative. " +
-      "Inline SVG illustrations added for specific game scenarios contain no accessible name " +
-      "or description. The application logo is missing an alt attribute.",
+      "The decorative 3D mascot canvas is now hidden from assistive technology, and interactive game pieces that are shown mainly as emoji or images now carry accessible names (for example \"Add Apple to the plate\"). SVG characters and illustrations that carry meaning (for example the water glass and the race track) now have text alternatives that update as the game changes, and decorative SVGs and emoji are hidden from screen readers. A full screen-reader review to confirm this is scheduled.",
   },
   {
     id: "1.2.1", label: "Audio-only and Video-only (Prerecorded)", anchor: "#audio-only-and-video-only-prerecorded", badge: "Level A",
-    level: "Not Applicable",
-    remarks: "The platform does not contain standalone prerecorded audio-only or video-only content.",
+    level: "Partially Supports",
+    remarks:
+      "Each game opens with a prerecorded instruction clip spoken by the helper character. The same instructions are shown as text in the helper's speech bubble while the clip plays, and can be shown again at any time with the Help button. With sound turned off, the text is shown instead of playing the clip and is sent to screen readers. The First Paycheck pages read aloud text that is already on screen. The wording of every clip has not yet been checked word for word against its text.",
   },
   {
     id: "1.2.2", label: "Captions (Prerecorded)", anchor: "#captions-prerecorded", badge: "Level A",
-    level: "Does Not Support",
+    level: "Not Applicable",
     remarks:
-      "Prerecorded instruction audio clips, which run up to approximately 30 seconds in length, " +
-      "play without a synchronized caption track, a transcript, or any on-screen text equivalent " +
-      "timed to the audio. Static instructional text displayed on screen is not a substitute for " +
-      "synchronized captions.",
+      "The platform has no prerecorded video. Its instruction clips are audio-only and are covered under 1.2.1.",
   },
   {
     id: "1.2.3", label: "Audio Description or Media Alternative (Prerecorded)", anchor: "#audio-description-or-media-alternative-prerecorded", badge: "Level A",
@@ -96,14 +96,9 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "1.3.1", label: "Info and Relationships", anchor: "#info-and-relationships", badge: "Level A",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "Game choice cards are implemented as div elements with click event handlers. They carry " +
-      "no ARIA role, no accessible name, and no grouping relationship that communicates their " +
-      "purpose to assistive technology. Score badges and countdown timers are conveyed visually " +
-      "through icons and numbers without corresponding semantic markup. The application uses no " +
-      "ARIA landmark regions. Correct and incorrect answer states are communicated through colour " +
-      "and text labels only, with no ARIA state attributes such as aria-pressed or aria-selected.",
+      "Every page now has a single main landmark and a skip link target. Game choice cards, jars, drop zones and falling items are exposed as buttons with names and pressed states, and the Banking Word Hunt letter grid uses grid, row and gridcell roles. Some in-game screens still lack a level-one heading, a few pages skip heading levels, and score badges and timers are not yet grouped or labelled. Manual screen-reader verification is still to be completed.",
   },
   {
     id: "1.3.2", label: "Meaningful Sequence", anchor: "#meaningful-sequence", badge: "Level A",
@@ -112,41 +107,27 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "1.3.3", label: "Sensory Characteristics", anchor: "#sensory-characteristics", badge: "Level A",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "The text-to-speech instruction for the SometimesAnytimeGame directs users to drag food " +
-      "items to the green side or the red side, identifying targets by colour alone. The " +
-      "HabitGuardGame similarly describes its interaction using directional and colour-only " +
-      "references. Neither game provides a colour-independent means of identifying the correct " +
-      "drop zone.",
+      "Every game's instructions were reviewed one by one. Instructions no longer depend on colour, shape or position alone: they name the target in words (for example \"Drag or tap each food into the right group\" and \"tap a habit and then tap Good Habit or Bad Habit\"), and connected habits in Study Habits show the words Good or Bad next to the coloured marker.",
   },
   {
     id: "1.4.1", label: "Use of Color", anchor: "#use-of-color", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "In choice-based games, correct and incorrect feedback is indicated by colour paired with " +
-      "text labels and icons, satisfying the criterion for those interactions. However, the " +
-      "countdown timer changes colour from green to amber to red as time decreases, with no " +
-      "non-colour indicator of urgency.",
+      "Correct and incorrect feedback uses text and icons as well as colour. The countdown timer no longer relies on its colour change alone: when time is running low a warning symbol (⚠️) appears next to the time, and screen readers hear \"Hurry!\" with the seconds left.",
   },
   {
     id: "1.4.2", label: "Audio Control", anchor: "#audio-control", badge: "Level A",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Instruction audio clips and browser text-to-speech voiceovers begin automatically on " +
-      "route change and at game launch. No mechanism is provided to pause, stop, or independently " +
-      "adjust the volume of this audio relative to the overall system volume. The Help button in " +
-      "the mascot widget can replay audio but cannot pause or stop a clip that is currently playing.",
+      "A Sound on / Sound off button in the settings (⚙️) menu of the game helper, available on every game page, turns off all mascot voice, read-aloud and sound effects. The setting is remembered between games. Closing the mascot panel also stops any audio that is playing.",
   },
   {
     id: "2.1.1", label: "Keyboard", anchor: "#keyboard", badge: "Level A",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "Game choice cards are div elements without a tabIndex attribute or button role, making " +
-      "them unreachable and non-activatable via keyboard. The HabitGuardGame and " +
-      "SometimesAnytimeGame rely exclusively on mouse drag events with no keyboard-operable " +
-      "alternative. The three-dimensional mascot canvas may intercept pointer events in ways " +
-      "that interfere with keyboard focus.",
+      "All games now have a keyboard path: game pieces can be reached with Tab and chosen with Enter or Space, drag-and-drop games offer a choose-then-place alternative, and the Banking Word Hunt grid can be moved with arrow keys. Automated tests confirm keyboard play in several games. The two arcade games (Planet Protector and Habit Guard) are playable from the keyboard in slow mode but remain demanding, and full keyboard-only play-throughs of every game have not yet been completed.",
   },
   {
     id: "2.1.2", label: "No Keyboard Trap", anchor: "#no-keyboard-trap", badge: "Level A",
@@ -160,20 +141,15 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.2.1", label: "Timing Adjustable", anchor: "#timing-adjustable", badge: "Level A",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Game sessions include countdown timers ranging from 60 to 120 seconds. The platform " +
-      "provides no mechanism to turn off, adjust, or extend the time limit before it expires, " +
-      "and no untimed game mode is available.",
+      "A \"No time limit\" setting in the same settings (⚙️) menu turns off the countdown in all timed games, and the timer shows \"No limit\". In the two arcade games the same setting slows falling items to one tenth of their normal speed, spaces them further apart and adds a Finish button, and an item that has keyboard focus or has been picked up stops falling. The setting is remembered between games.",
   },
   {
     id: "2.2.2", label: "Pause, Stop, Hide", anchor: "#pause-stop-hide", badge: "Level A",
     level: "Supports",
     remarks:
-      "The platform contains no moving, blinking, scrolling, or auto-updating content other " +
-      "than the countdown timer. The timer qualifies under the essential-activity exception, " +
-      "as the timed game mechanic cannot function without it. CSS transitions use smooth easing " +
-      "with durations well below the flash threshold.",
+      "The Surya Namaskar pose animation has a pause button and starts paused when the user has asked their system to reduce motion. Other looping animations (bouncing, pulsing and the race runner) stop on their own within about five seconds, and all animation is turned off when the user has asked their system to reduce motion.",
   },
   {
     id: "2.3.1", label: "Three Flashes or Below Threshold", anchor: "#three-flashes-or-below-threshold", badge: "Level A",
@@ -182,27 +158,21 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.4.1", label: "Bypass Blocks", anchor: "#bypass-blocks", badge: "Level A",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "No skip navigation links are provided. The logo, exit link, score badge, and timer bar " +
-      "are repeated on every game screen without a mechanism for users to bypass them.",
+      "A \"Skip to main content\" link is the first item on every page and moves keyboard focus to the main content region.",
   },
   {
     id: "2.4.2", label: "Page Titled", anchor: "#page-titled", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "The HTML document carries the static title \"EndsideOut Games,\" which does not change " +
-      "per route. All 22 game pages share this same generic title; individual game names are " +
-      "never reflected in document.title.",
+      "Every page has its own title that names the game or page and its course, for example \"Set 1 – Know Your Health | EndsideOut Games\". An automated test checks that more than 40 routes have unique titles.",
   },
   {
     id: "2.4.3", label: "Focus Order", anchor: "#focus-order", badge: "Level A",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "Game choice cards are div elements without a tabIndex attribute and cannot receive " +
-      "keyboard focus. No programmatic focus management is applied during game-phase transitions, " +
-      "such as moving focus to the result screen heading after a game ends or to feedback " +
-      "content after an answer is selected.",
+      "When a game's Start button or a finished screen is removed, focus now moves to the new screen's heading instead of being lost. Focus order within some game screens has not yet been verified manually.",
   },
   {
     id: "2.4.4", label: "Link Purpose (In Context)", anchor: "#link-purpose-in-context", badge: "Level A",
@@ -213,10 +183,9 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.5.1", label: "Pointer Gestures", anchor: "#pointer-gestures", badge: "Level A — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "The HabitGuardGame and SometimesAnytimeGame require a path-based drag gesture to place " +
-      "items. No single-point tap or click alternative is available to complete these interactions.",
+      "Every drag interaction now has a single-tap alternative: tap an item, then tap where it goes, or tap the target directly. Line-drawing in Study Habits has a tap alternative. These alternatives have been tested in a desktop browser; testing on tablets is still to be completed.",
   },
   {
     id: "2.5.2", label: "Pointer Cancellation", anchor: "#pointer-cancellation", badge: "Level A — 2.1 and 2.2",
@@ -228,12 +197,9 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "2.5.3", label: "Label in Name", anchor: "#label-in-name", badge: "Level A — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Game choice cards display visible text such as \"Talk to a Friend\" but are implemented " +
-      "as div elements with no accessible name. The mascot Help button and audio replay controls " +
-      "are icon-only elements with no aria-label that would provide an accessible name matching " +
-      "a visible label.",
+      "The accessible name of every game control and drop zone now starts with its visible label (for example \"Needs: put Rent in this jar\" for the Needs jar). An automated test checks the drag-and-tap games for any control whose name does not include its visible text.",
   },
   {
     id: "2.5.4", label: "Motion Actuation", anchor: "#motion-actuation", badge: "Level A — 2.1 and 2.2",
@@ -264,20 +230,15 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "3.3.1", label: "Error Identification", anchor: "#error-identification", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Incorrect game answers are accompanied by explanatory text feedback. The player profile " +
-      "form displays visual validation indicators, but form errors are not programmatically " +
-      "identified or associated with their respective input fields.",
+      "Incorrect game answers come with text feedback. On the player profile form, each field with a problem is marked as invalid, shows a text error under the field that is linked to it for screen readers, and is listed in an error summary that is announced; focus moves to the first field to fix.",
   },
   {
     id: "3.3.2", label: "Labels or Instructions", anchor: "#labels-or-instructions", badge: "Level A",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Game instructions are provided visually and through text-to-speech at game launch. The " +
-      "player profile form includes visible field labels; however, programmatic for/id " +
-      "associations are not confirmed for all fields, and required fields are not identified " +
-      "programmatically.",
+      "Game instructions are shown as text and read aloud at the start of each game, and they describe both the drag and the tap way to play. Every field on the player profile form has a visible label tied to the field, and required fields are marked both in the label text and in code.",
   },
   {
     id: "3.3.7", label: "Redundant Entry", anchor: "#redundant-entry", badge: "Level A — 2.2 only",
@@ -295,12 +256,9 @@ const LEVEL_A: Criterion[] = [
   },
   {
     id: "4.1.2", label: "Name, Role, Value", anchor: "#name-role-value", badge: "Level A",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "Game choice cards are div elements with no ARIA role, no accessible name, and no state " +
-      "attributes. Score badges and countdown timers are conveyed visually only, with no " +
-      "programmatic label. Drag-and-drop target zones in the HabitGuardGame and " +
-      "SometimesAnytimeGame carry no ARIA drag-and-drop roles.",
+      "Custom game controls now expose a button role, an accessible name, and pressed or disabled states. The settings buttons use aria-pressed, and the word grid uses grid roles with selected states. Some decorative and status elements still lack names or roles. Manual screen-reader verification is still to be completed.",
   },
 ];
 
@@ -324,26 +282,21 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "1.3.5", label: "Identify Input Purpose", anchor: "#identify-input-purpose", badge: "Level AA — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "The player profile form collects name, grade, teacher, and school information. Standard " +
-      "HTML autocomplete attribute values are not set on any form field.",
+      "Player profile and admin sign-in fields that ask for information about the user carry standard autocomplete values (name, organization, email and current-password). Grade and teacher have no matching standard value.",
   },
   {
     id: "1.4.3", label: "Contrast (Minimum)", anchor: "#contrast-minimum", badge: "Level AA",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "White text on the primary deep-blue and purple gradient backgrounds generally meets the " +
-      "4.5:1 minimum contrast ratio for normal text. Translucent text elements, including hint " +
-      "labels at approximately 35% opacity and sub-labels at approximately 55% opacity, do not " +
-      "meet the minimum ratio against their semi-transparent card backgrounds.",
+      "Low-contrast text colours were replaced across the platform, including white text on gradient-coloured buttons, the First Paycheck pages, and the feedback and results screens of every game. Automated contrast checks, plus a separate check of text on gradient backgrounds (which standard tools skip), report no failures on the start, play and results screens of every game.",
   },
   {
     id: "1.4.4", label: "Resize text", anchor: "#resize-text", badge: "Level AA",
-    level: "Supports",
+    level: "Partially Supports",
     remarks:
-      "Text is sized using relative units. Content reflows without loss of content or " +
-      "functionality when browser text size is increased to 200%.",
+      "Text uses relative sizing in most places, but the games have not been fully re-tested at 200% zoom, and some fixed-size game boards may clip or overlap text when enlarged.",
   },
   {
     id: "1.4.5", label: "Images of Text", anchor: "#images-of-text", badge: "Level AA",
@@ -352,27 +305,23 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "1.4.10", label: "Reflow", anchor: "#reflow", badge: "Level AA — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "The 25%/75% split-panel layout used in the BrainHealthGame and FinishRaceGame does not " +
-      "reflow to a single column at a 320-pixel viewport width. Users at that viewport width " +
-      "must scroll horizontally to access both panels.",
+      "Game screens tested at a 320-pixel viewport width, including Least Sugar, Pair Matching, " +
+      "Fruit or Vegetable, Eco Fix-It and Job Path Maze, now reflow without horizontal scrolling; " +
+      "three-column layouts stack into one column. A check of every page at 400% zoom is still to be completed.",
   },
   {
     id: "1.4.11", label: "Non-text Contrast", anchor: "#non-text-contrast", badge: "Level AA — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Game choice card borders use a low-opacity white value against a dark gradient " +
-      "background, falling below the 3:1 minimum contrast ratio required for user interface " +
-      "components. No visible focus indicators are present on any custom interactive element.",
+      "Focus indicators use a dark 3-pixel outline with a white inner band, which stays above 3:1 on both light and coloured backgrounds. Form field borders were darkened to meet 3:1, and drop zones and game controls were checked against the 3:1 minimum.",
   },
   {
     id: "1.4.12", label: "Text Spacing", anchor: "#text-spacing", badge: "Level AA — 2.1 and 2.2",
-    level: "Supports",
+    level: "Partially Supports",
     remarks:
-      "No inline CSS properties prevent text-spacing adjustments. Content remains functional " +
-      "when letter-spacing, word-spacing, line-height, and paragraph spacing are overridden " +
-      "by a user stylesheet.",
+      "Most content reflows when text spacing is increased, but this has not been verified in every game, and some fixed-height cards may cut off text.",
   },
   {
     id: "1.4.13", label: "Content on Hover or Focus", anchor: "#content-on-hover-or-focus", badge: "Level AA — 2.1 and 2.2",
@@ -381,25 +330,23 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "2.4.5", label: "Multiple Ways", anchor: "#multiple-ways", badge: "Level AA",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Games are accessible only via their specific module overview pages or direct URLs. The " +
-      "platform provides no site-wide search, site map, or navigable content index.",
+      "Games can be reached from their course and module pages, and also from an All games page that lists every game grouped by course with a filter box. The All games page is linked from the footer of every page. An automated test checks that every game route is on the list.",
   },
   {
     id: "2.4.6", label: "Headings and Labels", anchor: "#headings-and-labels", badge: "Level AA",
     level: "Partially Supports",
     remarks:
-      "Each game page includes an h1 heading. ARIA landmark regions are not used, and " +
-      "programmatic labels are absent for several form fields and interactive sections.",
+      "Every game screen, including the First Paycheck pages, has one level-one heading, and skipped " +
+      "heading levels have been fixed. Every page uses a main landmark. Labels on form fields and " +
+      "interactive sections will be confirmed in the manual screen-reader review.",
   },
   {
     id: "2.4.7", label: "Focus Visible", anchor: "#focus-visible", badge: "Level AA",
-    level: "Does Not Support",
+    level: "Supports",
     remarks:
-      "Default focus outlines are suppressed on several elements through CSS. Game choice cards, " +
-      "implemented as div elements, cannot receive keyboard focus. No custom focus-visible styles " +
-      "have been added to interactive components.",
+      "Every link, button, form field and custom game control shows a dark 3-pixel focus outline with a white inner band when reached by keyboard, so it is visible on light and coloured backgrounds alike. The First Paycheck pages have their own visible focus styles. An automated test tabs through pages and checks that the outline is drawn.",
   },
   {
     id: "2.4.11", label: "Focus Not Obscured (Minimum)", anchor: "#focus-not-obscured-minimum", badge: "Level AA — 2.2 only",
@@ -410,17 +357,15 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "2.5.7", label: "Dragging Movements", anchor: "#dragging-movements", badge: "Level AA — 2.2 only",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "The HabitGuardGame and SometimesAnytimeGame require a mouse drag operation to sort items. " +
-      "No single-pointer click or tap alternative is provided.",
+      "Every drag-and-drop and line-drawing interaction now has a non-dragging alternative using taps, clicks or the keyboard. Testing on tablets is still to be completed.",
   },
   {
     id: "2.5.8", label: "Target Size (Minimum)", anchor: "#target-size-minimum", badge: "Level AA — 2.2 only",
-    level: "Supports",
+    level: "Partially Supports",
     remarks:
-      "Game choice panels and primary action buttons substantially exceed the 24 by 24 pixel " +
-      "minimum target size.",
+      "Most controls meet the 24 by 24 pixel minimum, and the mascot close button was enlarged to meet it. Small Back links and icon-only buttons in the games have been enlarged to meet it. Letter-grid cells on narrow screens have not yet been measured.",
   },
   {
     id: "3.1.2", label: "Language of Parts", anchor: "#language-of-parts", badge: "Level AA",
@@ -443,10 +388,9 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "3.3.3", label: "Error Suggestion", anchor: "#error-suggestion", badge: "Level AA",
-    level: "Partially Supports",
+    level: "Supports",
     remarks:
-      "Incorrect game answers are accompanied by a text explanation of the correct choice. The " +
-      "player profile form does not provide specific suggestions to help users correct invalid inputs.",
+      "Incorrect game answers come with a text explanation of the correct choice. Each player profile form error says how to fix it, for example \"Enter your name, for example Maya Lee.\" or \"Choose your school from the list.\"",
   },
   {
     id: "3.3.4", label: "Error Prevention (Legal, Financial, Data)", anchor: "#error-prevention-legal-financial-data", badge: "Level AA",
@@ -462,11 +406,9 @@ const LEVEL_AA: Criterion[] = [
   },
   {
     id: "4.1.3", label: "Status Messages", anchor: "#status-messages", badge: "Level AA — 2.1 and 2.2",
-    level: "Does Not Support",
+    level: "Partially Supports",
     remarks:
-      "Score updates, correct and incorrect feedback banners, level-up notifications, and game " +
-      "result screens are rendered visually without aria-live region announcements. Users of " +
-      "screen readers receive no programmatic notification of game state changes.",
+      "A shared, visually hidden live region now announces questions, correct and incorrect feedback (including the right answer), progress, time running out and final scores in all games. Manual screen-reader verification is still to be completed.",
   },
 ];
 
@@ -753,7 +695,7 @@ function CriteriaTable({ criteria, tableNum, title }: {
                     {c.id} {c.label}
                   </a>
                   {c.badge && (
-                    <span style={{ display: "block", fontSize: "0.72rem", color: "#6b7280", marginTop: 2, fontFamily: "sans-serif" }}>
+                    <span style={{ display: "block", fontSize: "0.72rem", color: "#4b5563", marginTop: 2, fontFamily: "sans-serif" }}>
                       ({c.badge})
                     </span>
                   )}
@@ -886,7 +828,7 @@ export function VPATReport(): React.JSX.Element {
                   </th>
                   <td style={{ padding: "9px 0", fontFamily: "sans-serif", color: "#374151", lineHeight: 1.75 }}>
                     {k === "Contact Information"
-                      ? <a href={`mailto:${v}`} style={{ color: BRAND }}>{v}</a>
+                      ? <a href={`mailto:${v}`} style={{ color: BRAND, textDecoration: "underline" }}>{v}</a>
                       : v}
                   </td>
                 </tr>
@@ -901,9 +843,8 @@ export function VPATReport(): React.JSX.Element {
             Accessibility Remediation Schedule
           </h2>
           <p style={{ fontFamily: "sans-serif", fontSize: "0.88rem", color: "#374151", marginBottom: "0.75rem" }}>
-            The following table outlines the planned remediation work for all criteria currently rated
-            Does Not Support, organized by priority phase. All phases target completion by June 30, 2026
-            (Q2 2026).
+            The following table shows remediation work completed since the May 2026 report and the work that
+            remains. Remaining work targets WCAG 2.1 Level AA conformance by December 15, 2026.
           </p>
           <table style={{ borderCollapse: "collapse", fontSize: "0.83rem", width: "100%", border: "1px solid #c9cdd4" }}>
             <thead>
@@ -917,7 +858,7 @@ export function VPATReport(): React.JSX.Element {
                     color:        "#374151",
                     borderBottom: "1px solid #c9cdd4",
                     borderRight:  "1px solid #c9cdd4",
-                    width:        i === 0 ? 80 : i === 1 ? "22%" : i === 3 ? 110 : undefined,
+                    width:        i === 0 ? 80 : i === 1 ? "22%" : i === 3 ? 150 : undefined,
                   }}>
                     {h}
                   </th>
@@ -927,113 +868,89 @@ export function VPATReport(): React.JSX.Element {
             <tbody>
               {([
                 [
-                  "Phase 1",
-                  "2.1.1 Keyboard",
-                  "Add role=\"button\" and tabIndex to all game choice cards so they are reachable and activatable via keyboard. Implement keyboard-operable selection alternatives for the HabitGuardGame and SometimesAnytimeGame drag interactions.",
-                  "May 30, 2026",
+                  "Done",
+                  "2.4.1, 2.4.2, 2.4.3, 1.3.1",
+                  "Skip link and single main landmark on every page; browser tab title set from each page's heading; focus moved to the new heading when a game screen changes.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 1",
-                  "4.1.2 Name, Role, Value",
-                  "Add ARIA roles, accessible names (aria-label), and state attributes (aria-pressed) to all interactive game elements. Add aria-label to score badges and the countdown timer.",
-                  "May 30, 2026",
+                  "Done",
+                  "1.4.2, 2.2.1",
+                  "Site-wide Sound on / off and Timer on / No time limit settings in the game helper (⚙️), remembered between games. All countdowns stop when No time limit is on.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 1",
-                  "1.4.2 Audio Control",
-                  "Introduce a pause and stop control for all auto-playing instruction audio clips and text-to-speech voiceovers, accessible from every game screen.",
-                  "May 30, 2026",
+                  "Done",
+                  "1.4.3",
+                  "Low-contrast text colours replaced across all games and pages, including white text on gradient buttons and the First Paycheck pages.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 1",
-                  "2.4.7 Focus Visible",
-                  "Implement visible focus-visible styles (minimum 2px outline with sufficient contrast) for all interactive elements, including game choice cards, navigation links, and buttons.",
-                  "May 30, 2026",
+                  "Done",
+                  "2.1.1, 2.5.1, 2.5.7, 4.1.2",
+                  "Keyboard and single-tap play in every game: choice cards and drop zones exposed as buttons, choose-then-place alternative to dragging, arrow-key navigation in the word grid, slow mode for arcade games.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 1",
-                  "4.1.3 Status Messages",
-                  "Add aria-live regions to announce score updates, correct and incorrect feedback, level-up notifications, and game result screens to screen reader users.",
-                  "May 30, 2026",
+                  "Done",
+                  "4.1.3, 2.4.7, 2.2.2, 1.3.3",
+                  "Screen-reader announcements for questions, feedback, progress and scores; visible focus outline on game controls; pause button for the pose animation; colour-only instructions reworded.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 2",
-                  "1.1.1 Non-text Content",
-                  "Add role=\"img\" and aria-label to all SVG game characters and illustrations. Add visually hidden text alternatives for emoji used as game content.",
-                  "June 15, 2026",
+                  "Done",
+                  "1.1.1, 1.3.1, 2.4.6",
+                  "Text alternatives for SVG characters and content emoji; a level-one heading on every game screen, including the First Paycheck pages; skipped heading levels fixed.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 2",
-                  "1.2.2 Captions (Prerecorded)",
-                  "Create synchronized WebVTT caption tracks for all prerecorded instruction audio clips and pair them with an on-screen caption display.",
-                  "June 15, 2026",
+                  "Done",
+                  "2.2.1, 2.2.2",
+                  "Arcade slow mode raised to ten times normal time, with items holding still while focused; looping animations stop within five seconds and respect the reduced-motion setting.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 2",
-                  "1.3.1 Info and Relationships",
-                  "Add ARIA landmark regions (main, nav) and group game choice cards with a fieldset or role=\"group\" with an accessible label.",
-                  "June 15, 2026",
-                ],
-                [
-                  "Phase 2",
-                  "1.4.11 Non-text Contrast",
-                  "Update game choice card borders and all interactive component boundaries to meet the 3:1 minimum non-text contrast ratio.",
-                  "June 15, 2026",
-                ],
-                [
-                  "Phase 2",
-                  "1.4.10 Reflow",
-                  "Refactor the split-panel game layout to stack vertically at a 320-pixel viewport width, eliminating horizontal scrolling.",
-                  "June 15, 2026",
+                  "Done",
+                  "1.4.10, 2.5.8",
+                  "Game layouts reflow at 320-pixel width without sideways scrolling; small Back links and icon buttons enlarged to at least 24 pixels.",
+                  "Completed December 2026",
                 ],
                 [
                   "Phase 3",
-                  "1.3.3 Sensory Characteristics",
-                  "Revise text-to-speech instructions and on-screen text in the SometimesAnytimeGame and HabitGuardGame to identify drop zones by label or position, not colour alone.",
-                  "June 30, 2026",
+                  "1.2.1",
+                  "Check that every instruction clip matches the text shown in the helper's speech bubble word for word, and correct any that differ.",
+                  "December 12, 2026",
                 ],
                 [
                   "Phase 3",
-                  "2.2.1 Timing Adjustable",
-                  "Introduce a settings option allowing users to disable or extend the game countdown timer before starting a session.",
-                  "June 30, 2026",
+                  "1.4.4, 1.4.12",
+                  "Test layouts at 200% zoom and with increased text spacing, and fix anything found.",
+                  "December 12, 2026",
                 ],
                 [
                   "Phase 3",
-                  "2.4.1 Bypass Blocks",
-                  "Add a skip navigation link at the top of each game screen, allowing keyboard users to bypass the repeated header elements.",
-                  "June 30, 2026",
+                  "All criteria marked Partially Supports",
+                  "Manual review with VoiceOver, NVDA and an iPad: full keyboard-only and tap-only play-through of every game, with fixes for anything found.",
+                  "December 12, 2026",
                 ],
                 [
-                  "Phase 3",
-                  "2.4.2 Page Titled",
-                  "Implement dynamic document.title updates on each route so the browser tab reflects the name of the active game or module.",
-                  "June 30, 2026",
+                  "Done",
+                  "1.4.11, 2.5.3, 1.3.5, 2.4.5",
+                  "Form field borders and focus outlines meet 3:1, accessible names start with the visible label, profile and sign-in fields use autocomplete, and an All games page offers a second way to find games.",
+                  "Completed December 2026",
                 ],
                 [
-                  "Phase 3",
-                  "2.4.3 Focus Order",
-                  "Add programmatic focus management on game-phase transitions, including moving focus to the result screen heading after game completion.",
-                  "June 30, 2026",
-                ],
-                [
-                  "Phase 3",
-                  "2.5.1 Pointer Gestures",
-                  "Add single-point tap alternatives for drag interactions so users can select and place items without performing a path-based gesture.",
-                  "June 30, 2026",
-                ],
-                [
-                  "Phase 3",
-                  "2.5.3 Label in Name",
-                  "Add aria-label attributes to the mascot Help button and all icon-only controls so their accessible names match their visible labels.",
-                  "June 30, 2026",
+                  "Review",
+                  "All",
+                  "Updated Accessibility Conformance Report published after re-testing.",
+                  "December 15, 2026",
                 ],
               ] as [string, string, string, string][]).map(([phase, criterion, work, date], i) => (
                 <tr key={i} style={{ background: i % 2 === 0 ? "white" : "#f4f6f8", borderBottom: "1px solid #e2e5e9" }}>
                   <td style={{ padding: "10px 14px", fontFamily: "sans-serif", color: "#374151", borderRight: "1px solid #c9cdd4", fontWeight: 600, verticalAlign: "top", whiteSpace: "nowrap" }}>
                     {phase}
                   </td>
-                  <td style={{ padding: "10px 14px", fontFamily: "sans-serif", color: BRAND, borderRight: "1px solid #c9cdd4", fontWeight: 700, verticalAlign: "top", whiteSpace: "nowrap" }}>
+                  <td style={{ padding: "10px 14px", fontFamily: "sans-serif", color: BRAND, borderRight: "1px solid #c9cdd4", fontWeight: 700, verticalAlign: "top" }}>
                     {criterion}
                   </td>
                   <td style={{ padding: "10px 14px", fontFamily: "sans-serif", color: "#374151", borderRight: "1px solid #c9cdd4", lineHeight: 1.7, verticalAlign: "top" }}>
@@ -1116,7 +1033,7 @@ export function VPATReport(): React.JSX.Element {
           <h2 id="wcag-h" style={{ fontSize: "1.1rem", fontWeight: 800, color: BRAND, fontFamily: "sans-serif", marginBottom: "0.4rem" }}>
             WCAG 2.x Report
           </h2>
-          <p style={{ fontFamily: "sans-serif", fontSize: "0.83rem", color: "#6b7280", marginBottom: "2rem" }}>
+          <p style={{ fontFamily: "sans-serif", fontSize: "0.83rem", color: "#4b5563", marginBottom: "2rem" }}>
             Criteria are evaluated for full pages and complete processes, using technology in ways that
             are supported by accessibility features, in accordance with the WCAG 2.0 Conformance
             Requirements. Each criterion title links to the corresponding section of the W3C WCAG 2.2
@@ -1129,10 +1046,10 @@ export function VPATReport(): React.JSX.Element {
         </section>
 
         {/* Footer */}
-        <footer style={{ borderTop: `2px solid ${BRAND}`, paddingTop: "1rem", marginTop: "2rem", fontSize: "0.77rem", color: "#6b7280", fontFamily: "sans-serif" }}>
+        <footer style={{ borderTop: `2px solid ${BRAND}`, paddingTop: "1rem", marginTop: "2rem", fontSize: "0.77rem", color: "#4b5563", fontFamily: "sans-serif" }}>
           <p>
             For questions regarding this report, contact{" "}
-            <a href={`mailto:${META.contact}`} style={{ color: BRAND }}>{META.contact}</a>
+            <a href={`mailto:${META.contact}`} style={{ color: BRAND, textDecoration: "underline" }}>{META.contact}</a>
           </p>
         </footer>
 

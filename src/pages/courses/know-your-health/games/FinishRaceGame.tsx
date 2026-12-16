@@ -3,63 +3,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
+import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "finish-race-game";
 const GAME_DURATION  = 120;
 const POINTS_CORRECT = 10;
-
-// ── Voice synthesis ───────────────────────────────────────────────────────────
-function speak(text: string, onEnd?: () => void) {
-  try {
-    if (!("speechSynthesis" in window)) { setTimeout(() => onEnd?.(), 100); return; }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.85; u.pitch = 1.10; u.volume = 1;
-    u.onend  = () => onEnd?.();
-    u.onerror = () => onEnd?.();
-    window.speechSynthesis.speak(u);
-  } catch (_) { onEnd?.(); }
-}
-
-// Speaks each part in sequence with a pause between them
-function speakSequence(parts: string[], pauseMs: number, onEnd?: () => void) {
-  const [first, ...rest] = parts;
-  if (!first) { onEnd?.(); return; }
-  speak(first, () => {
-    if (!rest.length) { onEnd?.(); return; }
-    setTimeout(() => speakSequence(rest, pauseMs, onEnd), pauseMs);
-  });
-}
-
-// ── Sound effects ─────────────────────────────────────────────────────────────
-function playCorrect() {
-  try {
-    const ctx = new AudioContext();
-    [[523, 0], [659, 0.15], [784, 0.3]].forEach(([freq, delay]) => {
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = "sine"; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.3, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.3);
-      osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + 0.35);
-    });
-    setTimeout(() => ctx.close(), 1000);
-  } catch (_) {}
-}
-function playWrong() {
-  try {
-    const ctx = new AudioContext();
-    const osc = ctx.createOscillator(); const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(300, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.4);
-    gain.gain.setValueAtTime(0.25, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-    osc.start(); osc.stop(ctx.currentTime + 0.4);
-    setTimeout(() => ctx.close(), 700);
-  } catch (_) {}
-}
 
 // ── Runner SVG — matches PDF style (dark suit + trailing scarf) ───────────────
 function RunnerFigure({
@@ -75,7 +26,7 @@ function RunnerFigure({
   const cls        = animate ? "rg-bounce" : undefined;
 
   return (
-    <svg viewBox="0 0 56 90" width="56" height="90" style={{ display: "block", overflow: "visible" }}>
+    <svg viewBox="0 0 56 90" width="56" height="90" style={{ display: "block", overflow: "visible" }} aria-hidden="true">
       <defs>
         <style>{`
           @keyframes rgBounce { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-6px)} }
@@ -83,11 +34,11 @@ function RunnerFigure({
           @keyframes rgArmL   { 0%,100%{transform:rotate(0deg)}   50%{transform:rotate(38deg)}   }
           @keyframes rgLegR   { 0%,100%{transform:rotate(0deg)}   50%{transform:rotate(-42deg)}  }
           @keyframes rgLegL   { 0%,100%{transform:rotate(0deg)}   50%{transform:rotate(42deg)}   }
-          .rg-bounce { animation: rgBounce 0.38s ease-in-out infinite; }
-          .rg-arm-r  { transform-origin:32px 24px; animation: rgArmR  0.38s ease-in-out infinite; }
-          .rg-arm-l  { transform-origin:24px 24px; animation: rgArmL  0.38s ease-in-out infinite; }
-          .rg-leg-r  { transform-origin:29px 42px; animation: rgLegR  0.38s ease-in-out infinite; }
-          .rg-leg-l  { transform-origin:27px 42px; animation: rgLegL  0.38s ease-in-out infinite; }
+          .rg-bounce { animation: rgBounce 0.38s ease-in-out 13; }
+          .rg-arm-r  { transform-origin:32px 24px; animation: rgArmR  0.38s ease-in-out 13; }
+          .rg-arm-l  { transform-origin:24px 24px; animation: rgArmL  0.38s ease-in-out 13; }
+          .rg-leg-r  { transform-origin:29px 42px; animation: rgLegR  0.38s ease-in-out 13; }
+          .rg-leg-l  { transform-origin:27px 42px; animation: rgLegL  0.38s ease-in-out 13; }
         `}</style>
       </defs>
 
@@ -174,6 +125,8 @@ function RaceTrack({
 
   return (
     <svg
+      role="img"
+      aria-label={finished ? "Race track: you reached the finish line" : `Race track: you are ${Math.round(position * 100)}% of the way to the finish`}
       viewBox={`0 0 ${TRACK_W} ${TRACK_H}`}
       width="100%"
       style={{ display: "block" }}
@@ -192,7 +145,7 @@ function RaceTrack({
           @keyframes finishPulse {
             0%,100% { opacity:1; } 50% { opacity:0.55; }
           }
-          .finish-flag { animation: finishPulse 0.7s ease-in-out infinite; }
+          .finish-flag { animation: finishPulse 0.7s ease-in-out 7; }
         `}</style>
       </defs>
 
@@ -366,6 +319,8 @@ export function FinishRaceGame(): React.JSX.Element {
   const [answers,  setAnswers]  = useState<Answer[]>([]);
   const [score,    setScore]    = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 20);
+  const { noTimeLimit } = useA11yPrefs();
   const [picked,   setPicked]   = useState<string | null>(null);
   const [correct,  setCorrect]  = useState(0);   // # correct (moves runner)
 
@@ -387,7 +342,7 @@ export function FinishRaceGame(): React.JSX.Element {
 
   // Timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -400,7 +355,7 @@ export function FinishRaceGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   // Speak question on change
   useEffect(() => {
@@ -414,9 +369,7 @@ export function FinishRaceGame(): React.JSX.Element {
   }, [idx, phase]);
 
   // Cleanup voice
-  useEffect(() => {
-    return () => { try { window.speechSynthesis?.cancel(); } catch (_) {} };
-  }, []);
+  useEffect(() => stopVoice, []);
 
   function startGame(m: Mode) {
     setMode(m);
@@ -431,6 +384,7 @@ export function FinishRaceGame(): React.JSX.Element {
 
   function handlePick(optId: string) {
     if (picked || phase !== "playing") return;
+    stopVoice(); // stop reading the question/options once the player answers
     const q  = questions[idx];
     const ok = optId === q.answer;
     setPicked(optId);
@@ -461,6 +415,8 @@ export function FinishRaceGame(): React.JSX.Element {
   }
 
   const timerColor = timeLeft <= 20 ? "#ef4444" : timeLeft <= 40 ? "#f59e0b" : "#4ade80";
+  // Light tints of the same colours so the countdown stays readable on the dark header (WCAG 1.4.3)
+  const timerTextColor = timeLeft <= 20 ? "#fca5a5" : timeLeft <= 40 ? "#fcd34d" : "#86efac";
   const bg = { background: "linear-gradient(135deg, #0c4a6e 0%, #0e7490 40%, #0891b2 100%)" };
 
   /* ─── START ──────────────────────────────────────────────────────────────── */
@@ -475,7 +431,7 @@ export function FinishRaceGame(): React.JSX.Element {
         </div>
 
         <h1 className="text-3xl font-black text-gray-800 mb-2">Finish the Race! 🏁</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Answer questions about{" "}
           <strong className="text-cyan-600">physical activity</strong> to move your
           runner down the track — finish first to win!
@@ -487,7 +443,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <button
             onClick={() => startGame("prek")}
             className="flex-1 py-4 rounded-2xl font-black text-white text-base shadow-lg hover:scale-105 transition-transform border-4 border-green-400"
-            style={{ background: "linear-gradient(135deg, #16a34a, #22c55e)" }}
+            style={{ background: "linear-gradient(135deg, #166534, #15803d)" }}
           >
             🌱 PreK – 2nd<br/>
             <span className="text-xs font-semibold opacity-80">3 questions</span>
@@ -495,14 +451,14 @@ export function FinishRaceGame(): React.JSX.Element {
           <button
             onClick={() => startGame("grade3")}
             className="flex-1 py-4 rounded-2xl font-black text-white text-base shadow-lg hover:scale-105 transition-transform border-4 border-cyan-400"
-            style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}
+            style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}
           >
             🚀 3rd – 8th<br/>
             <span className="text-xs font-semibold opacity-80">5 questions</span>
           </button>
         </div>
 
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -533,11 +489,11 @@ export function FinishRaceGame(): React.JSX.Element {
               <div className="text-xs text-cyan-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correct} / {totalQ}</div>
+              <div className="text-2xl font-black text-green-700">{correct} / {totalQ}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -549,8 +505,8 @@ export function FinishRaceGame(): React.JSX.Element {
                 style={{ borderColor: a.ok ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.ok ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.q.question}</p>
-                  <p className="text-xs italic mt-1" style={{ color: a.ok ? "#16a34a" : "#dc2626" }}>
+                  <p className="text-xs text-gray-600 font-bold">{a.q.question}</p>
+                  <p className="text-xs italic mt-1" style={{ color: a.ok ? "#15803d" : "#b91c1c" }}>
                     {a.q.explanation}
                   </p>
                 </div>
@@ -562,7 +518,7 @@ export function FinishRaceGame(): React.JSX.Element {
             <button
               onClick={() => setPhase("start")}
               className="px-6 py-3 rounded-full font-black text-white shadow hover:scale-105 transition-transform text-sm"
-              style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9)" }}>
+              style={{ background: "linear-gradient(135deg, #075985, #0369a1)" }}>
               Play Again 🔄
             </button>
             <Link to={backTo}
@@ -591,7 +547,7 @@ export function FinishRaceGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-2.5 bg-black/20 backdrop-blur-sm border-b border-white/10 flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="font-black text-white text-sm">🏁 Finish the Race!</span>
         <div className="flex items-center gap-3">
           <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-full px-3 py-1 flex items-center gap-1">
@@ -601,7 +557,7 @@ export function FinishRaceGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}s</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 20)}</span>
           </div>
         </div>
       </div>
@@ -658,7 +614,7 @@ export function FinishRaceGame(): React.JSX.Element {
             return (
               <div
                 key={opt.id}
-                onClick={() => handlePick(opt.id)}
+                {...pressable(() => handlePick(opt.id), { disabled: !!picked })}
                 className="flex items-center gap-4 rounded-2xl px-5 py-4 transition-all duration-200 select-none"
                 style={{
                   background: cardBg,

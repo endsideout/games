@@ -4,6 +4,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "healthy-plate";
 const GAME_DURATION = 90;
@@ -68,12 +72,14 @@ function calcHealthPct(items: FoodItem[]) {
   return Math.round(items.reduce((s, f) => s + f.healthScore, 0) / (items.length * 10) * 100);
 }
 
-interface FoodCardProps { food: FoodItem; placed: boolean; }
+interface FoodCardProps { food: FoodItem; placed: boolean; onAdd: (foodId: string) => void; }
 
-function FoodCard({ food, placed }: FoodCardProps) {
+// Drag onto the plate, or click / press Enter to add it (WCAG 2.1.1, 2.5.7)
+function FoodCard({ food, placed, onAdd }: FoodCardProps) {
   const isJunk = food.healthScore < 6;
   return (
     <div
+      {...pressable(() => onAdd(food.id), { label: placed ? `${food.name}, on the plate` : `${food.name}: add to the plate`, disabled: placed })}
       draggable={!placed}
       onDragStart={e => { if (!placed) e.dataTransfer.setData("foodId", food.id); }}
       className="flex flex-col items-center justify-center gap-1 rounded-2xl select-none transition-all duration-200"
@@ -85,7 +91,7 @@ function FoodCard({ food, placed }: FoodCardProps) {
           : "rgba(255,255,255,0.92)",
         border: `2px solid ${placed ? "rgba(255,255,255,0.12)" : isJunk ? "#fca5a5" : "rgba(255,255,255,0.5)"}`,
         opacity: placed ? 0.3 : 1,
-        cursor: placed ? "default" : "grab",
+        cursor: placed ? "default" : "pointer",
         boxShadow: placed ? "none" : "0 2px 8px rgba(0,0,0,0.12)",
       }}
     >
@@ -114,6 +120,8 @@ export function HealthyPlateGame(): React.JSX.Element {
   const [foods,      setFoods]      = useState<FoodItem[]>([]);
   const [plateFoods, setPlateFoods] = useState<FoodItem[]>([]);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [plateOver,  setPlateOver]  = useState(false);
   const [flash,      setFlash]      = useState<{ text: string; good: boolean } | null>(null);
 
@@ -136,7 +144,7 @@ export function HealthyPlateGame(): React.JSX.Element {
   }
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const interval = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -148,11 +156,12 @@ export function HealthyPlateGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function finishGame(items: FoodItem[]) {
     const score = calcHealthPct(items);
     trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
+    announce(`Plate finished! Your plate is ${score}% healthy.`);
     setPlateFoods(items);
     setPhase("finished");
   }
@@ -164,6 +173,7 @@ export function HealthyPlateGame(): React.JSX.Element {
     if (!food || current.find(f => f.id === foodId)) return;
     const good = food.healthScore >= 6;
     setFlash({ text: good ? `Healthy! ${food.emoji}` : `Junk food! ${food.emoji}`, good });
+    announce(`${food.name} added. ${good ? "Healthy choice!" : "That's a junk food."} ${current.length + 1} of ${MAX_PLATE} on the plate.`);
     setTimeout(() => setFlash(null), 1000);
     const newPlate = [...current, food];
     setPlateFoods(newPlate);
@@ -173,7 +183,9 @@ export function HealthyPlateGame(): React.JSX.Element {
 
   function removeFromPlate(foodId: string) {
     if (phase !== "playing") return;
+    const removed = plateFoodsRef.current.find(f => f.id === foodId);
     const newPlate = plateFoodsRef.current.filter(f => f.id !== foodId);
+    if (removed) announce(`${removed.name} removed. ${newPlate.length} of ${MAX_PLATE} on the plate.`);
     setPlateFoods(newPlate);
     plateFoodsRef.current = newPlate;
   }
@@ -191,10 +203,10 @@ export function HealthyPlateGame(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-green-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🍽️</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🍽️</div>
         <h1 className="text-4xl font-black text-green-800 mb-2">Healthy Plate Builder</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
-          Build a healthy meal! Drag <strong>6 foods</strong> onto the plate — choose wisely!
+          Build a healthy meal! Drag or tap <strong>6 foods</strong> onto the plate — choose wisely!
         </p>
         <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-4 mb-6 text-left text-sm text-green-800 space-y-1">
           <p className="font-black mb-1">How to play:</p>
@@ -204,11 +216,11 @@ export function HealthyPlateGame(): React.JSX.Element {
           <p>🥦 Vegetables, fruits & proteins = top marks</p>
           <p>⏱️ You have {GAME_DURATION} seconds!</p>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-green-500 to-lime-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-green-700 to-lime-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Build My Plate! 🍽️
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-green-600 hover:text-green-800 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-green-700 hover:text-green-800 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -228,11 +240,11 @@ export function HealthyPlateGame(): React.JSX.Element {
             <h2 className="text-3xl font-black text-gray-800 mb-4">{msg}</h2>
             <div className="flex justify-center gap-6 mb-5">
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">{pct}</div>
+                <div className="text-3xl font-black text-green-700">{pct}</div>
                 <div className="text-sm text-green-800 font-bold">Health Score</div>
               </div>
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">
+                <div className="text-3xl font-black text-green-700">
                   {plateFoods.filter(f => f.healthScore >= 6).length}/{plateFoods.length}
                 </div>
                 <div className="text-sm text-green-800 font-bold">Healthy Picks</div>
@@ -249,15 +261,15 @@ export function HealthyPlateGame(): React.JSX.Element {
                     style={{ background: good ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)", border: `2px solid ${good ? "#22c55e" : "#ef4444"}` }}>
                     <span className="text-4xl">{food.emoji}</span>
                     <span className="text-xs font-bold" style={{ color: good ? "#15803d" : "#b91c1c" }}>{food.name} {good ? "✅" : "❌"}</span>
-                    <span className="text-xs text-gray-400">{food.healthScore}/10</span>
+                    <span className="text-xs text-gray-600">{food.healthScore}/10</span>
                   </div>
                 );
               })}
             </div>
           </div>
           <div className="flex gap-3 justify-center pb-4">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-green-500 to-lime-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">Try Again 🔄</button>
-            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-green-700 to-lime-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">Try Again 🔄</button>
+            <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
           </div>
         </div>
       </div>
@@ -270,7 +282,7 @@ export function HealthyPlateGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="text-white font-black text-lg">🍽️ Healthy Plate</span>
         <span className="text-white/80 text-sm font-semibold">{plateFoods.length} / {MAX_PLATE} filled</span>
       </div>
@@ -280,7 +292,7 @@ export function HealthyPlateGame(): React.JSX.Element {
         <div className="h-full transition-all duration-1000" style={{ width: `${timerPct}%`, background: timerColor }} />
       </div>
       <div className="flex justify-between px-6 py-1 flex-shrink-0">
-        <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>⏱️ {timeLeft}s</span>
+        <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}</span>
         <span className="text-white/70 text-sm">Drag foods onto the plate!</span>
       </div>
 
@@ -302,7 +314,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           <p className="text-white/60 text-xs font-bold uppercase tracking-widest text-center flex-shrink-0 mb-1">Foods</p>
           <div className="flex-1 grid grid-cols-2 gap-2" style={{ gridTemplateRows: `repeat(${Math.ceil(leftFoods.length / 2)}, 1fr)` }}>
             {leftFoods.map(food => (
-              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} />
+              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} onAdd={handleDrop} />
             ))}
           </div>
         </div>
@@ -350,6 +362,7 @@ export function HealthyPlateGame(): React.JSX.Element {
             >
             {/* Division lines SVG */}
             <svg
+              aria-hidden="true"
               className="absolute inset-0 w-full h-full pointer-events-none"
               viewBox="0 0 100 100"
             >
@@ -368,8 +381,8 @@ export function HealthyPlateGame(): React.JSX.Element {
             {plateFoods.length === 0 && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
                 <div className="text-center">
-                  <div className="text-5xl mb-1 opacity-20">🍽️</div>
-                  <div className="text-sm font-bold text-gray-300">Drop food here</div>
+                  <div className="text-5xl mb-1 opacity-20" aria-hidden="true">🍽️</div>
+                  <div className="text-sm font-bold text-gray-600">Drop or tap food</div>
                 </div>
               </div>
             )}
@@ -380,7 +393,7 @@ export function HealthyPlateGame(): React.JSX.Element {
               return (
                 <div
                   key={i}
-                  onClick={() => food && removeFromPlate(food.id)}
+                  {...(food ? pressable(() => removeFromPlate(food.id), { label: `${food.name}: remove from the plate` }) : {})}
                   className="absolute flex flex-col items-center justify-center rounded-full transition-all duration-300 z-20"
                   style={{
                     top: pos.top,
@@ -431,7 +444,7 @@ export function HealthyPlateGame(): React.JSX.Element {
           <p className="text-white/60 text-xs font-bold uppercase tracking-widest text-center flex-shrink-0 mb-1">Foods</p>
           <div className="flex-1 grid grid-cols-2 gap-2" style={{ gridTemplateRows: `repeat(${Math.ceil(rightFoods.length / 2)}, 1fr)` }}>
             {rightFoods.map(food => (
-              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} />
+              <FoodCard key={food.id} food={food} placed={placedIds.has(food.id)} onAdd={handleDrop} />
             ))}
           </div>
         </div>

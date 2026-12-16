@@ -9,6 +9,7 @@ import React, {
 import { useSearchParams } from "react-router-dom";
 import { saveGameEventToFirebase } from "../lib/gameTracking";
 import { handleLmsGameEvent } from "../lib/lmsTracking";
+import { getA11yPrefs } from "../lib/a11yPrefs";
 
 export interface GameUser {
   email: string | null;
@@ -153,8 +154,14 @@ export function GameUserProvider({
   }, []);
 
   const trackEvent = useCallback((event: GameTrackingEvent): void => {
+    // With the "No time limit" setting on, there is no countdown: don't report a time remaining
+    // (it would read as the full time) and mark the run as untimed for the dashboard.
+    const untimed = getA11yPrefs().noTimeLimit;
+    const { timeRemaining, ...rest } = event;
     const payload = {
-      ...event,
+      ...rest,
+      ...(!untimed && timeRemaining !== undefined ? { timeRemaining } : {}),
+      ...(untimed ? { metadata: { ...(event.metadata ?? {}), untimed: true } } : {}),
       user,
       timestamp: new Date().toISOString(),
     };

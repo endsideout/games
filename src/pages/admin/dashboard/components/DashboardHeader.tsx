@@ -49,7 +49,7 @@ export function DashboardHeader({
                   Export Excel
                 </button>
               </div>
-              <span className="text-[10px] text-gray-400 max-w-[220px] text-right leading-tight">
+              <span className="text-[10px] text-gray-600 max-w-[220px] text-right leading-tight">
                 Exports reflect charts and tables for the filters below.
               </span>
             </div>

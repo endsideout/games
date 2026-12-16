@@ -11,6 +11,7 @@ every link here was dead except the three in the LMS section. If you need a diff
 
 ## Core shareable links
 
+
 - `https://staging--endsideout-games.netlify.app/`
 - `https://staging--endsideout-games.netlify.app/3d-wellness`
 - `https://staging--endsideout-games.netlify.app/know-your-health`
@@ -23,6 +24,8 @@ every link here was dead except the three in the LMS section. If you need a diff
 - `https://staging--endsideout-games.netlify.app/body-image-game`
 - `https://staging--endsideout-games.netlify.app/financial-literacy`
 - `https://staging--endsideout-games.netlify.app/budgeting-game`
+- `https://staging--endsideout-games.netlify.app/first-paycheck/money-town/`
+- `https://staging--endsideout-games.netlify.app/first-paycheck/on-your-own/`
 
 ## Labs (static pages, not router routes)
 
@@ -31,6 +34,7 @@ behind them. They take no query parameters: none of the personalisation or token
 and nothing they do is reported to the classroom LMS or written to `game_events`.
 
 - `https://staging--endsideout-games.netlify.app/spike-lab/`
+
 
 ## Optional query-param links (LMS style testing)
 

@@ -1,85 +1,14 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
+import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { announce } from "../../../../lib/announce";
+import { generateSessionId } from "../../../../lib/sessionId";
 
 const GAME_ID        = "body-image-game";
 const POINTS_CORRECT = 20;
-
-// ── Module-level utterance store — prevents Chrome GC bug ─────────────────────
-// Chrome can silently garbage-collect SpeechSynthesisUtterance objects created
-// inside callbacks. Keeping a module-level reference prevents this.
-let _utter: SpeechSynthesisUtterance | null = null;
-
-// ── Core speak function ────────────────────────────────────────────────────────
-// No voice selection — Brave and other privacy browsers block getVoices() /
-// voiceschanged. Using the system default voice works everywhere.
-function speakNow(
-  text: string,
-  onStart?: () => void,
-  onEnd?: () => void,
-) {
-  if (!("speechSynthesis" in window)) { onEnd?.(); return; }
-  try {
-    window.speechSynthesis.cancel();
-    _utter = null;
-
-    // Wait one tick after cancel before queuing the new utterance
-    setTimeout(() => {
-      try {
-        const u = new SpeechSynthesisUtterance(text);
-        _utter   = u;       // keep alive — prevents Chrome GC bug
-        u.rate   = 0.85;
-        u.pitch  = 1.10;
-        u.volume = 1.0;
-        u.onstart = () => onStart?.();
-        u.onend   = () => { _utter = null; onEnd?.(); };
-        u.onerror = (e) => { console.warn("TTS error:", e.error); _utter = null; onEnd?.(); };
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        console.warn("TTS exception:", e);
-        onEnd?.();
-      }
-    }, 100);
-  } catch (e) {
-    console.warn("TTS outer exception:", e);
-    onEnd?.();
-  }
-}
-
-// ── Feedback speak (used for correct/wrong answers) ───────────────────────────
-function speak(text: string) { speakNow(text); }
-
-// ── Sounds ────────────────────────────────────────────────────────────────────
-function playCorrect() {
-  try {
-    const ctx = new AudioContext();
-    [[523, 0], [659, 0.14], [784, 0.28]].forEach(([freq, delay]) => {
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = "sine"; osc.frequency.value = freq;
-      const t = ctx.currentTime + delay;
-      gain.gain.setValueAtTime(0.28, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-      osc.start(t); osc.stop(t + 0.3);
-    });
-  } catch (_) {}
-}
-
-function playWrong() {
-  try {
-    const ctx = new AudioContext();
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(280, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.4);
-    gain.gain.setValueAtTime(0.24, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-    osc.start(); osc.stop(ctx.currentTime + 0.4);
-  } catch (_) {}
-}
 
 // ── Statement data ────────────────────────────────────────────────────────────
 interface Statement {
@@ -132,7 +61,7 @@ function MirrorSVG({ mood }: { mood: "neutral" | "happy" | "sad" }) {
   const faceColor =
     mood === "happy" ? "#22c55e" : mood === "sad" ? "#ef4444" : "#8b5cf6";
   return (
-    <svg viewBox="0 0 120 160" width="160" height="213">
+    <svg viewBox="0 0 120 160" width="160" height="213" role="img" aria-label={`Mirror${mood === "happy" ? ", smiling face" : mood === "sad" ? ", sad face" : ""}`}>
       {/* Mirror frame */}
       <ellipse cx="60" cy="72" rx="46" ry="58" fill="#e0d7f8" stroke="#7c3aed" strokeWidth="5" />
       <rect x="50" y="126" width="20" height="22" rx="4" fill="#7c3aed" />
@@ -172,20 +101,14 @@ function SpeakerButton({
   statementId: number;
 }) {
   const [playing, setPlaying] = useState(false);
-  const startedRef = useRef(false); // tracks whether speak was actually initiated
 
   const doSpeak = useCallback(() => {
-    setPlaying(false);
-    startedRef.current = false;
     // Speak colour cue first, then the statement after a pause
-    speakNow(
-      "Select green for positive body image, or red for negative.",
-      undefined,
-      () => setTimeout(() => speakNow(
-        text,
-        () => { setPlaying(true);  startedRef.current = true; },
-        () => { setPlaying(false); startedRef.current = false; },
-      ), 800),
+    speakSequence(
+      ["Choose Positive or Negative.", text],
+      800,
+      () => setPlaying(false),
+      { onStart: () => setPlaying(true) },
     );
   }, [text]);
 
@@ -195,10 +118,6 @@ function SpeakerButton({
     const t = setTimeout(doSpeak, 400);
     return () => {
       clearTimeout(t);
-      // Only cancel if speech hasn't started yet — avoids cutting off mid-sentence
-      if (!startedRef.current && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
       setPlaying(false);
     };
   }, [statementId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -207,6 +126,7 @@ function SpeakerButton({
     <button
       onClick={doSpeak}
       title="Hear the statement"
+      aria-label="Hear the statement"
       style={{
         flexShrink: 0,
         width: 64,
@@ -229,7 +149,7 @@ function SpeakerButton({
     >
       {playing ? (
         // Animated speaker waves SVG
-        <svg viewBox="0 0 28 28" width="32" height="32">
+        <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
           <style>{`
             @keyframes wave1 { 0%,100%{opacity:1} 50%{opacity:0.3} }
             @keyframes wave2 { 0%,100%{opacity:0.3} 50%{opacity:1} }
@@ -242,7 +162,7 @@ function SpeakerButton({
         </svg>
       ) : (
         // Static speaker SVG
-        <svg viewBox="0 0 28 28" width="32" height="32">
+        <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
           <path d="M4 10H1v8h3l6 5V5L4 10z" fill="#7c3aed"/>
           <path d="M15 9a6 6 0 0 1 0 10" stroke="#7c3aed" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.4"/>
           <path d="M18.5 6a11 11 0 0 1 0 16" stroke="#7c3aed" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.2"/>
@@ -267,8 +187,22 @@ export function BodyImageGame(): React.JSX.Element {
   const [correct, setCorrect]   = useState<boolean | null>(null);
   const [mood, setMood]         = useState<"neutral" | "happy" | "sad">("neutral");
 
+  const sessionIdRef = useRef("");
+
+  // Starts (or restarts) the quiz and reports the start, so the dashboard can count it
+  function startQuiz() {
+    setCurrent(0);
+    setScore(0);
+    setPhase("playing");
+    sessionIdRef.current = generateSessionId();
+    trackEvent({ gameId: GAME_ID, event: "game_started", sessionId: sessionIdRef.current });
+  }
+
   const stmt = STATEMENTS[current];
   const isLast = current === STATEMENTS.length - 1;
+
+  // Stop any narration when leaving the game
+  useEffect(() => stopVoice, []);
 
   // Reset visual state when a new question is shown (speech is handled by SpeakerButton)
   useEffect(() => {
@@ -288,9 +222,11 @@ export function BodyImageGame(): React.JSX.Element {
       setScore(s => s + POINTS_CORRECT);
       playCorrect();
       speak(`Correct! ${stmt.explanation}`);
+      announce(`Correct! ${stmt.explanation}`);
     } else {
       playWrong();
       speak(`Not quite. ${stmt.explanation}`);
+      announce(`Not quite. The answer is ${stmt.answer}. ${stmt.explanation}`);
     }
     setPhase("result");
   }
@@ -298,10 +234,11 @@ export function BodyImageGame(): React.JSX.Element {
   function handleNext() {
     if (isLast) {
       setPhase("done");
+      announce(`Quiz complete! Your score is ${score}.`);
       speak(score + POINTS_CORRECT >= STATEMENTS.length * POINTS_CORRECT * 0.8
         ? "Amazing work! You have a great understanding of body image!"
         : "Good try! Keep learning about positive body image!");
-      trackEvent({ gameId: GAME_ID, event: "game_completed", score });
+      trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
     } else {
       setCurrent(c => c + 1);
       setPhase("playing");
@@ -321,8 +258,8 @@ export function BodyImageGame(): React.JSX.Element {
           <h1 className="text-3xl font-black text-gray-800 mt-3 mb-2">Body Image Quiz</h1>
           <p className="text-gray-600 text-sm leading-relaxed mb-6">
             Read each statement and decide — is it a{" "}
-            <span className="text-green-600 font-bold">Positive</span> or{" "}
-            <span className="text-red-500 font-bold">Negative</span> body image attitude?
+            <span className="text-green-700 font-bold">Positive</span> or{" "}
+            <span className="text-red-700 font-bold">Negative</span> body image attitude?
           </p>
           <div className="flex gap-3 justify-center mb-6 text-sm">
             <div className="flex items-center gap-2 bg-green-50 rounded-xl px-4 py-2 border border-green-300">
@@ -331,17 +268,17 @@ export function BodyImageGame(): React.JSX.Element {
             </div>
             <div className="flex items-center gap-2 bg-red-50 rounded-xl px-4 py-2 border border-red-300">
               <span className="text-2xl">👎</span>
-              <span className="text-red-600 font-bold">Negative</span>
+              <span className="text-red-700 font-bold">Negative</span>
             </div>
           </div>
           <button
-            onClick={() => setPhase("playing")}
+            onClick={startQuiz}
             className="w-full py-4 rounded-2xl text-white font-bold text-xl shadow-lg hover:scale-105 transition-transform"
             style={{ background: "linear-gradient(135deg, #7c3aed, #db2777)" }}
           >
             Let's Start! 🪞
           </button>
-          <Link to={backTo} className="mt-4 inline-block text-gray-400 hover:text-gray-600 text-sm">
+          <Link to={backTo} className="mt-4 inline-block py-1 text-gray-600 hover:text-gray-700 text-sm">
             ← Back
           </Link>
         </div>
@@ -364,15 +301,15 @@ export function BodyImageGame(): React.JSX.Element {
           <h2 className="text-3xl font-black text-gray-800 mb-1">
             {pct >= 80 ? "Excellent!" : pct >= 60 ? "Well Done!" : "Keep Learning!"}
           </h2>
-          <p className="text-gray-500 text-sm mb-4">You completed the Body Image Quiz!</p>
+          <p className="text-gray-600 text-sm mb-4">You completed the Body Image Quiz!</p>
           <div className="flex justify-center gap-6 mb-6">
             <div className="text-center">
               <div className="text-4xl font-black text-purple-600">{finalScore}</div>
-              <div className="text-xs text-gray-500 font-semibold">pts</div>
+              <div className="text-xs text-gray-600 font-semibold">pts</div>
             </div>
             <div className="text-center">
               <div className="text-4xl font-black text-pink-500">{pct}%</div>
-              <div className="text-xs text-gray-500 font-semibold">correct</div>
+              <div className="text-xs text-gray-600 font-semibold">correct</div>
             </div>
           </div>
           {/* Score bar */}
@@ -387,7 +324,7 @@ export function BodyImageGame(): React.JSX.Element {
           </div>
           <div className="flex flex-col gap-3">
             <button
-              onClick={() => { setCurrent(0); setScore(0); setPhase("playing"); }}
+              onClick={startQuiz}
               className="w-full py-3 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
               style={{ background: "linear-gradient(135deg, #7c3aed, #db2777)" }}
             >
@@ -496,7 +433,7 @@ export function BodyImageGame(): React.JSX.Element {
             <div
               className={`rounded-2xl p-4 mb-2 pop-animate ${correct ? "bg-green-50 border-2 border-green-400" : "bg-red-50 border-2 border-red-400"}`}
             >
-              <div className={`text-center font-black text-lg mb-1 ${correct ? "text-green-700" : "text-red-600"}`}>
+              <div className={`text-center font-black text-lg mb-1 ${correct ? "text-green-700" : "text-red-700"}`}>
                 {correct ? "✅ Correct!" : "❌ Not quite!"}
               </div>
               <p className="text-gray-700 text-sm text-center leading-relaxed">
@@ -521,7 +458,7 @@ export function BodyImageGame(): React.JSX.Element {
               className="flex-1 py-5 rounded-2xl font-black text-xl shadow-xl hover:scale-105 transition-transform flex flex-col items-center gap-1"
               style={{ background: "linear-gradient(135deg, #22c55e, #16a34a)", color: "white" }}
             >
-              <span style={{ fontSize: "2.5rem" }}>👍</span>
+              <span style={{ fontSize: "2.5rem" }} aria-hidden="true">👍</span>
               Positive
             </button>
             <button
@@ -529,7 +466,7 @@ export function BodyImageGame(): React.JSX.Element {
               className="flex-1 py-5 rounded-2xl font-black text-xl shadow-xl hover:scale-105 transition-transform flex flex-col items-center gap-1"
               style={{ background: "linear-gradient(135deg, #ef4444, #dc2626)", color: "white" }}
             >
-              <span style={{ fontSize: "2.5rem" }}>👎</span>
+              <span style={{ fontSize: "2.5rem" }} aria-hidden="true">👎</span>
               Negative
             </button>
           </div>
@@ -545,11 +482,11 @@ export function BodyImageGame(): React.JSX.Element {
                   picked === "positive"
                     ? correct
                       ? "bg-green-100 border-green-500 text-green-700"
-                      : "bg-red-100 border-red-400 text-red-600 opacity-60"
+                      : "bg-red-100 border-red-400 text-red-700 opacity-60"
                     : "bg-white/30 border-white/30 text-white/50 opacity-40"
                 }`}
               >
-                <span style={{ fontSize: "2rem" }}>👍</span>
+                <span style={{ fontSize: "2rem" }} aria-hidden="true">👍</span>
                 Positive
               </div>
               <div
@@ -557,11 +494,11 @@ export function BodyImageGame(): React.JSX.Element {
                   picked === "negative"
                     ? correct
                       ? "bg-green-100 border-green-500 text-green-700"
-                      : "bg-red-100 border-red-400 text-red-600 opacity-60"
+                      : "bg-red-100 border-red-400 text-red-700 opacity-60"
                     : "bg-white/30 border-white/30 text-white/50 opacity-40"
                 }`}
               >
-                <span style={{ fontSize: "2rem" }}>👎</span>
+                <span style={{ fontSize: "2rem" }} aria-hidden="true">👎</span>
                 Negative
               </div>
             </div>

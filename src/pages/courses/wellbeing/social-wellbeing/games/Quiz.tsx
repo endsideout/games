@@ -4,6 +4,7 @@ import type { QuizQuestion, ChallengeCard } from "../../../../../types";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { announce } from "../../../../../lib/announce";
 
 export interface QuizProps {
   // Support both data formats for future quiz types
@@ -47,7 +48,7 @@ function Person({
   const shake = isSad ? 3 : 0;
 
   return (
-    <svg width="100%" height="100%" viewBox="0 0 400 300">
+    <svg width="100%" height="100%" viewBox="0 0 400 300" role="img" aria-label={`Face looking ${emotion}`}>
       <defs>
         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#87CEEB" />
@@ -319,6 +320,10 @@ export function Quiz({
       correct = selectedOption === (currentItem as QuizQuestion).answer;
     }
 
+    const explanation = isChallengeFormat ? ` ${(currentItem as ChallengeCard).explanation}` : "";
+    const rightAnswer = isChallengeFormat ? "" : ` The answer is ${(currentItem as QuizQuestion).answer}.`;
+    announce(correct ? `Correct!${explanation}` : `Incorrect.${rightAnswer}${explanation}`);
+
     setSelectedAnswer(optionIndex);
     setLastCorrect(correct);
     setShowExplanation(true);
@@ -336,6 +341,7 @@ export function Quiz({
       setCurrent((c) => c + 1);
     } else {
       setFinished(true);
+      announce(`Quiz complete! You got ${score} of ${dataLength} right.`);
       if (gameId && sessionIdRef.current && !completedEventSentRef.current) {
         completedEventSentRef.current = true;
         trackEvent({
@@ -442,7 +448,7 @@ export function Quiz({
                     <button
                       key={index}
                       onClick={() => handleAnswer(index)}
-                      className="px-6 py-4 text-xl font-semibold rounded-xl border-2 border-transparent bg-gradient-to-r from-green-400 to-blue-500 text-white hover:from-green-500 hover:to-blue-600 shadow-md hover:shadow-lg transform hover:scale-105 transition-all"
+                      className="px-6 py-4 text-xl font-semibold rounded-xl border-2 border-transparent bg-gradient-to-r from-green-700 to-blue-600 text-white hover:from-green-800 hover:to-blue-700 shadow-md hover:shadow-lg transform hover:scale-105 transition-all"
                     >
                       {opt}
                     </button>
@@ -452,7 +458,7 @@ export function Quiz({
                 <div className="text-center">
                   <div
                     className={`text-2xl font-bold mb-4 ${
-                      lastCorrect ? "text-green-600" : "text-red-600"
+                      lastCorrect ? "text-green-700" : "text-red-700"
                     }`}
                   >
                     {lastCorrect ? "✅ Correct!" : "❌ Incorrect"}
@@ -475,7 +481,7 @@ export function Quiz({
                     className={`px-8 py-3 text-lg font-semibold rounded-xl ${
                       canProceed
                         ? "bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
-                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        : "bg-gray-200 text-gray-700 cursor-not-allowed"
                     }`}
                   >
                     {current + 1 < dataLength ? "Next Question" : "Finish Quiz"}
@@ -503,7 +509,7 @@ export function Quiz({
       </div>
 
       <div className="mt-6">
-        <a href="/" className="text-white underline font-semibold">
+        <a href="/" className="inline-block px-3 py-1 rounded-lg bg-gray-800 text-white underline font-semibold">
           ← Back to Home
         </a>
       </div>

@@ -28,7 +28,7 @@ export function GameMenu({ onStartGame, title, description }: GameMenuProps): Re
         </p>
 
         <div className="mb-8">
-          <div className="text-6xl mb-4">🎮</div>
+          <div className="text-6xl mb-4" aria-hidden="true">🎮</div>
           <p className="text-lg text-gray-600 mb-8">
             Remember where each card is before they flip back over!
             <br />
@@ -38,7 +38,7 @@ export function GameMenu({ onStartGame, title, description }: GameMenuProps): Re
 
         <button
           onClick={onStartGame}
-          className="px-12 py-6 bg-gradient-to-r from-orange-400 to-pink-500 text-white text-3xl font-bold rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 border-6 border-white"
+          className="px-12 py-6 bg-gradient-to-r from-orange-700 to-pink-700 text-white text-3xl font-bold rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 border-6 border-white"
         >
           🚀 START PLAYING! 🚀
         </button>

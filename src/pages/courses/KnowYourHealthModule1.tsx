@@ -12,7 +12,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
       color: "from-blue-50 to-green-50",
       borderColor: "border-blue-300",
       textColor: "text-blue-800",
-      buttonColor: "from-blue-500 to-green-600",
+      buttonColor: "from-blue-600 to-green-700",
       route: "/fruit-veggie-quiz",
     },
     {
@@ -22,17 +22,17 @@ export function KnowYourHealthModule1(): React.JSX.Element {
       color: "from-green-50 to-orange-50",
       borderColor: "border-green-300",
       textColor: "text-green-800",
-      buttonColor: "from-green-500 to-orange-600",
+      buttonColor: "from-green-700 to-orange-700",
       route: "/fruit-vegetable-matching-game",
     },
     {
       name: "Sometimes or Anytime?",
       icon: "🍪🥦",
-      description: "Drag each food to the right group — treat foods vs. foods you can eat anytime! 2 levels available.",
+      description: "Drag or tap each food into the right group — treat foods vs. foods you can eat anytime! 2 levels available.",
       color: "from-orange-50 to-teal-50",
       borderColor: "border-orange-300",
       textColor: "text-orange-800",
-      buttonColor: "from-orange-500 to-teal-500",
+      buttonColor: "from-orange-700 to-teal-700",
       route: "/sometimes-anytime-food",
     },
   ];
@@ -52,7 +52,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
             <div className="flex items-center justify-center mb-3">
               <Logo size="md" className="mr-4" />
               <div className="text-left">
-                <p className="text-sm font-bold text-green-600 uppercase tracking-widest">Know Your Health</p>
+                <p className="text-sm font-bold text-green-700 uppercase tracking-widest">Know Your Health</p>
                 <h1 className="text-3xl font-black text-gray-800">Module 1</h1>
               </div>
             </div>
@@ -69,8 +69,8 @@ export function KnowYourHealthModule1(): React.JSX.Element {
               className={`bg-gradient-to-br ${game.color} rounded-2xl p-6 border-4 ${game.borderColor} shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block`}
             >
               <div className="text-center">
-                <div className="text-5xl mb-4">{game.icon}</div>
-                <h3 className={`text-2xl font-bold mb-3 ${game.textColor}`}>{game.name}</h3>
+                <div className="text-5xl mb-4" aria-hidden="true">{game.icon}</div>
+                <h2 className={`text-2xl font-bold mb-3 ${game.textColor}`}>{game.name}</h2>
                 <p className="text-gray-700 mb-4 text-sm leading-relaxed">{game.description}</p>
                 <div className={`inline-block px-4 py-2 bg-gradient-to-r ${game.buttonColor} text-white text-sm font-bold rounded-full shadow-lg`}>
                   🎮 Play Now!
@@ -84,7 +84,7 @@ export function KnowYourHealthModule1(): React.JSX.Element {
         <div className="text-center mt-10">
           <Link
             to="/know-your-health"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"
           >
             ← Back to Modules
           </Link>

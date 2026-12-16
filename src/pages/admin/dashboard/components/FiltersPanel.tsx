@@ -137,13 +137,13 @@ export function FiltersPanel({
                       className="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-700 hover:bg-gray-100"
                     >
                       {game.label}
-                      <span className="text-gray-500">×</span>
+                      <span className="text-gray-600">×</span>
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-gray-500 px-1 py-1">No games selected (showing all).</p>
+              <p className="text-xs text-gray-600 px-1 py-1">No games selected (showing all).</p>
             )}
             <details className="mt-2">
               <summary className="cursor-pointer text-xs font-medium text-gray-600 select-none">
@@ -169,7 +169,7 @@ export function FiltersPanel({
               </div>
               <div className="mt-2 max-h-44 overflow-y-auto rounded-md border border-gray-200 bg-white p-2">
                 {filteredGameOptions.length === 0 ? (
-                  <p className="text-xs text-gray-500 px-1 py-1">No games found.</p>
+                  <p className="text-xs text-gray-600 px-1 py-1">No games found.</p>
                 ) : (
                   filteredGameOptions.map((game) => {
                     const checked = selectedGames.includes(game.value);
@@ -297,7 +297,7 @@ export function FiltersPanel({
             <p className="text-2xl font-bold text-blue-800">{selectedGamesSummary.started}</p>
           </div>
           <div className="bg-green-50 p-4 rounded-lg">
-            <p className="text-sm text-green-600 font-medium">Games Completed</p>
+            <p className="text-sm text-green-700 font-medium">Games Completed</p>
             <p className="text-2xl font-bold text-green-800">{selectedGamesSummary.completed}</p>
           </div>
           <div className="bg-purple-50 p-4 rounded-lg">

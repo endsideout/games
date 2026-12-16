@@ -4,6 +4,10 @@ import { Link } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "skills-jobs-sort";
 const GAME_DURATION = 90;
@@ -50,6 +54,8 @@ export function SkillsJobsSort(): React.JSX.Element {
   const [results,    setResults]    = useState<Result[]>([]);
   const [feedback,   setFeedback]   = useState<FeedbackState>(null);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [dragOver,   setDragOver]   = useState<string | null>(null);
 
   const sessionIdRef = useRef("");
@@ -78,7 +84,7 @@ export function SkillsJobsSort(): React.JSX.Element {
 
   // Countdown timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const interval = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -92,13 +98,17 @@ export function SkillsJobsSort(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   function handleDrop(careerId: string, skill: Skill) {
     if (feedbackRef.current) return;
     const correct = skill.correctCareer === careerId;
     const career = CAREERS.find(c => c.id === careerId)!;
     const newFeedback = { correct, careerTitle: career.title };
+    const rightCareer = CAREERS.find(c => c.id === skill.correctCareer);
+    announce(correct
+      ? `Correct! ${skill.name} goes with ${career.title}.`
+      : `Not quite. ${skill.name} goes with ${rightCareer?.title ?? "another job"}.`);
     setFeedback(newFeedback);
     feedbackRef.current = newFeedback;
 
@@ -115,6 +125,7 @@ export function SkillsJobsSort(): React.JSX.Element {
         if (next >= SKILLS.length) {
           const score = newResults.filter(r => r.correct).length * POINTS_PER_CORRECT;
           trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score });
+          announce(`All done! You matched ${newResults.filter(r => r.correct).length} of ${SKILLS.length} skills.`);
           setPhase("finished");
         }
         return next;
@@ -124,6 +135,13 @@ export function SkillsJobsSort(): React.JSX.Element {
 
   const bgStyle = { background: "linear-gradient(135deg, #f97316 0%, #ea580c 30%, #c2410c 70%, #9a3412 100%)" };
   const currentSkill = skillQueue[currentIdx];
+
+  // Tell screen reader users which skill to match next
+  useEffect(() => {
+    if (phase !== "playing" || !currentSkill) return;
+    const t = setTimeout(() => announce(`Skill ${currentIdx + 1} of ${SKILLS.length}: ${currentSkill.name}. Which job uses it?`), 1000);
+    return () => clearTimeout(t);
+  }, [phase, currentIdx, currentSkill]);
   const score = results.filter(r => r.correct).length * POINTS_PER_CORRECT;
   const timerPct = (timeLeft / GAME_DURATION) * 100;
   const timerColor = timeLeft > 30 ? "#22c55e" : timeLeft > 10 ? "#f59e0b" : "#ef4444";
@@ -133,26 +151,26 @@ export function SkillsJobsSort(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-orange-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🔧</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🔧</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Skills & Jobs Sort</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
-          Drag each skill to the career that needs it most!
+          Drag each skill to the career that needs it most, or tap the career!
         </p>
         <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 mb-6 text-left text-sm text-orange-800 space-y-1">
           <p className="font-black mb-1">How to play:</p>
-          <p>1️⃣ A skill card appears on the left</p>
-          <p>2️⃣ Drag it to the matching career box</p>
+          <p>1️⃣ A skill card appears</p>
+          <p>2️⃣ Drag it to the matching career box, or tap the career</p>
           <p>3️⃣ +{POINTS_PER_CORRECT} points for each correct match!</p>
           <p>⏱️ You have {GAME_DURATION} seconds — be quick!</p>
         </div>
         <button
           onClick={startGame}
-          className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform"
+          className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform"
         >
           Start Sorting! 🎯
         </button>
         <div className="mt-4">
-          <Link to="/occupational-wellbeing" className="text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
+          <Link to="/occupational-wellbeing" className="inline-block py-1 text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -173,11 +191,11 @@ export function SkillsJobsSort(): React.JSX.Element {
             </h2>
             <div className="flex justify-center gap-6 mb-4">
               <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-orange-600">{score}</div>
+                <div className="text-3xl font-black text-orange-700">{score}</div>
                 <div className="text-sm text-orange-800 font-bold">Points</div>
               </div>
               <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-3">
-                <div className="text-3xl font-black text-green-600">{correct}/{total}</div>
+                <div className="text-3xl font-black text-green-700">{correct}/{total}</div>
                 <div className="text-sm text-green-800 font-bold">Correct</div>
               </div>
             </div>
@@ -193,7 +211,7 @@ export function SkillsJobsSort(): React.JSX.Element {
                   <span className="text-2xl">{r.skill.emoji}</span>
                   <span className="font-bold text-gray-800 flex-1">{r.skill.name}</span>
                   <span className="text-xl">{placed.emoji}</span>
-                  <span className="font-semibold text-sm" style={{ color: r.correct ? "#16a34a" : "#dc2626" }}>
+                  <span className="font-semibold text-sm" style={{ color: r.correct ? "#15803d" : "#b91c1c" }}>
                     {r.correct ? `✅ +${POINTS_PER_CORRECT}` : `❌ → ${correct.title}`}
                   </span>
                 </div>
@@ -204,13 +222,13 @@ export function SkillsJobsSort(): React.JSX.Element {
           <div className="flex gap-3 justify-center pb-4">
             <button
               onClick={startGame}
-              className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform"
+              className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform"
             >
               Try Again 🔄
             </button>
             <Link
               to="/occupational-wellbeing"
-              className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block"
+              className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block"
             >
               ← Back
             </Link>
@@ -226,7 +244,7 @@ export function SkillsJobsSort(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm flex-shrink-0">
-        <Link to="/occupational-wellbeing" className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to="/occupational-wellbeing" className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="text-white font-black text-lg">🔧 Skills & Jobs</span>
         <span className="text-yellow-300 font-black text-lg">⭐ {score}</span>
       </div>
@@ -237,7 +255,7 @@ export function SkillsJobsSort(): React.JSX.Element {
       </div>
       <div className="flex justify-between items-center px-6 py-1 flex-shrink-0">
         <span className="font-black text-base" style={{ color: timeLeft <= 10 ? "#fca5a5" : "white" }}>
-          ⏱️ {timeLeft}s
+          ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
         </span>
         <span className="text-white/70 text-sm font-semibold">
           {currentIdx + 1} / {SKILLS.length}
@@ -261,7 +279,7 @@ export function SkillsJobsSort(): React.JSX.Element {
 
         {/* LEFT — skill card */}
         <div className="flex flex-col items-center justify-center gap-6" style={{ width: "25%", flexShrink: 0 }}>
-          <p className="text-white/70 text-xs font-bold uppercase tracking-widest text-center">Drag this →</p>
+          <p className="text-white/70 text-xs font-bold uppercase tracking-widest text-center">Drag this, or tap a job →</p>
 
           {currentSkill && (
             <div
@@ -304,6 +322,10 @@ export function SkillsJobsSort(): React.JSX.Element {
             return (
               <div
                 key={career.id}
+                {...pressable(() => currentSkill && handleDrop(career.id, currentSkill), {
+                  label: currentSkill ? `${career.title}: give ${currentSkill.name} to this job` : career.title,
+                  disabled: !currentSkill || !!feedback,
+                })}
                 onDragOver={e => { e.preventDefault(); setDragOver(career.id); }}
                 onDragLeave={() => setDragOver(null)}
                 onDrop={e => {

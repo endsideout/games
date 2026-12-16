@@ -4,6 +4,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "study-habits-game";
 const GAME_TIME_SECONDS = 90;
@@ -66,7 +70,11 @@ export function StudyHabitsGame(): React.JSX.Element {
   const [connections, setConnections] = useState<Record<number, "good" | "bad">>({});
   const [submitted,   setSubmitted]   = useState(false);
   const [timeLeft,    setTimeLeft]    = useState(GAME_TIME_SECONDS);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [dragFrom,    setDragFrom]    = useState<number | null>(null);
+  // Click / keyboard alternative to drawing a line: choose a habit, then Good or Bad
+  const [picked,      setPicked]      = useState<number | null>(null);
   const [mousePos,    setMousePos]    = useState<Pt | null>(null);
   const [hintOn,      setHintOn]      = useState(false);
   const [hoveredRight, setHoveredRight] = useState<"good" | "bad" | null>(null);
@@ -98,15 +106,16 @@ export function StudyHabitsGame(): React.JSX.Element {
     setSubmitted(true);
     setPhase("finished");
     const correct = Object.entries(conns).filter(([i, v]) => habitsRef.current[+i]?.category === v).length;
+    announce(`Answers checked! ${correct} of ${habitsRef.current.length} habits are linked correctly.`);
     trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score: correct, timeRemaining: timeUsed });
   }, [trackEvent]);
 
   // timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     timerRef.current = setInterval(() => setTimeLeft(t => { if (t <= 1) { clearInterval(timerRef.current!); return 0; } return t - 1; }), 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   useEffect(() => {
     if (phase === "playing" && timeLeft === 0) endGame(connectionsRef.current, 0);
@@ -183,14 +192,26 @@ export function StudyHabitsGame(): React.JSX.Element {
     let target: "good" | "bad" | null = null;
     if (gr && e.clientX >= gr.left && e.clientX <= gr.right && e.clientY >= gr.top && e.clientY <= gr.bottom) target = "good";
     if (br && e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom) target = "bad";
-    if (target !== null) {
-      const newConns = { ...connectionsRef.current, [dragFrom]: target };
-      setConnections(newConns); connectionsRef.current = newConns;
-      forceRedraw(n => n + 1);
-      if (Object.keys(newConns).length === 6) setTimeout(() => endGame(newConns, timeLeft), 400);
-    }
+    if (target !== null) connect(dragFrom, target);
     setDragFrom(null); setHoveredRight(null);
   };
+
+  function connect(from: number, target: "good" | "bad") {
+    const newConns = { ...connectionsRef.current, [from]: target };
+    setConnections(newConns); connectionsRef.current = newConns;
+    setPicked(null);
+    forceRedraw(n => n + 1);
+    const count = Object.keys(newConns).length;
+    announce(`${habits[from]?.name} linked to ${target === "good" ? "Good Habit" : "Bad Habit"}. ${count} of 6 linked.`);
+    if (count === 6) setTimeout(() => endGame(newConns, timeLeft), 400);
+  }
+
+  function pickHabit(i: number) {
+    resetHintTimer();
+    if (picked === i) { setPicked(null); announce("Choice cleared."); return; }
+    setPicked(i);
+    announce(`${habits[i]?.name} chosen. Now choose Good Habit or Bad Habit.`);
+  }
 
   /* ── arrow path helper ── */
   function curvePath(x1: number, y1: number, x2: number, y2: number) {
@@ -240,11 +261,11 @@ export function StudyHabitsGame(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-indigo-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-6xl mb-3">📚</div>
+        <div className="text-6xl mb-3" aria-hidden="true">📚</div>
         <h1 className="text-4xl font-black text-indigo-800 mb-2">Study Habits Sort</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
-          Match each habit to <span className="font-bold text-green-600">Good Habit</span> or{" "}
-          <span className="font-bold text-red-600">Bad Habit</span> by drawing a line!
+          Match each habit to <span className="font-bold text-green-700">Good Habit</span> or{" "}
+          <span className="font-bold text-red-700">Bad Habit</span> by drawing a line!
         </p>
         <div className="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 mb-6 text-left text-sm text-indigo-800 space-y-1">
           <p className="font-black mb-1">How to play:</p>
@@ -252,11 +273,11 @@ export function StudyHabitsGame(): React.JSX.Element {
           <p>🤏 Click &amp; drag from a habit to Good or Bad</p>
           <p>✅ Match all 6 before time runs out!</p>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Let's Study! 📖
         </button>
         <div className="mt-4">
-          <Link to={backTo} className="text-indigo-400 hover:text-indigo-600 font-semibold text-sm">← Back</Link>
+          <Link to={backTo} className="inline-block py-1 text-indigo-400 hover:text-indigo-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -274,12 +295,12 @@ export function StudyHabitsGame(): React.JSX.Element {
             <div className="inline-block bg-indigo-100 border-2 border-indigo-300 rounded-xl px-6 py-2 mb-4">
               <span className="text-indigo-800 font-bold text-xl">Score: {score} / {habits.length}</span>
             </div>
-            <p className="text-gray-500 mb-6">
+            <p className="text-gray-600 mb-6">
               {pct === 100 ? "Perfect match! You're a study pro!" : pct >= 70 ? "Great job! Keep practising!" : "Keep learning — you'll get it!"}
             </p>
             <div className="flex gap-3 justify-center flex-wrap">
-              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-lg font-black rounded-full shadow-lg hover:scale-105 transition-transform">Play Again 🔄</button>
-              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
+              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-lg font-black rounded-full shadow-lg hover:scale-105 transition-transform">Play Again 🔄</button>
+              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform inline-block">← Back</Link>
             </div>
           </div>
           <div className="bg-white/90 rounded-3xl border-4 border-indigo-200 p-6 shadow-xl">
@@ -313,11 +334,11 @@ export function StudyHabitsGame(): React.JSX.Element {
     <div className="min-h-screen flex flex-col" style={bgStyle}>
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/10 backdrop-blur-sm flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <div className="flex items-center gap-4">
           <div className="bg-indigo-900/60 border border-indigo-400 rounded-xl px-4 py-1.5 font-bold text-white text-sm">✅ {score} / {habits.length}</div>
           <div className="font-black text-2xl px-5 py-1.5 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
-            {mins}:{secs.toString().padStart(2, "0")}
+            {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10, `${mins}:${secs.toString().padStart(2, "0")}`)}
           </div>
         </div>
         <div className="text-white/70 text-sm font-semibold">{connectedCount} / 6 matched</div>
@@ -326,7 +347,7 @@ export function StudyHabitsGame(): React.JSX.Element {
       {/* Hint text */}
       <div className="text-center py-2 flex-shrink-0 h-8">
         {hintOn && !dragFrom && (
-          <p className="text-white/60 text-xs animate-pulse">💡 Drag a line from a habit card on the left → to Good or Bad on the right</p>
+          <p className="text-white/80 text-xs animate-pulse">💡 Drag a line from a habit card to Good Habit or Bad Habit, or tap a habit and then tap Good Habit or Bad Habit</p>
         )}
         {dragFrom !== null && (
           <p className="text-yellow-300 text-xs font-bold animate-pulse">Release over Good Habit or Bad Habit →</p>
@@ -343,7 +364,7 @@ export function StudyHabitsGame(): React.JSX.Element {
         onMouseUp={onMouseUp}
       >
         {/* SVG overlay */}
-        <svg className="absolute inset-0 pointer-events-none" style={{ width: "100%", height: "100%", overflow: "visible", zIndex: 30 }}>
+        <svg aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ width: "100%", height: "100%", overflow: "visible", zIndex: 30 }}>
           <defs>
             <style>{`@keyframes dashAnim { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }`}</style>
             <marker id="ah-dark"  markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#1e1b4b" /></marker>
@@ -400,13 +421,18 @@ export function StudyHabitsGame(): React.JSX.Element {
                 key={i}
                 ref={el => { leftRefs.current[i] = el; }}
                 onMouseDown={e => { e.preventDefault(); if (!submitted && !isConnected) { setDragFrom(i); resetHintTimer(); } }}
+                {...pressable(() => pickHabit(i), {
+                  label: `${h.name}${isConnected ? `, linked to ${connectedTo === "good" ? "Good Habit" : "Bad Habit"}` : ""}`,
+                  pressed: picked === i,
+                  disabled: submitted || isConnected,
+                })}
                 className="flex-1 flex items-center gap-4 rounded-2xl select-none transition-all duration-150 relative"
                 style={{
                   padding: "0 20px",
-                  background: isDraggingThis
+                  background: isDraggingThis || picked === i
                     ? "rgba(253,224,71,0.97)"
                     : "rgba(255,255,255,0.9)",
-                  border: isDraggingThis
+                  border: isDraggingThis || picked === i
                     ? "3px solid #ca8a04"
                     : isConnected
                     ? `3px solid ${connectedTo === "good" ? "#22c55e" : "#ef4444"}`
@@ -419,7 +445,7 @@ export function StudyHabitsGame(): React.JSX.Element {
               >
                 {isConnected && (
                   <span className="absolute top-2 right-2 text-base">
-                    {connectedTo === "good" ? "🟢" : "🔴"}
+                    {connectedTo === "good" ? "🟢 Good" : "🔴 Bad"}
                   </span>
                 )}
                 <span className="text-4xl flex-shrink-0">{h.emoji}</span>
@@ -437,6 +463,10 @@ export function StudyHabitsGame(): React.JSX.Element {
           {/* Good Habit */}
           <div
             ref={goodRef}
+            {...pressable(() => picked !== null && connect(picked, "good"), {
+              label: picked !== null ? `Good Habit: link ${habits[picked]?.name} here` : "Good Habit. Choose a habit first",
+              disabled: picked === null || submitted,
+            })}
             className="rounded-3xl flex flex-col items-center justify-center transition-all duration-150"
             style={{
               padding: "36px 24px",
@@ -452,9 +482,9 @@ export function StudyHabitsGame(): React.JSX.Element {
               transform: hoveredRight === "good" ? "scale(1.04)" : "scale(1)",
             }}
           >
-            <div className="text-6xl mb-3">🌟</div>
+            <div className="text-6xl mb-3" aria-hidden="true">🌟</div>
             <div className="font-black text-2xl text-green-800">Good Habit</div>
-            <div className="text-sm text-green-600 mt-1">Helps you learn better</div>
+            <div className="text-sm text-green-700 mt-1">Helps you learn better</div>
             <div className="mt-3 bg-green-100 text-green-700 font-bold text-sm rounded-full px-4 py-1">
               {Object.values(connections).filter(v => v === "good").length} matched
             </div>
@@ -463,6 +493,10 @@ export function StudyHabitsGame(): React.JSX.Element {
           {/* Bad Habit */}
           <div
             ref={badRef}
+            {...pressable(() => picked !== null && connect(picked, "bad"), {
+              label: picked !== null ? `Bad Habit: link ${habits[picked]?.name} here` : "Bad Habit. Choose a habit first",
+              disabled: picked === null || submitted,
+            })}
             className="rounded-3xl flex flex-col items-center justify-center transition-all duration-150"
             style={{
               padding: "36px 24px",
@@ -478,9 +512,9 @@ export function StudyHabitsGame(): React.JSX.Element {
               transform: hoveredRight === "bad" ? "scale(1.04)" : "scale(1)",
             }}
           >
-            <div className="text-6xl mb-3">🚫</div>
+            <div className="text-6xl mb-3" aria-hidden="true">🚫</div>
             <div className="font-black text-2xl text-red-800">Bad Habit</div>
-            <div className="text-sm text-red-600 mt-1">Hurts your learning</div>
+            <div className="text-sm text-red-700 mt-1">Hurts your learning</div>
             <div className="mt-3 bg-red-100 text-red-700 font-bold text-sm rounded-full px-4 py-1">
               {Object.values(connections).filter(v => v === "bad").length} matched
             </div>
@@ -491,7 +525,7 @@ export function StudyHabitsGame(): React.JSX.Element {
       {/* Submit button */}
       {connectedCount === 6 && !submitted && (
         <div className="text-center py-3 flex-shrink-0">
-          <button onClick={() => endGame(connections, timeLeft)} className="px-12 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform">
+          <button onClick={() => endGame(connections, timeLeft)} className="px-12 py-4 bg-gradient-to-r from-yellow-700 to-orange-700 text-white text-xl font-black rounded-full shadow-xl hover:scale-105 transition-transform">
             Check Answers! ✅
           </button>
         </div>

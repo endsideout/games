@@ -5,6 +5,7 @@ import { GameUserProvider } from "./context/GameUserContext";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { EnvironmentBanner, RequirePlayerProfile, GradeModeWrapper, CopyrightFooter } from "./components";
+import { SkipLink, MainContent, RouteTitle, FocusRescue } from "./components/A11yLayout";
 
 const MascotWidget = lazy(() =>
   import("./components/Mascot/MascotWidget").then(m => ({ default: m.MascotWidget }))
@@ -14,6 +15,7 @@ import {
   PlayerInfoForm,
   VPATReport,
   ContentRegistry,
+  AllGames,
   ThreeDWellness,
   ThreeDWellnessSet1,
   KnowYourHealth,
@@ -72,16 +74,21 @@ export default function App(): React.JSX.Element {
     <Router>
       <AuthProvider>
         <GameUserProvider>
+          <SkipLink />
+          <RouteTitle />
           <EnvironmentBanner />
           <Suspense fallback={null}>
             <MascotWidget />
           </Suspense>
+          <MainContent>
+          <FocusRescue />
           <RequirePlayerProfile>
           <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/player-info" element={<PlayerInfoForm />} />
         <Route path="/accessibility" element={<VPATReport />} />
         <Route path="/game-content" element={<ContentRegistry />} />
+        <Route path="/all-games" element={<AllGames />} />
         <Route path="/3d-wellness" element={<ThreeDWellness />} />
         <Route path="/3d-wellness/set-1" element={<ThreeDWellnessSet1 />} />
         <Route path="/know-your-health" element={<KnowYourHealth />} />
@@ -166,6 +173,7 @@ export default function App(): React.JSX.Element {
         />
       </Routes>
           </RequirePlayerProfile>
+          </MainContent>
           <CopyrightFooter />
       </GameUserProvider>
       </AuthProvider>

@@ -3,28 +3,20 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
+import { speak, stopVoice } from "../../../../lib/audio";
 import { gradeToMode } from "../../../../utils/gradeMode";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID       = "sometimes-anytime-food";
 const GAME_DURATION = 60; // seconds
 const POINTS_CORRECT = 10;
 
-// ── Voice synthesis ───────────────────────────────────────────────────────────
-function speak(text: string) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.85; u.pitch = 1.10; u.volume = 1;
-    window.speechSynthesis.speak(u);
-  } catch (_) {}
-}
-
 // ── Benefit SVGs (anytime foods) ─────────────────────────────────────────────
 
 function GradesPaperSVG() {
   return (
-    <svg viewBox="0 0 110 130" width="110" height="130">
+    <svg viewBox="0 0 110 130" width="110" height="130" aria-hidden="true">
       <g transform="rotate(-10 55 65)">
         <rect x="12" y="8" width="78" height="104" rx="5" fill="#f9f5c0" stroke="#ccc" strokeWidth="1.5" />
         <text x="68" y="40" textAnchor="middle" fill="#cc0000" fontSize="28" fontWeight="bold" fontFamily="Georgia, serif">A+</text>
@@ -40,7 +32,7 @@ function GradesPaperSVG() {
 
 function BooksSVG() {
   return (
-    <svg viewBox="0 0 150 120" width="140" height="112">
+    <svg viewBox="0 0 150 120" width="140" height="112" aria-hidden="true">
       <rect x="4"  y="92" width="60" height="12" rx="3" fill="#aed6f1" stroke="#1a252f" strokeWidth="1.8" transform="rotate(-6 34 98)" />
       <rect x="68" y="93" width="52" height="10" rx="3" fill="#e8e8d8" stroke="#1a252f" strokeWidth="1.8" transform="rotate(-6 94 98)" />
       <line x1="72" y1="95" x2="116" y2="93" stroke="#999" strokeWidth="0.8" transform="rotate(-6 94 94)" />
@@ -55,7 +47,7 @@ function BooksSVG() {
 
 function ImmunitySVG() {
   return (
-    <svg viewBox="0 0 120 120" width="110" height="110">
+    <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true">
       <path d="M60 8 L100 24 L100 60 Q100 90 60 110 Q20 90 20 60 L20 24 Z"
         fill="#d5f5e3" stroke="#27ae60" strokeWidth="3" />
       <polyline points="40,62 55,77 82,45" fill="none" stroke="#27ae60" strokeWidth="5"
@@ -70,7 +62,7 @@ function ImmunitySVG() {
 
 function ToothSVG() {
   return (
-    <svg viewBox="0 0 100 130" width="90" height="117">
+    <svg viewBox="0 0 100 130" width="90" height="117" aria-hidden="true">
       <path d="M20 42 Q14 22 28 14 Q38 8 50 18 Q62 8 72 14 Q86 22 80 42 Q77 68 70 84 Q65 98 58 98 Q53 97 51 87 Q50 82 49 87 Q47 97 42 98 Q35 98 30 84 Q23 68 20 42Z"
         fill="white" stroke="#d1d5db" strokeWidth="2.5" />
       <ellipse cx="48" cy="60" rx="10" ry="8" fill="#fca5a5" opacity="0.7" />
@@ -83,7 +75,7 @@ function ToothSVG() {
 
 function BadHeartSVG() {
   return (
-    <svg viewBox="0 0 120 110" width="110" height="100">
+    <svg viewBox="0 0 120 110" width="110" height="100" aria-hidden="true">
       <path d="M60 92 C22 68 10 44 10 34 C10 19 22 9 35 9 C45 9 55 15 60 23 C65 15 75 9 85 9 C98 9 110 19 110 34 C110 44 98 68 60 92 Z"
         fill="#fca5a5" stroke="#ef4444" strokeWidth="2.5" />
       <text x="60" y="58" textAnchor="middle" fontSize="26">😢</text>
@@ -93,7 +85,7 @@ function BadHeartSVG() {
 
 function SugarSpikeSVG() {
   return (
-    <svg viewBox="0 0 120 120" width="110" height="110">
+    <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true">
       {/* Warning triangle */}
       <polygon points="60,10 110,100 10,100" fill="#fef3c7" stroke="#f59e0b" strokeWidth="3" strokeLinejoin="round" />
       <text x="60" y="78" textAnchor="middle" fontSize="42" fill="#d97706">!</text>
@@ -274,6 +266,8 @@ export function SometimesAnytimeGame(): React.JSX.Element {
   const [placedSometimes, setPlacedSometimes] = useState<PlacedEntry[]>([]);
   const [placedAnytime,   setPlacedAnytime]   = useState<PlacedEntry[]>([]);
   const [timeLeft,        setTimeLeft]        = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [score,           setScore]           = useState(0);
 
   const sessionIdRef = useRef("");
@@ -286,9 +280,12 @@ export function SometimesAnytimeGame(): React.JSX.Element {
   useEffect(() => { resultsRef.current = results; }, [results]);
   useEffect(() => { scoreRef.current   = score;   }, [score]);
 
+  // Stop any narration when leaving the game
+  useEffect(() => stopVoice, []);
+
   // Countdown timer
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -301,7 +298,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   // Auto-start from grade on mount
   const hasAutoStarted = React.useRef(false);
@@ -329,7 +326,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
     setPhase("playing");
     sessionIdRef.current = `${GAME_ID}-${Date.now().toString(36)}`;
     trackEvent({ gameId: GAME_ID, event: "game_started", sessionId: sessionIdRef.current, score: 0 });
-    speak("Drag each food to the green side if it is an anytime food, or to the red side if it is a sometimes food!");
+    speak("Drag each food to the Anytime side if you can eat it every day, or to the Sometimes side if it is a treat. You can also use the Sometimes and Anytime buttons.");
   }
 
   function handleDrop(zone: "sometimes" | "anytime") {
@@ -373,12 +370,12 @@ export function SometimesAnytimeGame(): React.JSX.Element {
       <div className="min-h-screen flex flex-col items-center justify-center py-10 px-4" style={bg}>
         <div className="bg-white/90 rounded-3xl shadow-2xl border-4 border-green-300 p-10 max-w-lg w-full text-center mb-8">
           <Logo size="md" className="mx-auto mb-4" />
-          <div className="text-5xl mb-3">🍎🍪</div>
+          <div className="text-5xl mb-3" aria-hidden="true">🍎🍪</div>
           <h1 className="text-3xl font-black text-gray-800 mb-2">Sometimes or Anytime?</h1>
-          <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-            Drag each food to the right group —{" "}
-            <strong className="text-orange-500">Sometimes</strong> foods are treats,{" "}
-            <strong className="text-green-600">Anytime</strong> foods are always good for you!
+          <p className="text-gray-600 text-sm mb-6 leading-relaxed">
+            Drag or tap each food into the right group —{" "}
+            <strong className="text-orange-700">Sometimes</strong> foods are treats,{" "}
+            <strong className="text-green-700">Anytime</strong> foods are always good for you!
           </p>
           <p className="text-gray-700 font-black text-base mb-4">Choose your level:</p>
           <div className="flex flex-col gap-4">
@@ -399,7 +396,7 @@ export function SometimesAnytimeGame(): React.JSX.Element {
             </button>
           </div>
         </div>
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
           {backLabel}
         </Link>
       </div>
@@ -420,15 +417,15 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           <h2 className="text-3xl font-black text-gray-800 mb-1">{msg}</h2>
           <div className="flex justify-center gap-4 mb-5">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-yellow-600">{score}</div>
+              <div className="text-2xl font-black text-yellow-800">{score}</div>
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correctCount} / {total}</div>
+              <div className="text-2xl font-black text-green-700">{correctCount} / {total}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -439,24 +436,24 @@ export function SometimesAnytimeGame(): React.JSX.Element {
                 <span className="text-3xl">{r.food.emoji}</span>
                 <div className="flex-1">
                   <p className="font-black text-gray-800 text-sm">{r.food.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-600">
                     {r.correct
                       ? `✅ Correct — ${r.food.category === "sometimes" ? "Sometimes" : "Anytime"} food`
                       : `❌ It's a ${r.food.category === "sometimes" ? "Sometimes" : "Anytime"} food`}
                   </p>
-                  {r.food.benefit    && <p className="text-xs text-green-600 font-semibold mt-0.5">✨ {r.food.benefit.text}</p>}
-                  {r.food.nonBenefit && <p className="text-xs text-orange-600 font-semibold mt-0.5">⚠️ {r.food.nonBenefit.text}</p>}
+                  {r.food.benefit    && <p className="text-xs text-green-700 font-semibold mt-0.5">✨ {r.food.benefit.text}</p>}
+                  {r.food.nonBenefit && <p className="text-xs text-orange-700 font-semibold mt-0.5">⚠️ {r.food.nonBenefit.text}</p>}
                 </div>
               </div>
             ))}
           </div>
           <div className="flex gap-3 justify-center">
             <button onClick={() => startGame(mode)}
-              className="px-6 py-3 bg-gradient-to-r from-green-500 to-teal-500 text-white font-black rounded-full shadow hover:scale-105 transition-transform text-sm">
+              className="px-6 py-3 bg-gradient-to-r from-green-700 to-teal-700 text-white font-black rounded-full shadow hover:scale-105 transition-transform text-sm">
               Play Again 🔄
             </button>
             <button onClick={() => setPhase("mode-select")}
-              className="px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-black rounded-full shadow hover:scale-105 transition-transform text-sm">
+              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black rounded-full shadow hover:scale-105 transition-transform text-sm">
               Change Level
             </button>
           </div>
@@ -471,10 +468,11 @@ export function SometimesAnytimeGame(): React.JSX.Element {
 
   return (
     <div className="min-h-screen flex flex-col" style={bg}>
+      <h1 className="sr-only">Sometimes or Anytime?</h1>
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-white/60 backdrop-blur-sm border-b border-white/40 flex-shrink-0">
-        <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">← Exit</Link>
         <span className="font-black text-gray-700">🍎 Sometimes or Anytime?</span>
         <div className="flex items-center gap-4">
           {/* Score */}
@@ -489,8 +487,8 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               borderColor: timeLeft <= 10 ? "#ef4444" : "#22c55e",
             }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timeLeft <= 10 ? "#ef4444" : "#16a34a" }}>
-              {timeLeft}s
+            <span className="font-black text-sm" style={{ color: timeLeft <= 10 ? "#b91c1c" : "#15803d" }}>
+              {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
             </span>
           </div>
         </div>
@@ -524,16 +522,16 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           }}
         >
           <div className="text-center mb-3 flex-shrink-0">
-            <div className="text-4xl">🎉</div>
-            <p className="text-xl font-black text-orange-600">Sometimes</p>
-            <p className="text-xs text-orange-500 font-semibold">Treat foods</p>
+            <div className="text-4xl" aria-hidden="true">🎉</div>
+            <p className="text-xl font-black text-orange-700">Sometimes</p>
+            <p className="text-xs text-orange-800 font-semibold">Treat foods</p>
           </div>
           <div className="flex-1 flex flex-wrap gap-3 content-start justify-center overflow-y-auto">
             {placedSometimes.map((entry, i) => <PlacedCard key={i} entry={entry} dim={dim} />)}
           </div>
           {placedSometimes.length === 0 && !flash && (
             <div className="flex-1 flex items-center justify-center">
-              <div className="text-4xl text-orange-300">←</div>
+              <div className="text-4xl text-orange-700">←</div>
             </div>
           )}
           {/* Flash overlay */}
@@ -558,18 +556,18 @@ export function SometimesAnytimeGame(): React.JSX.Element {
               >
                 <div style={{ fontSize: 100, lineHeight: 1 }}>{current.emoji}</div>
                 <p className="font-black text-gray-800 text-2xl mt-4">{current.name}</p>
-                <p className="text-gray-400 text-xs mt-2 font-semibold">Drag to Sometimes or Anytime →</p>
+                <p className="text-gray-600 text-xs mt-2 font-semibold">Drag, or tap Sometimes or Anytime</p>
               </div>
 
               <div className="flex gap-3">
                 <button onClick={() => handleDrop("sometimes")}
                   className="px-4 py-2 rounded-full text-white font-bold text-sm shadow hover:scale-105 transition-transform"
-                  style={{ background: "#f97316" }}>
+                  style={{ background: "#c2410c" }}>
                   ← Sometimes
                 </button>
                 <button onClick={() => handleDrop("anytime")}
                   className="px-4 py-2 rounded-full text-white font-bold text-sm shadow hover:scale-105 transition-transform"
-                  style={{ background: "#22c55e" }}>
+                  style={{ background: "#15803d" }}>
                   Anytime →
                 </button>
               </div>
@@ -607,16 +605,16 @@ export function SometimesAnytimeGame(): React.JSX.Element {
           }}
         >
           <div className="text-center mb-3 flex-shrink-0">
-            <div className="text-4xl">✅</div>
-            <p className="text-xl font-black text-green-600">Anytime</p>
-            <p className="text-xs text-green-500 font-semibold">Healthy foods</p>
+            <div className="text-4xl" aria-hidden="true">✅</div>
+            <p className="text-xl font-black text-green-700">Anytime</p>
+            <p className="text-xs text-green-800 font-semibold">Healthy foods</p>
           </div>
           <div className="flex-1 flex flex-wrap gap-3 content-start justify-center overflow-y-auto">
             {placedAnytime.map((entry, i) => <PlacedCard key={i} entry={entry} dim={dim} />)}
           </div>
           {placedAnytime.length === 0 && !flash && (
             <div className="flex-1 flex items-center justify-center">
-              <div className="text-4xl text-green-300">→</div>
+              <div className="text-4xl text-green-700">→</div>
             </div>
           )}
           {/* Flash overlay */}

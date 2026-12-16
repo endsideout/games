@@ -3,69 +3,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
+import { speak, speakSequence, stopVoice, playCorrect, playWrong } from "../../../../lib/audio";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID        = "brain-health-game";
 const GAME_DURATION  = 90;
 const POINTS_CORRECT = 10;
-
-// ── Voice synthesis ───────────────────────────────────────────────────────────
-// Module-level ref prevents Chrome from GC-ing the utterance mid-speech
-let _utterance: SpeechSynthesisUtterance | null = null;
-
-function speak(text: string, onEnd?: () => void) {
-  if (!("speechSynthesis" in window)) {
-    // No TTS support — fire callback immediately so the game still advances
-    setTimeout(() => onEnd?.(), 100);
-    return;
-  }
-  try {
-    window.speechSynthesis.cancel();
-    _utterance = null;
-    setTimeout(() => {
-      try {
-        const u = new SpeechSynthesisUtterance(text);
-        _utterance  = u;     // keep-alive: prevents Chrome GC bug
-        u.rate      = 0.85;
-        u.pitch     = 1.10;
-        u.volume    = 1.0;
-        u.onend     = () => { if (_utterance === u) _utterance = null; onEnd?.(); };
-        u.onerror   = () => { if (_utterance === u) _utterance = null; onEnd?.(); };
-        window.speechSynthesis.speak(u);
-      } catch (_) { onEnd?.(); }
-    }, 100);
-  } catch (_) { onEnd?.(); }
-}
-
-// ── Sound effects ─────────────────────────────────────────────────────────────
-function playCorrect() {
-  try {
-    const ctx = new AudioContext();
-    [[523, 0], [659, 0.15], [784, 0.3]].forEach(([freq, delay]) => {
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = "sine"; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.3, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.3);
-      osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + 0.35);
-    });
-    setTimeout(() => ctx.close(), 1000);
-  } catch (_) {}
-}
-
-function playWrong() {
-  try {
-    const ctx = new AudioContext();
-    const osc = ctx.createOscillator(); const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(300, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.4);
-    gain.gain.setValueAtTime(0.25, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-    osc.start(); osc.stop(ctx.currentTime + 0.4);
-    setTimeout(() => ctx.close(), 700);
-  } catch (_) {}
-}
 
 // ── Flame-man character — matches PDF design ──────────────────────────────────
 // Teal/cyan suit, flame hair, confident hero pose, concentric ring aura
@@ -93,6 +38,8 @@ function FlameManCharacter({
 
   return (
     <svg
+      role="img"
+      aria-label={`Flame-man, flame level ${flameLevel}`}
       viewBox="0 0 225 330"
       width="100%"
       height="100%"
@@ -256,7 +203,7 @@ function FlameManCharacter({
 // ── Scenario illustration SVGs ────────────────────────────────────────────────
 function FriendsTalkingSVG() {
   return (
-    <svg width="130" height="100" viewBox="0 0 130 100" fill="none">
+    <svg width="130" height="100" viewBox="0 0 130 100" fill="none" aria-hidden="true">
       {/* Left figure */}
       <circle cx="30" cy="22" r="14" fill="#6ee7b7" stroke="#059669" strokeWidth="2"/>
       <circle cx="25" cy="19" r="2" fill="#065f46"/>
@@ -291,7 +238,7 @@ function FriendsTalkingSVG() {
 
 function AloneSadSVG() {
   return (
-    <svg width="130" height="100" viewBox="0 0 130 100" fill="none">
+    <svg width="130" height="100" viewBox="0 0 130 100" fill="none" aria-hidden="true">
       {/* Single figure, centred */}
       <circle cx="65" cy="24" r="16" fill="#c4b5fd" stroke="#7c3aed" strokeWidth="2"/>
       {/* Sad eyes */}
@@ -387,6 +334,8 @@ export function BrainHealthGame(): React.JSX.Element {
   const [answers,    setAnswers]    = useState<Answer[]>([]);
   const [score,      setScore]      = useState(0);
   const [timeLeft,   setTimeLeft]   = useState(GAME_DURATION);
+  useLowTimeWarning(timeLeft, 15);
+  const { noTimeLimit } = useA11yPrefs();
   const [picked,     setPicked]     = useState<"left" | "right" | null>(null);
   const [flameLevel, setFlameLevel] = useState(0);
   const [showLevelUp, setShowLevelUp] = useState(false);
@@ -404,12 +353,13 @@ export function BrainHealthGame(): React.JSX.Element {
 
   // ── Timer ──
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     const id = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
           clearInterval(id);
-          try { window.speechSynthesis?.cancel(); } catch (_) {}
+          phaseRef.current = "result"; // set first so the interrupted feedback's advance() bails
+          stopVoice();
           trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score: scoreRef.current });
           setPhase("result");
           return 0;
@@ -418,22 +368,20 @@ export function BrainHealthGame(): React.JSX.Element {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, noTimeLimit]);
 
   // ── Speak each new scenario ──
   useEffect(() => {
     if (phase !== "playing") return;
     const t = setTimeout(() => {
       const s = SCENARIOS[idx];
-      speak(s.situation, () => setTimeout(() => speak(s.question), 1000));
+      speakSequence([s.situation, s.question], 1000);
     }, 450);
     return () => clearTimeout(t);
   }, [idx, phase]);
 
   // ── Cleanup voice on unmount ──
-  useEffect(() => {
-    return () => { try { window.speechSynthesis?.cancel(); } catch (_) {} };
-  }, []);
+  useEffect(() => stopVoice, []);
 
   function startGame() {
     setIdx(0); setAnswers([]); setScore(0);
@@ -448,6 +396,7 @@ export function BrainHealthGame(): React.JSX.Element {
 
   function handlePick(side: "left" | "right") {
     if (picked || phase !== "playing") return;
+    stopVoice(); // stop reading the scenario once the player answers
     const scenario   = SCENARIOS[idx];
     const correct    = side === scenario.answer;
     const currentIdx = idx;
@@ -494,6 +443,8 @@ export function BrainHealthGame(): React.JSX.Element {
 
   const bg         = { background: "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 40%, #7c3aed 100%)" };
   const timerColor = timeLeft <= 15 ? "#ef4444" : timeLeft <= 30 ? "#f59e0b" : "#4ade80";
+  // Light tints of the same colours so the countdown stays readable on the dark header (WCAG 1.4.3)
+  const timerTextColor = timeLeft <= 15 ? "#fca5a5" : timeLeft <= 30 ? "#fcd34d" : "#86efac";
 
   /* ─── START ─────────────────────────────────────────────────────────────── */
   if (phase === "start") return (
@@ -504,7 +455,7 @@ export function BrainHealthGame(): React.JSX.Element {
           <FlameManCharacter state="idle" flameLevel={2} />
         </div>
         <h1 className="text-3xl font-black text-gray-800 mb-2">Help Flame-man! 🦸</h1>
-        <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+        <p className="text-gray-600 text-sm mb-6 leading-relaxed">
           Flame-man needs YOUR help making smart choices for his{" "}
           <strong className="text-blue-600">brain health</strong>!
           Each correct answer lights up his ring — can you fill them all?
@@ -525,7 +476,7 @@ export function BrainHealthGame(): React.JSX.Element {
           Help Flame-man! 🔥
         </button>
         <div className="mt-5">
-          <Link to={backTo} className="text-gray-500 hover:text-gray-700 font-semibold text-sm">
+          <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-700 font-semibold text-sm">
             {backLabel}
           </Link>
         </div>
@@ -564,15 +515,15 @@ export function BrainHealthGame(): React.JSX.Element {
 
           <div className="flex justify-center gap-4 mb-6">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-yellow-600">{score}</div>
+              <div className="text-2xl font-black text-yellow-800">{score}</div>
               <div className="text-xs text-yellow-700 font-bold">Points</div>
             </div>
             <div className="bg-green-50 border-2 border-green-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-green-600">{correct} / {total}</div>
+              <div className="text-2xl font-black text-green-700">{correct} / {total}</div>
               <div className="text-xs text-green-700 font-bold">Correct</div>
             </div>
             <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl px-5 py-3">
-              <div className="text-2xl font-black text-blue-600">{GAME_DURATION - timeLeft}s</div>
+              <div className="text-2xl font-black text-blue-600">{noTimeLimit ? "No limit" : `${GAME_DURATION - timeLeft}s`}</div>
               <div className="text-xs text-blue-700 font-bold">Time used</div>
             </div>
           </div>
@@ -584,8 +535,8 @@ export function BrainHealthGame(): React.JSX.Element {
                 style={{ borderColor: a.correct ? "#22c55e" : "#ef4444" }}>
                 <span className="text-xl mt-0.5">{a.correct ? "✅" : "❌"}</span>
                 <div>
-                  <p className="text-xs text-gray-500 font-bold">{a.scenario.situation}</p>
-                  <p className="text-xs italic mt-1" style={{ color: a.correct ? "#16a34a" : "#dc2626" }}>
+                  <p className="text-xs text-gray-600 font-bold">{a.scenario.situation}</p>
+                  <p className="text-xs italic mt-1" style={{ color: a.correct ? "#15803d" : "#b91c1c" }}>
                     {a.scenario.explanation}
                   </p>
                 </div>
@@ -626,7 +577,7 @@ export function BrainHealthGame(): React.JSX.Element {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 bg-black/20 backdrop-blur-sm border-b border-white/10 flex-shrink-0">
-        <Link to={backTo} className="text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
+        <Link to={backTo} className="inline-block py-1 text-white/70 hover:text-white font-semibold text-sm">← Exit</Link>
         <span className="font-black text-white text-sm">🦸 Help Flame-man!</span>
         <div className="flex items-center gap-3">
           <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-full px-3 py-1 flex items-center gap-1">
@@ -636,7 +587,7 @@ export function BrainHealthGame(): React.JSX.Element {
           <div className="rounded-full px-3 py-1 border-2 flex items-center gap-1"
             style={{ background: "rgba(0,0,0,0.2)", borderColor: timerColor }}>
             <span className="text-sm">⏱️</span>
-            <span className="font-black text-sm" style={{ color: timerColor }}>{timeLeft}s</span>
+            <span className="font-black text-sm" style={{ color: noTimeLimit ? "#ffffff" : timerTextColor }}>{noTimeLimit ? "No limit" : lowTimeText(timeLeft, 15)}</span>
           </div>
         </div>
       </div>
@@ -713,7 +664,7 @@ export function BrainHealthGame(): React.JSX.Element {
               return (
                 <div
                   key={side}
-                  onClick={() => handlePick(side)}
+                  {...pressable(() => handlePick(side), { disabled: !!picked })}
                   className="flex-1 flex flex-col items-center text-center rounded-3xl p-5 transition-all duration-200 select-none"
                   style={{
                     background: cardBg,

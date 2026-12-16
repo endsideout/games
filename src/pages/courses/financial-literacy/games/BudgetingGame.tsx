@@ -4,6 +4,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../lib/a11yPrefs";
+import { announce } from "../../../../lib/announce";
+import { pressable } from "../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../lib/lowTime";
 
 const GAME_ID = "budgeting-game";
 const GAME_TIME_SECONDS = 120;
@@ -55,6 +59,8 @@ export function BudgetingGame(): React.JSX.Element {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_TIME_SECONDS);
+  useLowTimeWarning(timeLeft, 30);
+  const { noTimeLimit } = useA11yPrefs();
   const [needGlow, setNeedGlow] = useState<JarGlow>(null);
   const [wantGlow, setWantGlow] = useState<JarGlow>(null);
   const [animatingOut, setAnimatingOut] = useState(false);
@@ -70,6 +76,7 @@ export function BudgetingGame(): React.JSX.Element {
       if (timerRef.current) clearInterval(timerRef.current);
       setPhase("finished");
       const correct = remaining.filter((i) => i.correct).length;
+      announce(`Game over! You sorted ${correct} items correctly.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_completed",
@@ -82,7 +89,7 @@ export function BudgetingGame(): React.JSX.Element {
   );
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || noTimeLimit) return;
     timerRef.current = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
@@ -94,7 +101,15 @@ export function BudgetingGame(): React.JSX.Element {
       });
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [phase]);
+  }, [phase, noTimeLimit]);
+
+  // Tell screen reader users which item to sort next
+  useEffect(() => {
+    const item = items[currentIndex];
+    if (phase !== "playing" || !item) return;
+    const t = setTimeout(() => announce(`Item ${currentIndex + 1} of ${items.length}: ${item.name}, $${item.value}. Need or want?`), 1200);
+    return () => clearTimeout(t);
+  }, [phase, currentIndex, items]);
 
   function startGame() {
     sessionIdRef.current = generateSessionId();
@@ -126,6 +141,10 @@ export function BudgetingGame(): React.JSX.Element {
     setNeedGlow(null);
     setWantGlow(null);
     setGlow(correct ? "correct" : "incorrect");
+
+    announce(correct
+      ? `Correct! ${item.name} is a ${item.category}.`
+      : `Not quite. ${item.name} is a ${item.category}, not a ${jar}.`);
 
     const newPlaced: PlacedItem = { ...item, placedIn: jar, correct };
     const updatedPlaced = [...placedItems, newPlaced];
@@ -177,7 +196,7 @@ export function BudgetingGame(): React.JSX.Element {
         <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-10 max-w-lg w-full mx-4 text-center">
           <div className="flex items-center justify-center mb-6">
             <Logo size="md" className="mr-4" />
-            <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-600 to-orange-600">
+            <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-700 to-orange-700">
               Budgeting Jars
             </h1>
           </div>
@@ -186,7 +205,7 @@ export function BudgetingGame(): React.JSX.Element {
             <GlassJar label="Wants" color="purple" items={[]} glow={null} small />
           </div>
           <p className="text-lg text-gray-700 mb-4 leading-relaxed">
-            Drag each item into the correct jar —{" "}
+            Drag or tap each item into the correct jar —{" "}
             <strong className="text-blue-700">Needs</strong> or{" "}
             <strong className="text-purple-700">Wants</strong>!
           </p>
@@ -196,12 +215,12 @@ export function BudgetingGame(): React.JSX.Element {
           </div>
           <button
             onClick={startGame}
-            className="px-10 py-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-10 py-4 bg-gradient-to-r from-yellow-700 to-orange-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             🎮 Start Game!
           </button>
           <div className="mt-6">
-            <Link to={backTo} className="text-gray-400 hover:text-gray-600 underline text-sm">
+            <Link to={backTo} className="inline-block py-1 text-gray-600 hover:text-gray-600 underline text-sm">
               ← Back to Financial Literacy
             </Link>
           </div>
@@ -221,14 +240,14 @@ export function BudgetingGame(): React.JSX.Element {
             <div className="text-5xl mb-3">{pct === 100 ? "🏆" : pct >= 70 ? "🌟" : "💪"}</div>
             <h2 className="text-3xl font-bold text-gray-800 mb-1">Game Over!</h2>
             <p className="text-xl text-gray-600 mb-6">
-              You got <span className="font-bold text-green-600">{score}</span> out of{" "}
+              You got <span className="font-bold text-green-700">{score}</span> out of{" "}
               <span className="font-bold">{ALL_ITEMS.length}</span> correct ({pct}%)
             </p>
             <div className="flex justify-center gap-4 flex-wrap">
-              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all">
+              <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-yellow-700 to-orange-700 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all">
                 🔄 Play Again
               </button>
-              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all inline-block">
+              <Link to={backTo} className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold rounded-full shadow-lg hover:scale-105 transition-all inline-block">
                 ← Back
               </Link>
             </div>
@@ -261,7 +280,7 @@ export function BudgetingGame(): React.JSX.Element {
             ✅ {score} / {ALL_ITEMS.length}
           </div>
           <div className={`border-2 rounded-xl px-4 py-1.5 font-bold text-lg ${isLowTime ? "bg-red-100 border-red-400 text-red-700 animate-pulse" : "bg-blue-100 border-blue-400 text-blue-800"}`}>
-            ⏱️ {formatTime(timeLeft)}
+            ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 30, formatTime(timeLeft))}
           </div>
         </div>
       </div>
@@ -269,7 +288,7 @@ export function BudgetingGame(): React.JSX.Element {
       {/* Progress bar */}
       <div className="bg-white/20 h-2 w-full">
         <div
-          className="h-full bg-gradient-to-r from-yellow-400 to-orange-500 transition-all duration-500"
+          className="h-full bg-gradient-to-r from-yellow-700 to-orange-700 transition-all duration-500"
           style={{ width: `${(currentIndex / items.length) * 100}%` }}
         />
       </div>
@@ -283,7 +302,10 @@ export function BudgetingGame(): React.JSX.Element {
           onDragOver={(e) => onDragOver(e, "need")}
           onDragLeave={() => onDragLeave("need")}
           onDrop={(e) => onDrop(e, "need")}
-          onClick={() => !animatingOut && handlePlace("need")}
+          {...pressable(() => handlePlace("need"), {
+            label: currentItem ? `Needs: put ${currentItem.name} in this jar` : "Needs jar",
+            disabled: animatingOut,
+          })}
         >
           <GlassJar label="Needs" color="blue" items={needsPlaced} glow={needGlow} fill />
           <p className="mt-4 text-white/80 text-base font-semibold text-center">Things you must have</p>
@@ -302,8 +324,8 @@ export function BudgetingGame(): React.JSX.Element {
           >
             <div style={{ fontSize: 100, lineHeight: 1.1 }} className="pointer-events-none mb-4">{currentItem?.emoji}</div>
             <div className="text-3xl font-extrabold text-gray-800 pointer-events-none leading-tight">{currentItem?.name}</div>
-            <div className="text-2xl font-bold text-green-600 pointer-events-none mt-1">${currentItem?.value}</div>
-            <div className="text-sm text-gray-400 mt-2 pointer-events-none font-medium">{currentIndex + 1} / {items.length}</div>
+            <div className="text-2xl font-bold text-green-700 pointer-events-none mt-1">${currentItem?.value}</div>
+            <div className="text-sm text-gray-600 mt-2 pointer-events-none font-medium">{currentIndex + 1} / {items.length}</div>
           </div>
           <p className="text-white/70 text-sm font-medium text-center">
             {isDragging ? "Drop it in a jar! 🎯" : "Drag to a jar\nor tap one 👆"}
@@ -316,7 +338,10 @@ export function BudgetingGame(): React.JSX.Element {
           onDragOver={(e) => onDragOver(e, "want")}
           onDragLeave={() => onDragLeave("want")}
           onDrop={(e) => onDrop(e, "want")}
-          onClick={() => !animatingOut && handlePlace("want")}
+          {...pressable(() => handlePlace("want"), {
+            label: currentItem ? `Wants: put ${currentItem.name} in this jar` : "Wants jar",
+            disabled: animatingOut,
+          })}
         >
           <GlassJar label="Wants" color="purple" items={wantsPlaced} glow={wantGlow} fill />
           <p className="mt-4 text-white/80 text-base font-semibold text-center">Nice but not essential</p>
@@ -528,7 +553,7 @@ function ResultJar({ title, color, placedItems }: ResultJarProps) {
       <h3 className={`text-xl font-bold ${header} mb-1 text-center`}>{title}</h3>
       <p className="text-center text-green-700 font-bold text-lg mb-4">Total: ${total}</p>
       {placedItems.length === 0 ? (
-        <p className="text-center text-gray-400 text-sm">No items placed here</p>
+        <p className="text-center text-gray-600 text-sm">No items placed here</p>
       ) : (
         <ul className="space-y-2">
           {placedItems.map((item, i) => (
@@ -545,7 +570,7 @@ function ResultJar({ title, color, placedItems }: ResultJarProps) {
               <span className="font-bold text-green-700">${item.value}</span>
               <span className="text-lg">{item.correct ? "✅" : "❌"}</span>
               {!item.correct && (
-                <span className="text-xs text-gray-500 italic">(is a {item.category})</span>
+                <span className="text-xs text-gray-600 italic">(is a {item.category})</span>
               )}
             </li>
           ))}

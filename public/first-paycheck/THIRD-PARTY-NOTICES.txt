@@ -1,0 +1,89 @@
+THIRD-PARTY NOTICES — First Paycheck (Money Town and On Your Own)
+==================================================================
+
+First Paycheck is © 2026 EndsideOut, Inc. All rights reserved.
+
+It bundles the third-party fonts listed below, each of which remains under its own licence.
+The "all rights reserved" notice on EndsideOut's own code and content does not extend to them.
+
+All fonts are served from fonts/ as unmodified Latin subsets (WOFF2), taken from the
+Fontsource packages of the Google Fonts releases. They are licensed under the
+SIL Open Font License, Version 1.
+
+1. Atkinson Hyperlegible
+------------------------
+   Files: atkinson-hyperlegible-400-italic.woff2, atkinson-hyperlegible-400.woff2, atkinson-hyperlegible-700.woff2
+   Copyright 2020 Braille Institute of America, Inc.
+   SIL Open Font License, Version 1.1
+
+2. Bowlby One
+-------------
+   Files: bowlby-one-400.woff2
+   Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk), with Reserved Font Names "Bowlby" "Bowlby One" and "Bowlby One SC".
+   SIL Open Font License, Version 1.1
+
+3. Bungee
+---------
+   Files: bungee-400.woff2
+   Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+   SIL Open Font License, Version 1.1
+
+4. Figtree
+----------
+   Files: figtree-400.woff2, figtree-500.woff2, figtree-600.woff2, figtree-700.woff2
+   Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+   SIL Open Font License, Version 1.1
+
+5. Fredoka
+----------
+   Files: fredoka-500.woff2, fredoka-600.woff2, fredoka-700.woff2
+   Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+   SIL Open Font License, Version 1.1
+
+6. IBM Plex Mono
+----------------
+   Files: ibm-plex-mono-400.woff2, ibm-plex-mono-500.woff2, ibm-plex-mono-600.woff2, ibm-plex-mono-700.woff2
+   Copyright 2017 IBM Corp. All rights reserved.
+   SIL Open Font License, Version 1.1
+
+7. Inter
+--------
+   Files: inter-400.woff2, inter-500.woff2, inter-600.woff2, inter-700.woff2
+   Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+   SIL Open Font License, Version 1.1
+
+8. Lexend
+---------
+   Files: lexend-400.woff2, lexend-600.woff2
+   Copyright 2019 The Lexend Project Authors (https://github.com/googlefonts/lexend)
+   SIL Open Font License, Version 1.1
+
+9. Lilita One
+-------------
+   Files: lilita-one-400.woff2
+   Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
+   SIL Open Font License, Version 1.1
+
+10. Rubik
+--------
+   Files: rubik-500.woff2, rubik-700.woff2, rubik-900.woff2
+   Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+   SIL Open Font License, Version 1.1
+
+11. Russo One
+------------
+   Files: russo-one-400.woff2
+   Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
+   SIL Open Font License, Version 1.1
+
+12. Sora
+-------
+   Files: sora-600.woff2, sora-700.woff2, sora-800.woff2
+   Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)
+   SIL Open Font License, Version 1.1
+
+13. Space Grotesk
+----------------
+   Files: space-grotesk-500.woff2, space-grotesk-700.woff2
+   Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+   SIL Open Font License, Version 1.1

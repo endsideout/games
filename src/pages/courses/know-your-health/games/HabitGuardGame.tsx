@@ -3,6 +3,11 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../components";
 import { useGameUser } from "../../../../context/GameUserContext";
+import { speak, stopVoice, playNotes } from "../../../../lib/audio";
+import { getA11yPrefs } from "../../../../lib/a11yPrefs";
+import { announce } from "../../../../lib/announce";
+import { generateSessionId } from "../../../../lib/sessionId";
+import { pressable } from "../../../../lib/a11y";
 
 const GAME_ID    = "habit-guard-game";
 const ITEM_SIZE   = 215; // circle diameter (+25% from prev 173×153)
@@ -10,6 +15,9 @@ const MAX_PIMPLES = 5;
 const SPAWN_MS   = 2100;
 const SPEED_MIN  = 68;
 const SPEED_MAX  = 108;
+// "No time limit" setting: items fall at a tenth of the speed and arrive less often (WCAG 2.2.1)
+const SLOW_FACTOR = 10;
+const isSlow = () => getA11yPrefs().noTimeLimit;
 
 // Fixed pimple positions on the face (SVG coords, face center ≈ cx=70,cy=76)
 const PIMPLE_SPOTS = [
@@ -20,32 +28,8 @@ const PIMPLE_SPOTS = [
   { cx: 84, cy: 104 },  // right jaw
 ];
 
-function speak(text: string) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.85; u.pitch = 1.10; u.volume = 1;
-    window.speechSynthesis.speak(u);
-  } catch (_) {}
-}
-
-function playTone(freqs: number[], type: OscillatorType = "sine") {
-  try {
-    const ctx = new AudioContext();
-    freqs.forEach((f, i) => {
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = type; osc.frequency.value = f;
-      const t = ctx.currentTime + i * 0.13;
-      gain.gain.setValueAtTime(0.28, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-      osc.start(t); osc.stop(t + 0.28);
-    });
-  } catch (_) {}
-}
-const playGood = () => playTone([523, 659, 784]);
-const playBad  = () => playTone([220, 170], "sawtooth");
+const playGood = () => playNotes([523, 659, 784]);
+const playBad  = () => playNotes([220, 170], "sawtooth");
 
 // ── Character SVG — white skin, yellow top, pimples ──────────────────────────
 function CharacterSVG({
@@ -59,6 +43,8 @@ function CharacterSVG({
     state === "happy" ? "#22c55e" : state === "hurt" ? "#ef4444" : "transparent";
   return (
     <svg
+      role="img"
+      aria-label={`Your character${pimpleCount ? `, ${pimpleCount} pimple${pimpleCount > 1 ? "s" : ""}` : ", no pimples"}`}
       viewBox="0 0 140 200"
       style={{
         height: "50vh",
@@ -228,6 +214,7 @@ interface FallingItem extends ItemDef {
 export function HabitGuardGame(): React.JSX.Element {
   const location = useLocation();
   const { trackEvent } = useGameUser();
+  const sessionIdRef = useRef("");
   const backTo =
     new URLSearchParams(location.search).get("from") === "set1"
       ? "/know-your-health-set1"
@@ -244,6 +231,10 @@ export function HabitGuardGame(): React.JSX.Element {
   const containerRef    = useRef<HTMLDivElement>(null);
   const itemsRef        = useRef<FallingItem[]>([]);
   const [, forceRender] = useState(0);
+  // Tap / keyboard alternative to dragging: pick up an item, then press the character.
+  // A picked-up item stops falling, like an item being dragged.
+  const pickedRef = useRef<number | null>(null);
+  const focusedIdRef = useRef<number | null>(null); // an item with keyboard focus holds still
   const rafRef          = useRef(0);
   const lastTsRef       = useRef(0);
   const idCtrRef        = useRef(0);
@@ -291,9 +282,15 @@ export function HabitGuardGame(): React.JSX.Element {
     spawnQueueRef.current = [...items].sort(() => Math.random() - 0.5);
     nextSpawnRef.current = 0;
 
-    speak("Habits are falling! Drag good habits to the character to heal pimples. Let bad habits go down and fall away!");
+    sessionIdRef.current = generateSessionId();
+    trackEvent({ gameId: GAME_ID, event: "game_started", sessionId: sessionIdRef.current });
+
+    speak("Habits are falling! Drag good habits to the character, or tap a habit and then tap the character, to heal pimples. Let bad habits go down and fall away!");
     setPhase("playing");
-  }, []);
+  }, [trackEvent]);
+
+  // Stop any narration when leaving the game
+  useEffect(() => stopVoice, []);
 
   // ── RAF game loop ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -329,17 +326,17 @@ export function HabitGuardGame(): React.JSX.Element {
             id: ++idCtrRef.current,
             x: spawnX,
             y: -ITEM_SIZE - 8,
-            speed: SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN),
+            speed: (SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN)) / (isSlow() ? SLOW_FACTOR : 1),
             isDragging: false, dragOffX: 0, dragOffY: 0, removed: false,
           },
         ];
-        nextSpawnRef.current = ts + SPAWN_MS;
+        nextSpawnRef.current = ts + SPAWN_MS * (isSlow() ? 4 : 1);
         speak(def.voice);
       }
 
       // Items just fall — no effect when they reach the bottom or character
       itemsRef.current = itemsRef.current.map(item => {
-        if (item.removed || item.isDragging) return item;
+        if (item.removed || item.isDragging || item.id === pickedRef.current || item.id === focusedIdRef.current) return item;
         const ny = item.y + item.speed * dt;
         // Fell off screen — silently remove, no effect
         if (ny > ch + 10) return { ...item, y: ny, removed: true };
@@ -352,7 +349,7 @@ export function HabitGuardGame(): React.JSX.Element {
       if (allSpawned && allGone) {
         phaseRef.current = "ended";
         setPhase("end");
-        trackEvent({ gameId: GAME_ID, event: "game_completed", score: scoreRef.current });
+        trackEvent({ gameId: GAME_ID, event: "game_completed", sessionId: sessionIdRef.current, score: scoreRef.current });
         speak(pimpleRef.current === 0
           ? "Amazing! You have a clear, healthy face!"
           : "Good try! Drag more good habits to heal your pimples next time!");
@@ -367,9 +364,55 @@ export function HabitGuardGame(): React.JSX.Element {
     return () => cancelAnimationFrame(rafRef.current);
   }, [phase, trackEvent]);
 
+  // ── Good/bad effect when an item reaches the character ──────────────────────
+  function applyToCharacter(it: FallingItem) {
+    if (it.type === "good") {
+      scoreRef.current += 10;
+      setScore(scoreRef.current);
+      goodCollectedRef.current++;
+      setGoodCollected(goodCollectedRef.current);
+      removePimple();
+      flashChar("happy"); playGood();
+      speak("Great! That good habit keeps you healthy!");
+    } else {
+      addPimple(); flashChar("hurt"); playBad();
+      speak("Oh no! That bad habit caused a pimple! Let bad habits go down next time!");
+    }
+  }
+
+  // Tap, click or Enter/Space picks an item up (or puts it back); pressing the character then gives it.
+  // Two steps, so a stray tap can't feed a bad habit by accident. Alternative to dragging (WCAG 2.1.1, 2.5.7)
+  function pickItem(id: number) {
+    const it = itemsRef.current.find(i => i.id === id && !i.removed);
+    if (!it) return;
+    if (pickedRef.current === id) {
+      pickedRef.current = null;
+      announce(`${it.label} put back. It will keep falling.`);
+    } else {
+      pickedRef.current = id;
+      announce(`${it.label} picked up. Press your character to give it, or press it again to let it fall.`);
+    }
+    forceRender(n => n + 1);
+  }
+
+  function feedItem(id: number) {
+    if (pickedRef.current === id) pickedRef.current = null;
+    let fed: FallingItem | undefined;
+    itemsRef.current = itemsRef.current.map(it => {
+      if (it.id !== id || it.removed) return it;
+      fed = it;
+      return { ...it, isDragging: false, removed: true };
+    });
+    if (fed) applyToCharacter(fed);
+    forceRender(n => n + 1);
+  }
+
   // ── Drag handlers ────────────────────────────────────────────────────────────
+  const downPosRef = useRef<{ x: number; y: number } | null>(null);
+
   function onPtrDown(e: React.PointerEvent, id: number) {
     e.preventDefault(); e.stopPropagation();
+    downPosRef.current = { x: e.clientX, y: e.clientY };
     const r = containerRef.current?.getBoundingClientRect();
     if (!r) return;
     const px = e.clientX - r.left, py = e.clientY - r.top;
@@ -392,9 +435,15 @@ export function HabitGuardGame(): React.JSX.Element {
     forceRender(n => n + 1);
   }
 
-  function onPtrUp(_e: React.PointerEvent, id: number) {
+  function onPtrUp(e: React.PointerEvent, id: number) {
     const container = containerRef.current;
     if (!container) return;
+    const down = downPosRef.current;
+    downPosRef.current = null;
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
+      pickItem(id); // a tap, not a drag
+      return;
+    }
     const cw = container.offsetWidth, ch = container.offsetHeight;
 
     // Character occupies center — hit zone: middle 36% wide, middle 62% tall
@@ -412,18 +461,7 @@ export function HabitGuardGame(): React.JSX.Element {
       const onCharacter = cx > charLeft && cx < charRight && cy > charTop && cy < charBottom;
 
       if (onCharacter) {
-        if (it.type === "good") {
-          scoreRef.current += 10;
-          setScore(scoreRef.current);
-          goodCollectedRef.current++;
-          setGoodCollected(goodCollectedRef.current);
-          removePimple();
-          flashChar("happy"); playGood();
-          speak("Great! That good habit keeps you healthy!");
-        } else {
-          addPimple(); flashChar("hurt"); playBad();
-          speak("Oh no! That bad habit caused a pimple! Let bad habits go down next time!");
-        }
+        applyToCharacter(it);
         return { ...it, isDragging: false, removed: true };
       }
 
@@ -442,39 +480,39 @@ export function HabitGuardGame(): React.JSX.Element {
       >
         <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-lg w-full mx-4 text-center">
           <Logo size="md" className="mx-auto mb-4" />
-          <div style={{ fontSize: "3.5rem" }}>🛡️</div>
+          <div style={{ fontSize: "3.5rem" }} aria-hidden="true">🛡️</div>
           <h1 className="text-3xl font-black text-gray-800 mb-1 mt-1">Guard Your Health!</h1>
           <p className="text-gray-600 mb-3 text-sm leading-relaxed">
             Habits fall from the sky on both sides!<br />
-            <span className="text-green-600 font-bold">🟢 Drag good habits</span> onto the character to earn points and heal pimples.<br />
-            <span className="text-red-500 font-bold">🔴 Let bad habits</span> go down — or they cause pimples!
+            <span className="text-green-700 font-bold">🟢 Drag good habits</span> onto the character (or tap a habit, then tap the character) to earn points and heal pimples.<br />
+            <span className="text-red-700 font-bold">🔴 Let bad habits</span> go down — or they cause pimples!
           </p>
           <div className="flex gap-3 justify-center mb-5 text-sm flex-wrap">
             <div className="flex items-center gap-1 bg-green-50 rounded-xl px-3 py-2 border border-green-300">
-              <span>🟢</span><span className="text-green-700 font-semibold">Drag to character = heals</span>
+              <span>🟢</span><span className="text-green-700 font-semibold">Drag or tap to character = heals</span>
             </div>
             <div className="flex items-center gap-1 bg-red-50 rounded-xl px-3 py-2 border border-red-300">
               <span>🔴</span><span className="text-red-700 font-semibold">Drops on character = pimple</span>
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <p className="text-gray-500 text-sm font-semibold">Choose your grade:</p>
+            <p className="text-gray-600 text-sm font-semibold">Choose your grade:</p>
             <button
               onClick={() => startGame("prek")}
               className="w-full py-4 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
-              style={{ background: "linear-gradient(135deg, #f97316, #fbbf24)" }}
+              style={{ background: "linear-gradient(135deg, #c2410c, #b45309)" }}
             >
               🌟 PreK – 2nd Grade
             </button>
             <button
               onClick={() => startGame("older")}
               className="w-full py-4 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
-              style={{ background: "linear-gradient(135deg, #7c3aed, #0ea5e9)" }}
+              style={{ background: "linear-gradient(135deg, #6d28d9, #0369a1)" }}
             >
               🚀 3rd – 8th Grade
             </button>
           </div>
-          <Link to={backTo} className="mt-5 inline-block text-gray-400 hover:text-gray-600 text-sm">
+          <Link to={backTo} className="mt-5 inline-block py-1 text-gray-600 hover:text-gray-700 text-sm">
             ← Back
           </Link>
         </div>
@@ -505,30 +543,30 @@ export function HabitGuardGame(): React.JSX.Element {
           </p>
           <div className="flex justify-center gap-6 mb-6 mt-3">
             <div className="text-center">
-              <div className="text-3xl font-black text-green-600">{score}</div>
-              <div className="text-xs text-gray-500 font-semibold">pts</div>
+              <div className="text-3xl font-black text-green-700">{score}</div>
+              <div className="text-xs text-gray-600 font-semibold">pts</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-black text-blue-600">{goodCollected}/{goodTotal}</div>
-              <div className="text-xs text-gray-500 font-semibold">good habits</div>
+              <div className="text-xs text-gray-600 font-semibold">good habits</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-black text-red-500">{pimpleCount}</div>
-              <div className="text-xs text-gray-500 font-semibold">pimples</div>
+              <div className="text-3xl font-black text-red-700">{pimpleCount}</div>
+              <div className="text-xs text-gray-600 font-semibold">pimples</div>
             </div>
           </div>
           <div className="flex flex-col gap-3">
             <button
               onClick={() => startGame(mode)}
               className="w-full py-3 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform"
-              style={{ background: "linear-gradient(135deg, #22c55e, #0ea5e9)" }}
+              style={{ background: "linear-gradient(135deg, #15803d, #0369a1)" }}
             >
               🔄 Play Again
             </button>
             <Link
               to={backTo}
               className="w-full py-3 rounded-2xl text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform block"
-              style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
+              style={{ background: "linear-gradient(135deg, #4f46e5, #6d28d9)" }}
             >
               ← Back
             </Link>
@@ -539,6 +577,9 @@ export function HabitGuardGame(): React.JSX.Element {
   }
 
   // ── Playing screen ────────────────────────────────────────────────────────────
+  // The item picked up with a tap or the keyboard, if it is still on screen
+  const picked = itemsRef.current.find(i => i.id === pickedRef.current && !i.removed);
+
   return (
     <div
       ref={containerRef}
@@ -550,22 +591,18 @@ export function HabitGuardGame(): React.JSX.Element {
         userSelect: "none",
       }}
     >
-      <style>{`
-        @keyframes cloudMove { from { transform: translateX(-160px); } to { transform: translateX(108vw); } }
-      `}</style>
-
-      {/* Clouds */}
+      {/* Clouds: still, so the only movement on screen is the habits (WCAG 2.2.2) */}
       {[0, 1, 2].map(i => (
         <div
           key={i}
+          aria-hidden="true"
           style={{
             position: "absolute",
             top: `${6 + i * 9}%`,
+            left: `${[8, 62, 34][i]}%`,
             fontSize: "3rem",
             opacity: 0.4,
             pointerEvents: "none",
-            animation: `cloudMove ${17 + i * 7}s linear infinite`,
-            animationDelay: `${-i * 5}s`,
           }}
         >
           ☁️
@@ -638,11 +675,19 @@ export function HabitGuardGame(): React.JSX.Element {
           left: "50%",
           transform: "translate(-50%, -50%)",
           zIndex: 5,
-          pointerEvents: "none",
+          pointerEvents: picked ? "auto" : "none",
+          cursor: picked ? "pointer" : undefined,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
+          borderRadius: 24,
+          outline: picked ? "4px dashed #16a34a" : undefined,
+          outlineOffset: 6,
         }}
+        {...pressable(() => { if (picked) feedItem(picked.id); }, {
+          label: picked ? `Your character. Give ${picked.label} to your character` : "Your character. Pick up a habit first",
+          disabled: !picked,
+        })}
       >
         <CharacterSVG state={charState} pimpleCount={pimpleCount} />
       </div>
@@ -653,6 +698,13 @@ export function HabitGuardGame(): React.JSX.Element {
         .map(it => (
           <div
             key={it.id}
+            role="button"
+            tabIndex={0}
+            aria-label={`${it.label}${pickedRef.current === it.id ? ", picked up" : ". Pick it up"}`}
+            aria-pressed={pickedRef.current === it.id}
+            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickItem(it.id); } }}
+            onFocus={() => { focusedIdRef.current = it.id; }}
+            onBlur={() => { if (focusedIdRef.current === it.id) focusedIdRef.current = null; }}
             onPointerDown={e => onPtrDown(e, it.id)}
             onPointerMove={e => onPtrMove(e, it.id)}
             onPointerUp={e => onPtrUp(e, it.id)}
@@ -674,7 +726,7 @@ export function HabitGuardGame(): React.JSX.Element {
               justifyContent: "center",
               gap: 4,
               overflow: "hidden",
-              boxShadow: it.isDragging
+              boxShadow: it.isDragging || pickedRef.current === it.id
                 ? `0 16px 36px rgba(0,0,0,0.4), 0 0 0 5px ${it.type === "good" ? "#16a34a" : "#dc2626"}`
                 : "0 5px 16px rgba(0,0,0,0.24)",
               transform: it.isDragging ? "scale(1.13) rotate(4deg)" : "none",
@@ -704,7 +756,7 @@ export function HabitGuardGame(): React.JSX.Element {
               style={{
                 padding: "2px 12px",
                 borderRadius: 20,
-                background: it.type === "good" ? "#16a34a" : "#dc2626",
+                background: it.type === "good" ? "#15803d" : "#b91c1c",
                 fontSize: "0.72rem",
                 color: "white",
                 fontWeight: 900,

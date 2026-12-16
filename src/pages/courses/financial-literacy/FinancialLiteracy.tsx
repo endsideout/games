@@ -3,6 +3,33 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../../../components";
 
+// ── First Paycheck ───────────────────────────────────────────────────────────
+// Static apps under public/first-paycheck/, served the same way as Spike Lab:
+// outside the router and outside RequirePlayerProfile, because they collect
+// nothing (progress stays in the browser's localStorage).
+// `href` must be a plain <a>: a router <Link> would intercept the click and land
+// on a blank screen. The path names index.html on purpose, because Vite's dev
+// server answers the bare directory with the SPA shell; public/_redirects keeps
+// the pretty URLs working in production.
+const FIRST_PAYCHECK_LABS = [
+  {
+    name: "Money Town",
+    href: "/first-paycheck/money-town/index.html",
+    icon: "🏙️💵",
+    tagline: "Six worlds, one Maryland money standard each",
+    description:
+      "Game-show host Rico Price runs every round. Real math, a hidden trap in the fine print, Rookie, Pro and Expert levels, and a boss to finish each world.",
+  },
+  {
+    name: "On Your Own",
+    href: "/first-paycheck/on-your-own/index.html",
+    icon: "📱🏠",
+    tagline: "12 weeks of adult life at 18",
+    description:
+      "Paychecks, rent, bills and choices that come back weeks later. Balance money and mood on a Chromebook or a phone.",
+  },
+];
+
 export function FinancialLiteracy(): React.JSX.Element {
   const games = [
     {
@@ -13,7 +40,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-green-50 to-emerald-50",
       borderColor: "border-green-300",
       textColor: "text-green-800",
-      buttonColor: "from-green-500 to-emerald-600",
+      buttonColor: "from-green-700 to-emerald-700",
       route: "/banking-word-search"
     },
     {
@@ -24,7 +51,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-yellow-50 to-amber-50",
       borderColor: "border-yellow-300",
       textColor: "text-yellow-800",
-      buttonColor: "from-yellow-500 to-amber-600",
+      buttonColor: "from-yellow-700 to-amber-700",
       route: "/budgeting-game"
     },
     {
@@ -35,7 +62,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-blue-50 to-cyan-50",
       borderColor: "border-blue-300",
       textColor: "text-blue-800",
-      buttonColor: "from-blue-400 to-cyan-500",
+      buttonColor: "from-blue-600 to-cyan-700",
       route: "#",
       comingSoon: true
     },
@@ -47,7 +74,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-yellow-50 to-orange-50",
       borderColor: "border-yellow-300",
       textColor: "text-yellow-800",
-      buttonColor: "from-yellow-400 to-orange-500",
+      buttonColor: "from-yellow-700 to-orange-700",
       route: "#",
       comingSoon: true
     },
@@ -59,7 +86,7 @@ export function FinancialLiteracy(): React.JSX.Element {
       color: "from-purple-50 to-pink-50",
       borderColor: "border-purple-300",
       textColor: "text-purple-800",
-      buttonColor: "from-purple-400 to-pink-500",
+      buttonColor: "from-purple-600 to-pink-700",
       route: "#",
       comingSoon: true
     }
@@ -85,7 +112,7 @@ export function FinancialLiteracy(): React.JSX.Element {
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-green-300 inline-block">
             <div className="flex items-center justify-center mb-4">
               <Logo size="md" className="mr-4" />
-              <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+              <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
                 Financial Literacy Games
               </h1>
             </div>
@@ -120,10 +147,10 @@ export function FinancialLiteracy(): React.JSX.Element {
                 </div>
               )}
               <div className="text-center">
-                <div className="text-6xl mb-4">{game.icon}</div>
-                <h3 className={`text-3xl font-bold mb-4 ${game.textColor}`}>
+                <div className="text-6xl mb-4" aria-hidden="true">{game.icon}</div>
+                <h2 className={`text-3xl font-bold mb-4 ${game.textColor}`}>
                   {game.name}
-                </h3>
+                </h2>
                 <p className="text-lg text-gray-700 mb-6 leading-relaxed">
                   {game.description}
                 </p>
@@ -147,6 +174,35 @@ export function FinancialLiteracy(): React.JSX.Element {
           ))}
         </div>
 
+        {/* First Paycheck */}
+        <div className="mt-12 bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-teal-300">
+          <h2 className="text-3xl font-bold text-center text-teal-900 mb-2">
+            First Paycheck
+          </h2>
+          <p className="text-lg text-gray-700 text-center mb-8 max-w-3xl mx-auto">
+            Practice money before it's real. Two apps built on Maryland's financial literacy standards.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {FIRST_PAYCHECK_LABS.map((lab) => (
+              // A plain <a>, not a router <Link>: these are static pages under
+              // public/first-paycheck/, outside the router. See FIRST_PAYCHECK_LABS.
+              <a
+                key={lab.href}
+                href={lab.href}
+                className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-8 border-4 border-teal-300 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 block text-center"
+              >
+                <div className="text-6xl mb-4">{lab.icon}</div>
+                <h3 className="text-3xl font-bold mb-2 text-teal-900">{lab.name}</h3>
+                <p className="text-base font-semibold text-teal-700 mb-4">{lab.tagline}</p>
+                <p className="text-lg text-gray-700 mb-6 leading-relaxed">{lab.description}</p>
+                <div className="inline-block px-6 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white text-lg font-bold rounded-full shadow-lg">
+                  Open {lab.name}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+
         {/* Learning Objectives */}
         <div className="mt-12 bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-yellow-300">
           <h2 className="text-2xl font-bold text-center text-yellow-800 mb-6">
@@ -154,17 +210,17 @@ export function FinancialLiteracy(): React.JSX.Element {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center p-4 bg-yellow-50 rounded-xl">
-              <div className="text-4xl mb-2">🏦</div>
+              <div className="text-4xl mb-2" aria-hidden="true">🏦</div>
               <h3 className="font-bold text-yellow-800 mb-2">What is a Bank?</h3>
               <p className="text-gray-600 text-sm">A safe place to keep your money and help it grow</p>
             </div>
             <div className="text-center p-4 bg-green-50 rounded-xl">
-              <div className="text-4xl mb-2">🤝</div>
+              <div className="text-4xl mb-2" aria-hidden="true">🤝</div>
               <h3 className="font-bold text-green-800 mb-2">Bank vs Credit Union</h3>
               <p className="text-gray-600 text-sm">Learn the differences and similarities</p>
             </div>
             <div className="text-center p-4 bg-red-50 rounded-xl">
-              <div className="text-4xl mb-2">💸</div>
+              <div className="text-4xl mb-2" aria-hidden="true">💸</div>
               <h3 className="font-bold text-red-800 mb-2">Avoid Hidden Fees</h3>
               <p className="text-gray-600 text-sm">Why check cashing and payday loans cost more</p>
             </div>
@@ -175,13 +231,13 @@ export function FinancialLiteracy(): React.JSX.Element {
         <div className="text-center mt-12 space-x-4">
           <Link
             to="/3d-wellness"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to 3D Wellness
           </Link>
           <Link
             to="/"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="inline-block px-8 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             🏠 Back to Home
           </Link>

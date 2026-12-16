@@ -2,6 +2,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Card, PairMatchingGameProps } from "../types";
 import { Logo } from "./Logo";
+import { useA11yPrefs } from "../lib/a11yPrefs";
+import { announce } from "../lib/announce";
+import { pressable } from "../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../lib/lowTime";
 
 // Utility to shuffle array
 function shuffleArray(array: string[]): Card[] {
@@ -30,6 +34,8 @@ export function PairMatchingGame({
   const [completed, setCompleted] = useState(false);
   const [moves, setMoves] = useState(0);
   const [timeLeft, setTimeLeft] = useState(gameConfig.time);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [score, setScore] = useState(0);
   const [gridCols, setGridCols] = useState(4);
@@ -71,13 +77,14 @@ export function PairMatchingGame({
 
   // Timer effect
   useEffect(() => {
+    if (noTimeLimit) return;
     if (timeLeft > 0 && !completed && !gameOver) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       return () => clearTimeout(timer);
     } else if (timeLeft === 0 && !completed) {
       setGameOver(true);
     }
-  }, [timeLeft, completed, gameOver]);
+  }, [timeLeft, completed, gameOver, noTimeLimit]);
 
   useEffect(() => {
     if (firstCard && secondCard) {
@@ -89,8 +96,10 @@ export function PairMatchingGame({
           )
         );
         setScore((prev) => prev + 10); // Add 10 points for each correct match
+        announce(`${secondCard.word}. It's a match! Plus 10 points.`);
         resetTurn();
       } else {
+        announce(`${secondCard.word}. Not a match. The cards turn back over.`);
         setTimeout(() => resetTurn(), 1000);
       }
     }
@@ -104,12 +113,14 @@ export function PairMatchingGame({
 
   useEffect(() => {
     if (completed) {
+      announce(`All pairs matched! Score ${score}, in ${moves} moves.`);
       onGameComplete?.(score, moves, timeLeft);
     }
   }, [completed]);
 
   useEffect(() => {
     if (gameOver) {
+      announce(`Time's up! Score ${score}.`);
       onGameOver?.(score, moves);
     }
   }, [gameOver]);
@@ -120,6 +131,7 @@ export function PairMatchingGame({
       prev.map((c: Card) => (c.id === card.id ? { ...c, flipped: true } : c))
     );
     if (!firstCard) {
+      announce(`${card.word}. Now pick its match.`);
       setFirstCard(card);
     } else {
       setSecondCard(card);
@@ -150,23 +162,23 @@ export function PairMatchingGame({
            `,
       }}
     >
-      <div ref={gridRef} className="bg-white bg-opacity-95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-yellow-400 w-full max-w-7xl">
+      <div ref={gridRef} className="bg-white bg-opacity-95 backdrop-blur-sm rounded-3xl shadow-2xl p-3 sm:p-8 border-4 border-yellow-400 w-full max-w-7xl">
         {/* Game Header with Stats */}
-        <div className="flex justify-between items-center mb-4 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-xl p-3 border-2 border-blue-300 shadow-lg">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-xl p-3 border-2 border-blue-300 shadow-lg">
           <div className="flex items-center gap-3">
             <Logo size="sm" />
             <div className="text-center bg-white bg-opacity-70 rounded-xl p-2 border border-blue-200 shadow-md">
               <div className="text-lg font-black text-blue-600 mb-1">⏰ TIME</div>
               <div
                 className={`text-2xl font-black ${
-                  timeLeft <= 10 ? "text-red-500 animate-pulse" : "text-blue-800"
+                  timeLeft <= 10 ? "text-red-700 animate-pulse" : "text-blue-800"
                 }`}
               >
-                {timeLeft}s
+                {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
               </div>
             </div>
             <div className="text-center bg-white bg-opacity-70 rounded-xl p-2 border border-green-200 shadow-md">
-              <div className="text-lg font-black text-green-600 mb-1">⭐ SCORE</div>
+              <div className="text-lg font-black text-green-700 mb-1">⭐ SCORE</div>
               <div className="text-2xl font-black text-green-800">{score}</div>
             </div>
           </div>
@@ -190,17 +202,20 @@ export function PairMatchingGame({
 
         {!completed && !gameOver ? (
           <div
-            className="w-full max-w-6xl mx-auto px-4"
+            className="w-full max-w-6xl mx-auto px-0 sm:px-4"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
-              gap: "1.5rem",
+              gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+              gap: "clamp(0.5rem, 2vw, 1.5rem)",
             }}
           >
-            {cards.map((card: Card) => (
+            {cards.map((card: Card, i: number) => (
               <div
                 key={card.id}
-                onClick={() => handleClick(card)}
+                {...pressable(() => handleClick(card), {
+                  label: `Card ${i + 1}: ${card.matched ? `${card.word}, matched` : card.flipped ? card.word : "face down"}`,
+                  disabled: card.matched,
+                })}
                 className="flex items-center justify-center cursor-pointer transform transition-all duration-200 hover:scale-105 border-4 border-white shadow-2xl"
                 style={{
                   aspectRatio: "4 / 3",
@@ -240,16 +255,16 @@ export function PairMatchingGame({
               Don't worry, try again! You made {moves} moves.
             </p>
             <div className="bg-white rounded-xl p-4 mb-6 border-2 border-red-300">
-              <p className="text-3xl font-black text-orange-600">
+              <p className="text-3xl font-black text-orange-700">
                 Final Score: {score} points
               </p>
             </div>
             <div className="mb-6">
-              <span className="text-6xl">😅</span>
+              <span className="text-6xl" aria-hidden="true">😅</span>
             </div>
             <button
               onClick={onBackToMenu}
-              className="inline-block px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
+              className="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
             >
               🎮 Try Again! 🎮
             </button>
@@ -301,10 +316,10 @@ export function PairMatchingGame({
                     Final Score: {score} points! 🏆
                   </p>
                   <p className="text-lg font-bold text-gray-700">
-                    {moves} moves • {timeLeft} seconds remaining
+                    {moves} moves{noTimeLimit ? "" : ` • ${timeLeft} seconds remaining`}
                   </p>
                 </div>
-                <p className="text-2xl mb-4 font-black text-orange-600">
+                <p className="text-2xl mb-4 font-black text-orange-700">
                   These are the principles of a healthy relationship!
                 </p>
 
@@ -323,11 +338,11 @@ export function PairMatchingGame({
                 </div>
 
                 <div className="mb-4">
-                  <span className="text-4xl">🏆</span>
+                  <span className="text-4xl" aria-hidden="true">🏆</span>
                 </div>
                 <button
                   onClick={onBackToMenu}
-                  className="inline-block px-6 py-3 bg-gradient-to-r from-green-500 to-blue-500 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
+                  className="inline-block px-6 py-3 bg-gradient-to-r from-green-700 to-blue-600 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-4 border-white"
                 >
                   🏠 Play Again! 🏠
                 </button>

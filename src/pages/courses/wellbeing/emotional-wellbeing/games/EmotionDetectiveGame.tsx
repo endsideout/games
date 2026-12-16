@@ -18,6 +18,10 @@ import johnCakeImg from "../../../../../assets/images/games/emotinalwellbeingsce
 import sarahMovieImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/Sarah is watching a scary movie alone at night.webp";
 import benNoiseImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/Ben heard a loud noise outside his window at night.webp";
 import davidLunchImg from "../../../../../assets/images/games/emotinalwellbeingscenarios/David's friend shared their lunch with him when he forgot his.webp";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { useFocusOnChange } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 interface Scenario {
   id: number;
@@ -170,6 +174,10 @@ export function EmotionDetectiveGame(): React.JSX.Element {
   const [gameComplete, setGameComplete] = useState(false);
   const [showMenu, setShowMenu] = useState(true);
   const [timeLeft, setTimeLeft] = useState(15);
+  // Each new scenario, move focus from the emotion just picked back to the question
+  const questionRef = useFocusOnChange<HTMLHeadingElement>(currentScenarioIndex, !showMenu && !gameComplete);
+  useLowTimeWarning(timeLeft, 5);
+  const { noTimeLimit } = useA11yPrefs();
 
   const currentScenario = scenarios[currentScenarioIndex];
   const progress = ((currentScenarioIndex + 1) / scenarios.length) * 100;
@@ -193,7 +201,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
 
   // Timer effect
   useEffect(() => {
-    if (!showMenu && !gameComplete && feedback === null) {
+    if (!showMenu && !gameComplete && feedback === null && !noTimeLimit) {
       if (timeLeft > 0) {
         const timer = setTimeout(() => {
           setTimeLeft(timeLeft - 1);
@@ -221,7 +229,25 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         });
       }
     }
-  }, [timeLeft, showMenu, gameComplete, feedback, currentScenarioIndex, score]);
+  }, [timeLeft, showMenu, gameComplete, feedback, currentScenarioIndex, score, noTimeLimit]);
+
+  // Screen reader feedback: each new scenario, the answer result, and the final score
+  useEffect(() => {
+    if (showMenu || gameComplete || !currentScenario) return;
+    announce(`Question ${currentScenarioIndex + 1} of ${scenarios.length}: ${currentScenario.text}. How do they feel?`);
+  }, [currentScenarioIndex, showMenu, gameComplete]);
+
+  useEffect(() => {
+    if (!feedback || !currentScenario) return;
+    const answer = currentScenario.correctAnswers.join(" or ");
+    announce(feedback === "correct" ? "Correct! Plus 10 points."
+      : feedback === "timeout" ? `Time's up. The answer was ${answer}.`
+      : `Not quite. The answer was ${answer}.`);
+  }, [feedback]);
+
+  useEffect(() => {
+    if (gameComplete) announce(`Game complete! Your score is ${score}.`);
+  }, [gameComplete]);
 
   // Reset timer when moving to a new question
   useEffect(() => {
@@ -336,10 +362,10 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             {/* Logo and Emojis in same row */}
             <div className="flex items-center justify-center gap-4 mb-4">
               <Logo size="md" />
-              <div className="text-6xl">🔍💭</div>
+              <div className="text-6xl" aria-hidden="true">🔍💭</div>
             </div>
 
-            <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+            <h1 className="text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
               Emotion Detective
             </h1>
             <p className="text-lg text-gray-700 mb-2 leading-relaxed">
@@ -380,7 +406,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
 
             <button
               onClick={handleStartGame}
-              className="px-10 py-4 bg-gradient-to-r from-purple-500 to-pink-600 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 mb-3"
+              className="px-10 py-4 bg-gradient-to-r from-purple-600 to-pink-700 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 mb-3"
             >
               Start Detective Work! 🔍
             </button>
@@ -388,7 +414,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             <div>
               <Link
                 to={backTo}
-                className="inline-block px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-6 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Emotional Wellbeing
               </Link>
@@ -436,7 +462,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         <div className="max-w-3xl mx-auto px-4 w-full">
           <div className="text-center bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-6 border-4 border-yellow-400 shadow-2xl max-h-[95vh] overflow-y-auto">
             <p className="text-5xl mb-4">{emoji}</p>
-            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+            <h2 className="text-3xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-700">
               {message}
             </h2>
 
@@ -450,9 +476,9 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             </div>
 
             <div className="bg-pink-50 rounded-2xl p-4 mb-5 border-2 border-pink-300">
-              <h3 className="text-xl font-bold text-pink-800 mb-2">
+              <h2 className="text-xl font-bold text-pink-800 mb-2">
                 What You Learned:
-              </h3>
+              </h2>
               <p className="text-base text-gray-700 leading-relaxed">
                 Understanding how others feel is called <strong>empathy</strong>
                 . By recognizing emotions, you can be a better friend and help
@@ -463,19 +489,19 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             <div className="flex flex-col gap-3">
               <button
                 onClick={handlePlayAgain}
-                className="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 🔍 Play Again
               </button>
               <button
                 onClick={handleBackToMenu}
-                className="px-8 py-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 📋 Back to Menu
               </button>
               <Link
                 to={backTo}
-                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 ← Back to Emotional Wellbeing
               </Link>
@@ -520,7 +546,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
             >
               <div
                 className={`text-xs font-bold ${
-                  timeLeft <= 5 ? "text-red-600" : "text-orange-600"
+                  timeLeft <= 5 ? "text-red-700" : "text-orange-700"
                 }`}
               >
                 TIME
@@ -530,7 +556,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                   timeLeft <= 5 ? "text-red-800" : "text-orange-800"
                 }`}
               >
-                ⏰ {timeLeft}s
+                ⏰ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 5)}
               </div>
             </div>
             <div className="bg-white bg-opacity-90 rounded-xl p-2 border-2 border-pink-300 shadow-lg">
@@ -545,7 +571,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         {/* Progress Bar */}
         <div className="bg-white bg-opacity-90 rounded-full h-3 mb-4 border-2 border-purple-300 overflow-hidden shadow-lg">
           <div
-            className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500 ease-out"
+            className="bg-gradient-to-r from-purple-600 to-pink-700 h-full transition-all duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -573,9 +599,9 @@ export function EmotionDetectiveGame(): React.JSX.Element {
               </div>
 
               <div className="border-t-4 border-purple-200 pt-4 flex-1 flex flex-col">
-                <h3 className="text-xl font-bold text-center text-purple-700 mb-4">
-                  How do they feel? 🤔
-                </h3>
+                <h2 ref={questionRef} tabIndex={-1} className="text-xl font-bold text-center text-purple-700 mb-4 focus:outline-none">
+                  How do they feel? <span aria-hidden="true">🤔</span>
+                </h2>
 
                 {/* Emotion Options */}
                 <div className="grid grid-cols-2 gap-4 flex-1">
@@ -603,7 +629,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                         }
                       `}
                     >
-                      <div className="text-5xl mb-2">{option.emoji}</div>
+                      <div aria-hidden="true" className="text-5xl mb-2">{option.emoji}</div>
                       <div className="text-xl font-black text-gray-800">
                         {option.emotion}
                       </div>
@@ -620,7 +646,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                       <p className="text-2xl font-black text-green-700">
                         ✨ Correct! Great job! ✨
                       </p>
-                      <p className="text-base text-green-600 mt-1">
+                      <p className="text-base text-green-700 mt-1">
                         +10 points!
                       </p>
                     </div>
@@ -629,7 +655,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                       <p className="text-2xl font-black text-orange-700">
                         ⏰ Time's Up! ⏰
                       </p>
-                      <p className="text-base text-orange-600 mt-1">
+                      <p className="text-base text-orange-700 mt-1">
                         -5 points
                       </p>
                     </div>
@@ -638,7 +664,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
                       <p className="text-2xl font-black text-red-700">
                         Not quite! Next question! 💪
                       </p>
-                      <p className="text-base text-red-600 mt-1">-5 points</p>
+                      <p className="text-base text-red-700 mt-1">-5 points</p>
                     </div>
                   )}
                 </div>
@@ -651,7 +677,7 @@ export function EmotionDetectiveGame(): React.JSX.Element {
         <div className="text-center">
           <button
             onClick={handleBackToMenu}
-            className="px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-6 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-base font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Menu
           </button>

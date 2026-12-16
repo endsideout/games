@@ -11,16 +11,16 @@ export function GamesByTypeTable({ stats }: { stats: GameStats }): React.JSX.Ele
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Game
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Started
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Completed
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                 Avg Score
               </th>
             </tr>
@@ -28,7 +28,7 @@ export function GamesByTypeTable({ stats }: { stats: GameStats }): React.JSX.Ele
           <tbody className="bg-white divide-y divide-gray-200">
             {Object.keys(stats.gamesByGameId).length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-500">
+                <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-600">
                   No games match the current filters.
                 </td>
               </tr>
@@ -38,9 +38,9 @@ export function GamesByTypeTable({ stats }: { stats: GameStats }): React.JSX.Ele
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                     {formatGameLabel(gameId)}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data.started}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data.completed}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{data.started}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{data.completed}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {data.avgScore.toFixed(1)}
                   </td>
                 </tr>

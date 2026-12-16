@@ -85,10 +85,11 @@ export function AdminLogin(): React.JSX.Element {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700 focus:border-purple-700"
               placeholder="yourname@endsideout.org"
             />
           </div>
@@ -103,16 +104,17 @@ export function AdminLogin(): React.JSX.Element {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700 focus:border-purple-700"
               placeholder="••••••••"
             />
           </div>
 
           {error && (
-            <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <div role="alert" className="bg-red-50 border-2 border-red-700 text-red-700 px-4 py-3 rounded-lg">
               {error}
             </div>
           )}
@@ -120,7 +122,7 @@ export function AdminLogin(): React.JSX.Element {
           <button
             type="submit"
             disabled={loading || googleLoading}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-4 rounded-lg hover:from-purple-600 hover:to-pink-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
+            className="w-full bg-gradient-to-r from-purple-600 to-pink-700 text-white font-bold py-3 px-4 rounded-lg hover:from-purple-700 hover:to-pink-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -132,7 +134,7 @@ export function AdminLogin(): React.JSX.Element {
               <div className="w-full border-t border-gray-300"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
+              <span className="px-2 bg-white text-gray-600">Or continue with</span>
             </div>
           </div>
 

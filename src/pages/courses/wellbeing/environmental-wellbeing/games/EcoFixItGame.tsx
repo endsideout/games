@@ -4,6 +4,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { announce } from "../../../../../lib/announce";
+import { pressable } from "../../../../../lib/a11y";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 // Game configuration
 const GAME_ID = "eco-fix-it-game";
@@ -59,6 +63,8 @@ export function EcoFixItGame(): React.JSX.Element {
   const [remainingItems, setRemainingItems] = useState<EcoItem[]>([]);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [gameOver, setGameOver] = useState(false);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [ecoColumn, setEcoColumn] = useState<EcoItem[]>([]);
@@ -93,6 +99,7 @@ export function EcoFixItGame(): React.JSX.Element {
 
   // Timer effect
   useEffect(() => {
+    if (noTimeLimit) return;
     if (gameStarted && !gameOver && timeLeft > 0) {
       const timer = setTimeout(() => {
         setTimeLeft((prev) => prev - 1);
@@ -101,6 +108,7 @@ export function EcoFixItGame(): React.JSX.Element {
     } else if (timeLeft === 0 && gameStarted && !gameOver) {
       // Time ran out - game over
       setGameOver(true);
+      announce(`Time's up! Your score is ${score}.`);
       trackEvent({
         gameId: GAME_ID,
         event: "game_over",
@@ -109,7 +117,14 @@ export function EcoFixItGame(): React.JSX.Element {
         moves: movesRef.current,
       });
     }
-  }, [gameStarted, gameOver, timeLeft, score, trackEvent]);
+  }, [gameStarted, gameOver, timeLeft, score, trackEvent, noTimeLimit]);
+
+  // Tell screen reader users which item to sort next
+  useEffect(() => {
+    if (!gameStarted || gameOver || !currentItem) return;
+    const t = setTimeout(() => announce(`Next: ${currentItem.name}. ${currentItem.description}. Eco-friendly or not?`), 900);
+    return () => clearTimeout(t);
+  }, [currentItem, gameStarted, gameOver]);
 
   // Handle drag start
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>): void => {
@@ -129,10 +144,22 @@ export function EcoFixItGame(): React.JSX.Element {
     dropZone: "eco-friendly" | "not-eco-friendly"
   ): void => {
     e.preventDefault();
-    if (!draggedItem || !currentItem) return;
+    if (!draggedItem) return;
+    placeItem(dropZone, draggedItem);
+  };
+
+  // Sorts an item into a side: from a drop, or from clicking / pressing Enter on the side
+  const placeItem = (
+    dropZone: "eco-friendly" | "not-eco-friendly",
+    draggedItem: EcoItem
+  ): void => {
+    if (!currentItem || feedback) return;
 
     movesRef.current += 1;
     const isCorrect = draggedItem.type === dropZone;
+    announce(isCorrect
+      ? `Correct! ${draggedItem.name} is ${dropZone === "eco-friendly" ? "eco-friendly" : "not eco-friendly"}. Plus 10 points.`
+      : `Not quite. ${draggedItem.name} is ${draggedItem.type === "eco-friendly" ? "eco-friendly" : "not eco-friendly"}.`);
 
     if (isCorrect) {
       setScore((prev) => prev + 10);
@@ -156,6 +183,7 @@ export function EcoFixItGame(): React.JSX.Element {
       } else {
         // Game completed - all items sorted
         setGameOver(true);
+        announce("All items sorted! Game over.");
         if (!completedEventSentRef.current) {
           completedEventSentRef.current = true;
           const finalScore = score + (isCorrect ? 10 : 0);
@@ -212,7 +240,7 @@ export function EcoFixItGame(): React.JSX.Element {
           <div className="bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border-4 border-green-400">
             <div className="flex items-center justify-center gap-4 mb-6">
               <Logo size="md" />
-              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+              <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
                 Eco Sort Challenge
               </h1>
             </div>
@@ -270,14 +298,14 @@ export function EcoFixItGame(): React.JSX.Element {
             <div className="flex flex-col gap-4">
               <button
                 onClick={startGame}
-                className="px-12 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                className="px-12 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-2xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
               >
                 Start Sorting! 🌱
               </button>
 
               <Link
                 to={backTo}
-                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-center"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-center"
               >
                 ← Back to Environmental Wellbeing
               </Link>
@@ -329,7 +357,7 @@ export function EcoFixItGame(): React.JSX.Element {
           <div className="bg-white bg-opacity-95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border-4 border-yellow-400">
             <div className="text-center">
               <p className="text-7xl mb-4">{emoji}</p>
-              <h2 className="text-4xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+              <h2 className="text-4xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-700 to-emerald-700">
                 {message}
               </h2>
 
@@ -341,21 +369,21 @@ export function EcoFixItGame(): React.JSX.Element {
                   {percentage}% Correct!
                 </p>
                 {timeLeft > 0 && (
-                  <p className="text-xl text-green-600 mt-2">
-                    ⏰ Time Remaining: {timeLeft}s
+                  <p className="text-xl text-green-700 mt-2">
+                    ⏰ Time Remaining: {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
                   </p>
                 )}
                 {timeLeft === 0 && (
-                  <p className="text-xl text-orange-600 mt-2">
+                  <p className="text-xl text-orange-700 mt-2">
                     ⏰ Time's Up!
                   </p>
                 )}
               </div>
 
               <div className="bg-green-50 rounded-2xl p-6 mb-6 border-2 border-green-300">
-                <h3 className="text-2xl font-bold text-green-800 mb-3">
+                <h2 className="text-2xl font-bold text-green-800 mb-3">
                   What You Learned:
-                </h3>
+                </h2>
                 <p className="text-lg text-gray-700 leading-relaxed">
                   Making eco-friendly choices helps protect our planet! Choose renewable energy,
                   reduce waste, recycle, plant trees, and use sustainable transportation.
@@ -366,19 +394,19 @@ export function EcoFixItGame(): React.JSX.Element {
               <div className="flex flex-col gap-3">
                 <button
                   onClick={restartGame}
-                  className="px-10 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="px-10 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                 >
                   🔄 Play Again
                 </button>
                 <button
                   onClick={backToMenu}
-                  className="px-10 py-4 bg-gradient-to-r from-blue-500 to-cyan-600 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="px-10 py-4 bg-gradient-to-r from-blue-600 to-cyan-700 text-white text-xl font-black rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                 >
                   📋 Back to Menu
                 </button>
                 <Link
                   to={backTo}
-                  className="inline-block px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  className="inline-block px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                 >
                   ← Back to Environmental Wellbeing
                 </Link>
@@ -404,26 +432,26 @@ export function EcoFixItGame(): React.JSX.Element {
         `,
       }}
     >
-      <div className="max-w-7xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4">
         {/* Header with Score and Timer */}
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
+          <div className="flex items-center gap-2 sm:gap-4">
             <Logo size="sm" />
-            <div className="bg-white bg-opacity-90 rounded-xl px-6 py-3 shadow-lg border-2 border-green-400">
-              <div className="text-sm font-bold text-green-600">SCORE</div>
+            <div className="bg-white bg-opacity-90 rounded-xl px-3 sm:px-6 py-3 shadow-lg border-2 border-green-400">
+              <div className="text-sm font-bold text-green-700">SCORE</div>
               <div className="text-3xl font-black text-green-800">{score}</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <div
-              className={`bg-white bg-opacity-90 rounded-xl px-6 py-3 shadow-lg border-2 ${
+              className={`bg-white bg-opacity-90 rounded-xl px-3 sm:px-6 py-3 shadow-lg border-2 ${
                 timeLeft <= 10 ? "border-red-500 animate-pulse" : "border-orange-400"
               }`}
             >
               <div
                 className={`text-sm font-bold ${
-                  timeLeft <= 10 ? "text-red-600" : "text-orange-600"
+                  timeLeft <= 10 ? "text-red-700" : "text-orange-700"
                 }`}
               >
                 TIME LEFT
@@ -433,12 +461,12 @@ export function EcoFixItGame(): React.JSX.Element {
                   timeLeft <= 10 ? "text-red-800" : "text-orange-800"
                 }`}
               >
-                {timeLeft}s
+                {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
               </div>
             </div>
 
-            <div className="bg-white bg-opacity-90 rounded-xl px-6 py-3 shadow-lg border-2 border-emerald-400">
-              <div className="text-sm font-bold text-emerald-600">ITEMS LEFT</div>
+            <div className="bg-white bg-opacity-90 rounded-xl px-3 sm:px-6 py-3 shadow-lg border-2 border-emerald-400">
+              <div className="text-sm font-bold text-emerald-700">ITEMS LEFT</div>
               <div className="text-3xl font-black text-emerald-800">
                 {remainingItems.length}
               </div>
@@ -447,16 +475,20 @@ export function EcoFixItGame(): React.JSX.Element {
         </div>
 
         {/* Main Game Area */}
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           {/* Left Column - Eco-Friendly Drop Zone */}
           <div
+            {...pressable(() => currentItem && placeItem("eco-friendly", currentItem), {
+              label: currentItem ? `Eco-Friendly: put ${currentItem.name} here` : "Eco-Friendly",
+              disabled: !currentItem || !!feedback,
+            })}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, "eco-friendly")}
-            className="bg-green-100 bg-opacity-90 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-green-500 min-h-[600px]"
+            className="bg-green-100 bg-opacity-90 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-green-500 sm:min-h-[600px]"
           >
             <div className="text-center mb-4">
-              <div className="text-5xl mb-2">✅</div>
-              <h3 className="text-2xl font-black text-green-800">Eco-Friendly</h3>
+              <div className="text-5xl mb-2" aria-hidden="true">✅</div>
+              <h2 className="text-2xl font-black text-green-800">Eco-Friendly</h2>
               <p className="text-sm text-green-700">Good for Earth!</p>
             </div>
 
@@ -466,7 +498,7 @@ export function EcoFixItGame(): React.JSX.Element {
                   key={item.id}
                   className="bg-white rounded-xl p-4 shadow-md border-2 border-green-400"
                 >
-                  <div className="text-4xl text-center mb-1">{item.emoji}</div>
+                  <div className="text-4xl text-center mb-1" aria-hidden="true">{item.emoji}</div>
                   <div className="text-sm font-bold text-center text-green-800">
                     {item.name}
                   </div>
@@ -476,7 +508,7 @@ export function EcoFixItGame(): React.JSX.Element {
           </div>
 
           {/* Center Column - Current Item */}
-          <div className="flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center justify-center order-first sm:order-none">
             {currentItem && (
               <div
                 draggable
@@ -491,9 +523,9 @@ export function EcoFixItGame(): React.JSX.Element {
               >
                 <div className="text-center">
                   <div className="text-8xl mb-4">{currentItem.emoji}</div>
-                  <h3 className="text-3xl font-black text-gray-800 mb-2">
+                  <h2 className="text-3xl font-black text-gray-800 mb-2">
                     {currentItem.name}
-                  </h3>
+                  </h2>
                   <p className="text-lg text-gray-600">{currentItem.description}</p>
                 </div>
 
@@ -518,7 +550,7 @@ export function EcoFixItGame(): React.JSX.Element {
                 {!feedback && (
                   <div className="mt-6 text-center">
                     <p className="text-xl font-bold text-blue-600 animate-bounce">
-                      👆 Drag Me!
+                      👆 Drag me, or tap a side!
                     </p>
                   </div>
                 )}
@@ -528,13 +560,17 @@ export function EcoFixItGame(): React.JSX.Element {
 
           {/* Right Column - Not Eco-Friendly Drop Zone */}
           <div
+            {...pressable(() => currentItem && placeItem("not-eco-friendly", currentItem), {
+              label: currentItem ? `Not Eco-Friendly: put ${currentItem.name} here` : "Not Eco-Friendly",
+              disabled: !currentItem || !!feedback,
+            })}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, "not-eco-friendly")}
-            className="bg-red-100 bg-opacity-90 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-red-500 min-h-[600px]"
+            className="bg-red-100 bg-opacity-90 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-red-500 sm:min-h-[600px]"
           >
             <div className="text-center mb-4">
-              <div className="text-5xl mb-2">❌</div>
-              <h3 className="text-2xl font-black text-red-800">Not Eco-Friendly</h3>
+              <div className="text-5xl mb-2" aria-hidden="true">❌</div>
+              <h2 className="text-2xl font-black text-red-800">Not Eco-Friendly</h2>
               <p className="text-sm text-red-700">Harms Earth!</p>
             </div>
 
@@ -544,7 +580,7 @@ export function EcoFixItGame(): React.JSX.Element {
                   key={item.id}
                   className="bg-white rounded-xl p-4 shadow-md border-2 border-red-400"
                 >
-                  <div className="text-4xl text-center mb-1">{item.emoji}</div>
+                  <div className="text-4xl text-center mb-1" aria-hidden="true">{item.emoji}</div>
                   <div className="text-sm font-bold text-center text-red-800">
                     {item.name}
                   </div>
@@ -558,7 +594,7 @@ export function EcoFixItGame(): React.JSX.Element {
         <div className="text-center mt-6">
           <button
             onClick={backToMenu}
-            className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+            className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
           >
             ← Back to Menu
           </button>

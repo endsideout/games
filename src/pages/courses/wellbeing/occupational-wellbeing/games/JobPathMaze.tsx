@@ -4,27 +4,19 @@ import { Link } from "react-router-dom";
 import { Logo } from "../../../../../components";
 import { useGameUser } from "../../../../../context/GameUserContext";
 import { generateSessionId } from "../../../../../lib/sessionId";
+import { speak as speakShared, stopVoice, getPreferredVoice } from "../../../../../lib/audio";
+import { useA11yPrefs } from "../../../../../lib/a11yPrefs";
+import { lowTimeText, useLowTimeWarning } from "../../../../../lib/lowTime";
 
 const GAME_ID = "job-path-maze";
 const LIVES = 3;
 const SECONDS_PER_JOB = 60;
 
 /* ── Speech helper ─────────────────────────────────────────────────────── */
+// Friendly voice through the shared audio channel; skipped while muted
 function speak(text: string, muted: boolean) {
-  if (muted || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.rate  = 0.92;
-  utt.pitch = 1.05;
-  utt.volume = 1;
-  // prefer a friendly English voice if available
-  const voices = window.speechSynthesis.getVoices();
-  const preferred = voices.find(v => v.lang.startsWith("en") && v.name.toLowerCase().includes("samantha"))
-    ?? voices.find(v => v.lang.startsWith("en") && !v.name.toLowerCase().includes("compact"))
-    ?? voices.find(v => v.lang.startsWith("en"))
-    ?? null;
-  if (preferred) utt.voice = preferred;
-  window.speechSynthesis.speak(utt);
+  if (muted) return;
+  speakShared(text, undefined, { rate: 0.92, pitch: 1.05, voice: getPreferredVoice() });
 }
 
 interface Checkpoint {
@@ -47,7 +39,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Doctor",
     emoji: "👨‍⚕️",
-    color: "#dc2626",
+    color: "#b91c1c",
     accent: "#fef2f2",
     fact: "Doctors can work in hospitals, clinics, or even on rescue helicopters!",
     checkpoints: [
@@ -60,7 +52,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Chef",
     emoji: "👨‍🍳",
-    color: "#d97706",
+    color: "#b45309",
     accent: "#fffbeb",
     fact: "Chefs can work in restaurants, hotels, cruise ships, or even the White House!",
     checkpoints: [
@@ -86,7 +78,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Engineer",
     emoji: "👷",
-    color: "#16a34a",
+    color: "#15803d",
     accent: "#f0fdf4",
     fact: "Engineers built bridges, rockets, smartphones, and the internet — they solve the world's problems!",
     checkpoints: [
@@ -112,7 +104,7 @@ const ALL_JOBS: Job[] = [
   {
     title: "Pilot",
     emoji: "✈️",
-    color: "#0284c7",
+    color: "#0369a1",
     accent: "#f0f9ff",
     fact: "Pilots can fly to over 100 different countries and see the world from above the clouds!",
     checkpoints: [
@@ -143,6 +135,8 @@ export function JobPathMaze(): React.JSX.Element {
   const [checkpoint,     setCheckpoint]     = useState(0);
   const [lives,          setLives]          = useState(LIVES);
   const [timeLeft,       setTimeLeft]       = useState(SECONDS_PER_JOB);
+  useLowTimeWarning(timeLeft, 10);
+  const { noTimeLimit } = useA11yPrefs();
   const [answerState,    setAnswerState]    = useState<AnswerState>("idle");
   const [chosenOption,   setChosenOption]   = useState<number | null>(null);
   const [totalScore,     setTotalScore]     = useState(0);
@@ -183,7 +177,7 @@ export function JobPathMaze(): React.JSX.Element {
   }, [phase, jobIndex, jobs]);
 
   // cancel speech on unmount
-  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => stopVoice, []);
 
   const currentJob   = jobs[jobIndex];
   const totalJobs    = jobs.length;
@@ -195,7 +189,7 @@ export function JobPathMaze(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (phase !== "playing" || answerState !== "idle") return;
+    if (phase !== "playing" || answerState !== "idle" || noTimeLimit) return;
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -216,7 +210,7 @@ export function JobPathMaze(): React.JSX.Element {
       });
     }, 1000);
     return stopTimer;
-  }, [phase, answerState, stopTimer]);
+  }, [phase, answerState, stopTimer, noTimeLimit]);
 
   function startGame() {
     const picked = shuffleArray(ALL_JOBS).slice(0, 3);
@@ -295,8 +289,8 @@ export function JobPathMaze(): React.JSX.Element {
     }
   }
 
-  const bgStyle = { background: "linear-gradient(135deg, #f97316 0%, #ea580c 30%, #c2410c 70%, #9a3412 100%)" };
-  const timerColor = timeLeft > 30 ? "#22c55e" : timeLeft > 10 ? "#f59e0b" : "#ef4444";
+  const bgStyle = { background: "linear-gradient(135deg, #c2410c 0%, #b23a0e 40%, #9a3412 100%)" };
+  const timerColor = timeLeft > 30 ? "#bbf7d0" : timeLeft > 10 ? "#fde68a" : "#fecaca";
   const progressPct = totalJobs > 0 ? ((jobIndex + (phase === "finished" ? 1 : 0)) / totalJobs) * 100 : 0;
 
   /* ── MENU ── */
@@ -304,7 +298,7 @@ export function JobPathMaze(): React.JSX.Element {
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-orange-300 p-10 max-w-lg w-full text-center">
         <Logo size="md" className="mx-auto mb-4" />
-        <div className="text-7xl mb-3">🗺️</div>
+        <div className="text-7xl mb-3" aria-hidden="true">🗺️</div>
         <h1 className="text-4xl font-black text-orange-800 mb-2">Job Path Maze</h1>
         <p className="text-gray-600 text-lg mb-5 leading-relaxed">
           Navigate your character to their <strong>Dream Job</strong> by answering the right questions at each checkpoint!
@@ -323,11 +317,11 @@ export function JobPathMaze(): React.JSX.Element {
             <div className="font-bold">60s / Step</div>
           </div>
         </div>
-        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+        <button onClick={startGame} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-2xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
           Start Journey! 🚀
         </button>
         <div className="mt-4">
-          <Link to="/occupational-wellbeing" className="text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
+          <Link to="/occupational-wellbeing" className="inline-block py-1 text-orange-400 hover:text-orange-600 font-semibold text-sm">← Back</Link>
         </div>
       </div>
     </div>
@@ -337,7 +331,7 @@ export function JobPathMaze(): React.JSX.Element {
   if (phase === "job_complete" && currentJob) return (
     <div className="min-h-screen flex items-center justify-center py-8 px-4" style={bgStyle}>
       <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-yellow-300 p-10 max-w-lg w-full text-center">
-        <div className="text-7xl mb-3 animate-bounce">🏆</div>
+        <div className="text-7xl mb-3 animate-bounce" aria-hidden="true">🏆</div>
         <h2 className="text-3xl font-black text-orange-800 mb-2">You made it!</h2>
         <div className="text-6xl mb-2">{currentJob.emoji}</div>
         <h3 className="text-2xl font-black mb-4" style={{ color: currentJob.color }}>{currentJob.title}</h3>
@@ -347,13 +341,13 @@ export function JobPathMaze(): React.JSX.Element {
         </div>
         {jobIndex + 1 < totalJobs ? (
           <>
-            <p className="text-gray-500 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
-            <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+            <p className="text-gray-600 mb-4">Next up: <strong>{jobs[jobIndex + 1]?.title}</strong> {jobs[jobIndex + 1]?.emoji}</p>
+            <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-orange-700 to-amber-700 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
               Next Job! →
             </button>
           </>
         ) : (
-          <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
+          <button onClick={nextJob} className="px-10 py-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white text-xl font-black rounded-full shadow-lg hover:scale-105 transition-transform">
             See Final Score! 🏁
           </button>
         )}
@@ -372,21 +366,21 @@ export function JobPathMaze(): React.JSX.Element {
           <h2 className="text-3xl font-black text-gray-800 mb-2">Journey Complete!</h2>
           <div className="inline-block bg-orange-100 border-2 border-orange-300 rounded-xl px-6 py-3 mb-4">
             <div className="text-orange-800 font-black text-2xl">{totalScore} / {totalJobs * 4} correct</div>
-            <div className="text-orange-600 text-sm font-semibold">{pct}% accuracy</div>
+            <div className="text-orange-700 text-sm font-semibold">{pct}% accuracy</div>
           </div>
           <div className="flex gap-4 justify-center mb-4">
             {Array.from({ length: LIVES }).map((_, i) => (
               <span key={i} className="text-3xl">{i < lives ? "❤️" : "🖤"}</span>
             ))}
           </div>
-          <p className="text-gray-500 mb-6">
+          <p className="text-gray-600 mb-6">
             {pct >= 80 ? "Amazing! You're ready for any career!" : pct >= 50 ? "Great effort! Keep exploring careers!" : "Keep learning — every expert started somewhere!"}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button onClick={startGame} className="px-8 py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white font-black text-lg rounded-full shadow-lg hover:scale-105 transition-transform">
               Play Again 🔄
             </button>
-            <Link to="/occupational-wellbeing" className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
+            <Link to="/occupational-wellbeing" className="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 transition-transform inline-block">
               ← Back
             </Link>
           </div>
@@ -412,8 +406,8 @@ export function JobPathMaze(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-sm font-semibold">Job {jobIndex + 1} / {totalJobs}</span>
-          <div className="font-black text-xl px-4 py-1 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.3)" }}>
-            ⏱️ {timeLeft}s
+          <div className="font-black text-xl px-4 py-1 rounded-xl border-2" style={{ color: timerColor, borderColor: timerColor, background: "rgba(0,0,0,0.45)" }}>
+            ⏱️ {noTimeLimit ? "No limit" : lowTimeText(timeLeft, 10)}
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -421,9 +415,11 @@ export function JobPathMaze(): React.JSX.Element {
             ✅ {totalScore} pts
           </div>
           <button
-            onClick={() => { setMuted(m => !m); if (!muted) window.speechSynthesis?.cancel(); }}
+            onClick={() => { setMuted(m => !m); if (!muted) stopVoice(); }}
             className="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg transition-all"
             title={muted ? "Unmute voice" : "Mute voice"}
+            aria-label={muted ? "Unmute voice" : "Mute voice"}
+            aria-pressed={muted}
           >
             {muted ? "🔇" : "🔊"}
           </button>
@@ -439,10 +435,10 @@ export function JobPathMaze(): React.JSX.Element {
         ))}
       </div>
 
-      <div className="flex-1 flex gap-4 px-4 pb-4" style={{ minHeight: 0 }}>
+      <div className="flex-1 flex gap-2 sm:gap-4 px-2 sm:px-4 pb-4" style={{ minHeight: 0 }}>
 
         {/* LEFT: Path visualization */}
-        <div className="flex flex-col items-center justify-between py-4" style={{ width: 120, flexShrink: 0 }}>
+        <div className="flex flex-col items-center justify-between py-4" style={{ width: "clamp(64px, 18vw, 120px)", flexShrink: 0 }}>
           {/* Dream job at top */}
           <div className="flex flex-col items-center">
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-xl border-4 border-yellow-300"
@@ -481,7 +477,7 @@ export function JobPathMaze(): React.JSX.Element {
           {/* Character at bottom */}
           <div className={`flex flex-col items-center transition-all duration-700 ${shaking ? "animate-shake" : ""}`}
             style={{ transform: `translateY(-${characterPos * 1.5}px)` }}>
-            <div className="text-4xl">🧒</div>
+            <div className="text-4xl" aria-hidden="true">🧒</div>
             <span className="text-white text-xs font-bold">You!</span>
           </div>
         </div>
@@ -490,12 +486,12 @@ export function JobPathMaze(): React.JSX.Element {
         <div className="flex-1 flex flex-col gap-4" style={{ minWidth: 0 }}>
 
           {/* Job banner */}
-          <div className="rounded-2xl px-5 py-3 flex items-center gap-3 flex-shrink-0"
+          <div className="rounded-2xl px-3 sm:px-5 py-3 flex flex-wrap items-center gap-3 flex-shrink-0"
             style={{ background: currentJob.accent, border: `3px solid ${currentJob.color}` }}>
-            <span className="text-4xl">{currentJob.emoji}</span>
+            <span className="text-4xl" aria-hidden="true">{currentJob.emoji}</span>
             <div>
               <div className="font-black text-lg" style={{ color: currentJob.color }}>Dream Job: {currentJob.title}</div>
-              <div className="text-sm text-gray-500">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
+              <div className="text-sm text-gray-600">Checkpoint {checkpoint + 1} of {checkpointCount}</div>
             </div>
             <div className="ml-auto flex gap-1">
               {currentJob.checkpoints.map((_, i) => (
@@ -505,16 +501,17 @@ export function JobPathMaze(): React.JSX.Element {
           </div>
 
           {/* Question card */}
-          <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-white/50 p-6 flex-shrink-0">
+          <div className="bg-white/95 rounded-3xl shadow-2xl border-4 border-white/50 p-3 sm:p-6 flex-shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
-                <p className="text-gray-400 text-xs font-bold uppercase tracking-wide mb-2">Question {checkpoint + 1}</p>
+                <p className="text-gray-600 text-xs font-bold uppercase tracking-wide mb-2">Question {checkpoint + 1}</p>
                 <p className="text-xl font-black text-gray-800 leading-snug">{cp.question}</p>
               </div>
               <button
                 onClick={() => speak(cp.question, false)}
                 className="w-10 h-10 rounded-xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 flex items-center justify-center text-xl flex-shrink-0 transition-all hover:scale-110"
                 title="Replay question"
+                aria-label="Replay question"
               >
                 🔊
               </button>
@@ -526,12 +523,12 @@ export function JobPathMaze(): React.JSX.Element {
             {cp.options.map((opt, i) => {
               const isChosen  = chosenOption === i;
               const isCorrect = i === cp.correct;
-              let bg = "rgba(255,255,255,0.88)";
+              let bg = "rgba(255,255,255,0.95)";
               let border = "rgba(255,255,255,0.4)";
               let textColor = "#1f2937";
-              if (answerState === "correct" && isChosen) { bg = "rgba(34,197,94,0.2)"; border = "#22c55e"; textColor = "#15803d"; }
-              if (answerState === "wrong" && isChosen)   { bg = "rgba(239,68,68,0.2)"; border = "#ef4444"; textColor = "#b91c1c"; }
-              if (answerState === "wrong" && isCorrect)  { bg = "rgba(34,197,94,0.15)"; border = "#22c55e"; textColor = "#15803d"; }
+              if (answerState === "correct" && isChosen) { bg = "#dcfce7"; border = "#15803d"; textColor = "#14532d"; }
+              if (answerState === "wrong" && isChosen)   { bg = "#fee2e2"; border = "#b91c1c"; textColor = "#7f1d1d"; }
+              if (answerState === "wrong" && isCorrect)  { bg = "#dcfce7"; border = "#15803d"; textColor = "#14532d"; }
 
               return (
                 <button
