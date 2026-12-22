@@ -1589,7 +1589,17 @@ const SHORT={bfast:'Breakfast',snack1:'Snack',lunch:'Lunch',snack2:'Snack',dinne
   // redraws Settings, which loads the map. Anything ordering-dependent here
   // fetches the wrong language's map. prefs is read far above this point.
   const VLANG=(prefs.lang||'en');
-  let VSPRITE='voice/hexi-'+VLANG+'.mp3', VMAP='voice/hexi-'+VLANG+'.json';
+  // The sprite files keep their names across rebuilds and _headers caches them for
+  // a day, with thirty days of stale-while-revalidate. Before a language's sprite
+  // existed, its URL fell through the "/* -> /index.html 200" SPA fallback, so the
+  // browser cached the HTML shell as a success under that exact URL — and a cached
+  // response is not revalidated until it expires. Shipping the audio therefore does
+  // not reach anyone who opened the lab in that language first. The query gives the
+  // sprite a new cache key without changing the path _headers matches, so school
+  // networks still get the caching the long max-age is there for.
+  // Bump VREV whenever a sprite file is replaced.
+  const VREV='1';
+  let VSPRITE='voice/hexi-'+VLANG+'.mp3?v='+VREV, VMAP='voice/hexi-'+VLANG+'.json?v='+VREV;
 let vCtx=null,vBuf=null,vMap=null,vPending=null,vMapPending=null,vPlaying=[],vTimer=0,vBtn=null;
 const vSupported=typeof AudioContext!=='undefined'||typeof webkitAudioContext!=='undefined';
 // The map is under a kilobyte, so it loads as soon as the voice is switched on:
