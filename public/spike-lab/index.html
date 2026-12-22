@@ -1614,6 +1614,23 @@ function vSyncButtons(){
     b.hidden=!ids.length||!vMap||!ids.every(vHas);
   });
 }
+// Speakers are born hidden, so one added after the last sync — a tab's tip, a new
+// caption row — would stay hidden even with its clips loaded. Sync as soon as one
+// lands, which covers every render path without each having to remember.
+(function watchSpeakers(){
+  if(!window.MutationObserver||!document.body)return;
+  let queued=false;
+  new MutationObserver(ms=>{
+    if(queued)return;
+    for(const m of ms)for(const nd of m.addedNodes){
+      if(nd.nodeType===1&&(nd.matches&&nd.matches('[data-vsay]')||nd.querySelector&&nd.querySelector('[data-vsay]'))){
+        queued=true;
+        Promise.resolve().then(()=>{queued=false;try{vSyncButtons()}catch(e){}});
+        return;
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+})();
 function vLoad(){
   if(vPending)return vPending;
   if(!vSupported)return Promise.reject(new Error('no audio'));
@@ -1630,6 +1647,11 @@ function vLoad(){
   vPending.catch(()=>{vPending=null});
   return vPending;
 }
+// Hexi's recorded sprite and the browser's speechSynthesis are separate audio
+// channels. Nothing in the Web Audio or Speech APIs links them, so starting one
+// has to stop the other explicitly or a child hears two voices at once. Assigned
+// for real further down, once the intro's timer exists.
+var stopOtherVoice=function(){};
 function vStop(){
   clearTimeout(vTimer);
   vPlaying.forEach(sn=>{try{sn.onended=null;sn.stop()}catch(e){}});
@@ -1640,6 +1662,7 @@ function vStop(){
 function vSay(ids,btn){
   if(!prefs.voice||!ids||!ids.length)return;
   vStop();
+  stopOtherVoice();   // the read-aloud voice must not talk over Hexi
   if(btn){vBtn=btn;btn.setAttribute('aria-pressed','true')}
   vLoad().then(()=>{
     if(vCtx.state==='suspended')vCtx.resume();
@@ -2239,12 +2262,13 @@ function renderThink(p,lm,v0){
 }
 const LINTRO=[['The front of the box is like an ad.','happy'],['Let’s look where the facts hide.','detective'],['This box tells the truth. Every package has one.','detective'],['It tells us how big my ride will be!','zoom']];
 let lIntroS=1,lIntroT=0;
-function sayLine(t,done){if(!(prefs.read&&canSpeak&&hasVoiceFor(speechTag()))){if(done)lIntroT=setTimeout(done,3400);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=speechTag();u.rate=.95;u.onend=()=>{if(done)lIntroT=setTimeout(done,700)};speechSynthesis.speak(u)}catch(e){if(done)lIntroT=setTimeout(done,3400)}}
+function sayLine(t,done){if(!(prefs.read&&canSpeak&&hasVoiceFor(speechTag()))){if(done)lIntroT=setTimeout(done,3400);return}try{vStop();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=speechTag();u.rate=.95;u.onend=()=>{if(done)lIntroT=setTimeout(done,700)};speechSynthesis.speak(u)}catch(e){if(done)lIntroT=setTimeout(done,3400)}}
 function introGo(n){clearTimeout(lIntroT);lIntroS=Math.max(1,Math.min(4,n));const el=$('lIntro');el.dataset.s=lIntroS;
   $('lIntroCap').textContent=LINTRO[lIntroS-1][0];$('lIntroHexi').innerHTML=hexi(LINTRO[lIntroS-1][1],44);
   $('lIntroDots').innerHTML=[1,2,3,4].map(i=>`<i class="${i<=lIntroS?'on':''}"></i>`).join('');
   $('lIntroBack').disabled=lIntroS===1;$('lIntroNext').hidden=lIntroS===4;
   const auto=!RM.matches&&lIntroS<4;sayLine(LINTRO[lIntroS-1][0],auto?()=>introGo(lIntroS+1):null)}
+stopOtherVoice=function(){clearTimeout(lIntroT);try{speechSynthesis.cancel()}catch(e){}};
 function openIntro(){$('lIntro').hidden=false;introGo(1);$('lIntro').scrollIntoView({block:'nearest'})}
 function closeIntro(){clearTimeout(lIntroT);try{speechSynthesis.cancel()}catch(e){}$('lIntro').hidden=true;if(!prefs.seenLabelIntro){prefs.seenLabelIntro=true;savePrefs()}}
 const SNAPQ=[
@@ -2454,6 +2478,7 @@ function openTip(t){const b=tipBar(t);if(b){b.setAttribute('data-open','1');vTip
 function vTipSpeak(bar,t){
   const b=bar.querySelector('[data-vsay]'); if(!b)return;
   b.dataset.ids='tip_'+t;
+  vSyncButtons();   // the ids are set after insertion, so the speaker needs re-testing
   if(prefs.voice)vSay(['tip_'+t],b);
 }
 function closeTip(t){
@@ -2470,7 +2495,7 @@ document.addEventListener('click',e=>{
   const t=bar.id.slice(4);
   if(o)bar.setAttribute('data-open','1');else closeTip(t);
 });
-function show(t){if(t==='body'){show('plate');setTimeout(()=>{const b=$('bodyBox');if(b&&!b.hidden)b.scrollIntoView({block:'start'})},0);return}document.body.dataset.tab=t;TABS.forEach(x=>{$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});if(t==='label'&&!prefs.seenLabelIntro&&$('lIntro').hidden)openIntro();if(t==='journey')playStage();if(t!=='label'&&!$('lIntro').hidden){clearTimeout(lIntroT)}if(t==='today'&&typeof renderToday==='function'){renderToday();renderDaily();renderBook()}vStop();tipFor(t)}
+function show(t){if(t==='body'){show('plate');setTimeout(()=>{const b=$('bodyBox');if(b&&!b.hidden)b.scrollIntoView({block:'start'})},0);return}document.body.dataset.tab=t;TABS.forEach(x=>{$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});if(t==='label'&&!prefs.seenLabelIntro&&$('lIntro').hidden)openIntro();if(t==='journey')playStage();if(t!=='label'&&!$('lIntro').hidden){stopOtherVoice()}if(t==='today'&&typeof renderToday==='function'){renderToday();renderDaily();renderBook()}vStop();tipFor(t)}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)};
 
 
