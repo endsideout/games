@@ -1268,6 +1268,21 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
 // to ship.
 var LANG='en', DICT=null;
 function TR(x){ return (DICT && typeof x==='string' && DICT[x]) || x; }
+// BCP-47 tag per language, for SpeechSynthesis. Mexican Spanish by default,
+// matching the register the text is written in.
+var SPEECH_TAG={en:'en-US', es:'es-MX'};
+function speechTag(){ return SPEECH_TAG[LANG] || LANG || 'en-US'; }
+// True only when the device actually has a voice for this language. Without
+// this a device with no Spanish voice reads Spanish with an English one,
+// which for a child still learning to read is worse than saying nothing.
+function hasVoiceFor(tag){
+  try{
+    const want=(tag||'en').slice(0,2).toLowerCase();
+    const list=speechSynthesis.getVoices()||[];
+    if(!list.length)return true;            // not populated yet: let it try
+    return list.some(v=>(v.lang||'').slice(0,2).toLowerCase()===want);
+  }catch(e){ return true; }
+}
 
 // Walks text nodes and the three attributes that carry readable text.
 function translateDOM(root){
@@ -1546,7 +1561,15 @@ const SHORT={bfast:'Breakfast',snack1:'Snack',lunch:'Lunch',snack2:'Snack',dinne
 // nothing is fetched until the first play, so a child who never turns audio on
 // downloads none of it. Chained clips join at colons and sentence ends, which is
 // where a speaker would pause anyway.
-const VSPRITE='voice/hexi-en.mp3', VMAP='voice/hexi-en.json';
+// Set from the chosen language in applyLang(). A sprite that does not exist
+  // yet simply fails to load, and vSyncButtons() then hides every speaker,
+  // which is the honest outcome: no voice rather than the wrong language.
+  // Derived from the saved preference at declaration, not in applyLang(): the
+  // voice list can fire 'voiceschanged' before the dictionary resolves, which
+  // redraws Settings, which loads the map. Anything ordering-dependent here
+  // fetches the wrong language's map. prefs is read far above this point.
+  const VLANG=(prefs.lang||'en');
+  let VSPRITE='voice/hexi-'+VLANG+'.mp3', VMAP='voice/hexi-'+VLANG+'.json';
 let vCtx=null,vBuf=null,vMap=null,vPending=null,vMapPending=null,vPlaying=[],vTimer=0,vBtn=null;
 const vSupported=typeof AudioContext!=='undefined'||typeof webkitAudioContext!=='undefined';
 // The map is under a kilobyte, so it loads as soon as the voice is switched on:
@@ -1557,7 +1580,7 @@ function vLoadMap(){
   if(!vMapPending){
     vMapPending=fetch(VMAP).then(r=>r.ok?r.json():Promise.reject())
       .then(j=>{vMap=j;vSyncButtons();return j})
-      .catch(()=>{vMapPending=null});
+      .catch(()=>{vMapPending=null;vSyncButtons();});  // no map for this language: hide every speaker
   }
   return vMapPending;
 }
@@ -1566,7 +1589,9 @@ function vHas(id){return !!(vMap&&vMap.clips&&vMap.clips[id])}
 function vSyncButtons(){
   document.querySelectorAll('[data-vsay]').forEach(b=>{
     const ids=(b.dataset.ids||'').split(',').filter(Boolean);
-    b.hidden=!ids.length||(!!vMap&&!ids.every(vHas));
+    // vMap null means the sprite for this language never loaded, so there is
+    // nothing any of these buttons could play.
+    b.hidden=!ids.length||!vMap||!ids.every(vHas);
   });
 }
 function vLoad(){
@@ -2181,7 +2206,7 @@ function renderThink(p,lm,v0){
 }
 const LINTRO=[['The front of the box is like an ad.','happy'],['Let’s look where the facts hide.','detective'],['This box tells the truth. Every package has one.','detective'],['It tells us how big my ride will be!','zoom']];
 let lIntroS=1,lIntroT=0;
-function sayLine(t,done){if(!(prefs.read&&canSpeak)){if(done)lIntroT=setTimeout(done,3400);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.onend=()=>{if(done)lIntroT=setTimeout(done,700)};speechSynthesis.speak(u)}catch(e){if(done)lIntroT=setTimeout(done,3400)}}
+function sayLine(t,done){if(!(prefs.read&&canSpeak&&hasVoiceFor(speechTag()))){if(done)lIntroT=setTimeout(done,3400);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=speechTag();u.rate=.95;u.onend=()=>{if(done)lIntroT=setTimeout(done,700)};speechSynthesis.speak(u)}catch(e){if(done)lIntroT=setTimeout(done,3400)}}
 function introGo(n){clearTimeout(lIntroT);lIntroS=Math.max(1,Math.min(4,n));const el=$('lIntro');el.dataset.s=lIntroS;
   $('lIntroCap').textContent=LINTRO[lIntroS-1][0];$('lIntroHexi').innerHTML=hexi(LINTRO[lIntroS-1][1],44);
   $('lIntroDots').innerHTML=[1,2,3,4].map(i=>`<i class="${i<=lIntroS?'on':''}"></i>`).join('');
@@ -2447,10 +2472,16 @@ function renderPrefsUI(){
   $('prefFast').checked=prefs.fasting;$('prefBody').checked=prefs.showBody;$('prefRead').checked=prefs.read;
   $('prefVoice').checked=!!prefs.voice;document.body.classList.toggle('voice-on',!!prefs.voice);
   if(prefs.voice)vLoadMap();
-  $('prefRead').closest('label').hidden=!canSpeak;
-  document.body.classList.toggle('read-on',prefs.read&&canSpeak);
+  // Read-aloud is offered only when the device has a voice for the language
+  // on screen. Offering it and then saying nothing is worse than not offering.
+  const readable=canSpeak&&hasVoiceFor(speechTag());
+  $('prefRead').closest('label').hidden=!readable;
+  document.body.classList.toggle('read-on',prefs.read&&readable);
   $('bodyBox').hidden=!prefs.showBody;
 }
+// The voice list arrives after first paint on most browsers, so the settings
+// panel is redrawn once it does: until then hasVoiceFor() has nothing to go on.
+try{ if(window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged',()=>{try{renderPrefsUI()}catch(e){}}); }catch(e){}
 function applyPrefs(){
   savePrefs();
   renderGroups();renderPresets();
@@ -2593,7 +2624,7 @@ $('clearYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith(
   prefs={...PDEF};dsave0=null;applyPrefs();try{localStorage.removeItem(PKEY)}catch(e){}closePrefs();show('today');window.scrollTo(0,0);toast('Your data is cleared from this device.')};
 document.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b||!canSpeak)return;const sc=b.closest('[data-say-scope]');if(!sc)return;
   const c=sc.cloneNode(true);c.querySelectorAll('.say,svg,select,.sr-skip').forEach(x=>x.remove());const text=c.textContent.replace(/\s+/g,' ').trim();
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}catch(err){}});
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=speechTag();u.rate=.95;speechSynthesis.speak(u)}catch(err){}});
 
 
 // ---------- Storage helpers ----------
