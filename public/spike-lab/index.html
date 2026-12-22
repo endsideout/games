@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en-US"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!-- © 2026 EndsideOut, Inc. All rights reserved.
      Third-party components keep their own licences: the bundled Baloo 2 and Nunito
      faces are under the SIL Open Font License, and the on-device text recognition
@@ -1268,10 +1268,14 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
 // to ship.
 var LANG='en', DICT=null;
 function TR(x){ return (DICT && typeof x==='string' && DICT[x]) || x; }
-// BCP-47 tag per language, for SpeechSynthesis. Mexican Spanish by default,
-// matching the register the text is written in.
-var SPEECH_TAG={en:'en-US', es:'es-MX'};
-function speechTag(){ return SPEECH_TAG[LANG] || LANG || 'en-US'; }
+// The BCP-47 tag each language is presented as: to assistive technology via
+// <html lang>, and to SpeechSynthesis when reading aloud. The short code (es)
+// stays the dictionary and sprite key; the full tag (es-US) is what the outside
+// world sees, so a screen reader or TTS engine picks a US Spanish voice rather
+// than guessing at a regional one.
+var LOCALE={en:'en-US', es:'es-US'};
+function localeTag(){ return LOCALE[LANG] || LANG || 'en-US'; }
+function speechTag(){ return localeTag(); }
 // True only when the device actually has a voice for this language. Without
 // this a device with no Spanish voice reads Spanish with an English one,
 // which for a child still learning to read is worse than saying nothing.
@@ -1353,7 +1357,7 @@ function noteStoreFail(e){
 })();
 
 // ---------- Settings (saved only on this device) ----------
-document.documentElement.lang='en';
+document.documentElement.lang='en-US';  // full tag, as LOCALE gives for every language
 const PKEY='spikelab-prefs-v1';
 const PDEF={lang:'en',onboarded:false,band:null,ex:[],fasting:false,showBody:true,read:false,voice:false,voiceAsked:false,seenKey:false,seenLabelIntro:false,look:'day',tips:{}};
 let prefs={...PDEF};
@@ -3041,7 +3045,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
     if(!DICT)return;
     langTables().forEach(t=>translateData(t,0));
     translateDOM(document.body);
-    document.documentElement.lang=LANG;
+    document.documentElement.lang=localeTag();
   }
   function loadLang(code){
     return fetch('lang/'+code+'.json')
