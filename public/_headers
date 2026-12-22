@@ -38,3 +38,9 @@
 # asked for them on every visit.
 /first-paycheck/fonts/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+
+# Language dictionaries: small, and a fix to a translation has to reach the
+# classroom straight away, so these revalidate like index.html rather than
+# sitting in cache for a day like the voice and OCR bundles.
+/spike-lab/lang/*
+  Cache-Control: no-cache
