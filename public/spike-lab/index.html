@@ -203,6 +203,27 @@ main{padding-block:20px 40px}
 .meethexi::before{content:"";width:16px;height:18px;flex:0 0 auto;background:var(--hexi,#F7C948);
   border:2px solid var(--ink);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .meethexi:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* The grown-up page is reachable from Today and from the footer, so an adult
+   who picks the device up finds it without hunting through a child's tabs. */
+.grownbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:10px;
+  border:2px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;
+  padding:8px 16px;font:800 .9rem var(--display);cursor:pointer}
+.grownbtn:hover{color:var(--ink);border-color:var(--ink)}
+.grownbtn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sitefoot .grownlink{background:none;border:0;padding:0;font:inherit;font-weight:800;
+  color:var(--accent);text-decoration:underline;cursor:pointer;min-height:44px}
+.gbox{max-width:680px}
+.gsec{display:grid;gap:8px}
+.gsec h3{font-family:var(--body);font-size:.78rem;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accent);margin:0}
+.gsec p{margin:0}
+.gsec ul{margin:0;padding-left:20px;display:grid;gap:7px}
+.gsec li{line-height:1.45}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.gstat{background:var(--sunk);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.gstat b{font-family:var(--display);font-size:1.7rem;line-height:1.05;color:var(--ink)}
+.gstat span{font-weight:700;font-size:.9rem}
+.gstat small{color:var(--muted);font-size:.78rem;line-height:1.35}
 /* Quiet by design: a child never needs to read this, but it has to be on the page. */
 .sitefoot{margin:32px 0 8px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
 .sitefoot p{margin:0;font-size:.8rem;color:var(--muted)}
@@ -356,6 +377,8 @@ fieldset{border:0;margin:0;padding:0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button.evt{color:#F7A35C}}
 .evswitch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.evswitch .chip small{font-weight:600;opacity:.8;margin-left:4px}
 .eventbanner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px dashed #9C4410}
+    .storewarn{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px dashed var(--hill-fill);margin-bottom:14px}
+    .storewarn p{margin:0;flex:1 1 16rem;min-width:0}
 .eventbanner p{margin:0;flex:1 1 260px}
 .tamed{display:flex;gap:10px;flex-wrap:wrap}
 .tamed span{display:inline-flex;align-items:center;gap:4px;font-size:.85rem;font-weight:700;border-radius:999px;padding:3px 10px 3px 4px;background:var(--sunk)}
@@ -762,8 +785,14 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
       <h2 style="font-size:1.9rem">Today in Spike Lab</h2>
       <p class="lead">One puzzle a day, the same for everyone. Solve it, then compare answers with your class.</p>
       <button class="meethexi" type="button" id="meetHexi" hidden>Meet Hexi</button>
+      <button class="grownbtn" type="button" id="forGrownups">For grown-ups</button>
       <button class="say" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Read to me</button>
     </div><div class="scene" data-scene="today" aria-hidden="true"></div></div>
+    <div class="box storewarn" id="storeWarn" hidden>
+      <span id="storeWarnHexi" aria-hidden="true"></span>
+      <p id="storeWarnText"></p>
+      <button class="primary" id="storeWarnOk" style="margin-top:0">Got it</button>
+    </div>
     <div class="todaygrid">
       <div class="box daily" id="dailyBox" aria-live="polite"></div>
       <div class="todayside">
@@ -1101,6 +1130,7 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
     <div><button class="primary" id="next" hidden>Next case</button></div>
   </section>
   <footer class="sitefoot">
+    <p><button type="button" class="grownlink" data-grown>For grown-ups: what this is, and what it collects</button></p>
     <p>&copy; 2026 EndsideOut, Inc. All rights reserved.</p>
     <p class="thirdparty">Fonts under the SIL Open Font License. Label reading by Tesseract.js, Apache&nbsp;2.0.</p>
   </footer>
@@ -1145,10 +1175,67 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
     <p class="healthnote">Spike Lab is for learning. It's not medical advice. If you have diabetes, food allergies or another health need, follow your care team's plan. If thinking about food ever makes you worried or upset, talk to a grown-up you trust.</p>
   </div>
 </div>
+<div class="sheet" id="grownSheet" hidden>
+  <div class="sheetbox gbox" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 id="gsTitle">For grown-ups</h2>
+      <button class="primary" id="gsDone" style="margin-top:0">Done</button>
+    </div>
+
+    <div class="gsec">
+      <h3>What this is</h3>
+      <p>Spike Lab teaches children of about 8 to 12 how food affects their energy. Hexi is a sugar molecule who takes a ride through the day &mdash; a steady cruise after some meals, a rollercoaster after others. Your child builds meals and learns to predict the shape, then what to add to smooth it out.</p>
+    </div>
+
+    <div class="gsec">
+      <h3>What it never does</h3>
+      <ul>
+        <li>It never calls a food good or bad, and never tells a child a choice was wrong.</li>
+        <li>It never mentions weight, calories or dieting. Not anywhere.</li>
+        <li>When a wave is steep it suggests <b>adding</b> something &mdash; fibre, protein, a walk &mdash; never taking food away.</li>
+        <li>Children see a line, a shape name and a sentence. Never a number.</li>
+      </ul>
+    </div>
+
+    <div class="gsec">
+      <h3>What it collects: nothing</h3>
+      <ul>
+        <li>No name, email, birthday or account. There is nothing to sign in to.</li>
+        <li>Progress is kept in this browser on this device and nowhere else. Clearing the browser clears it.</li>
+        <li>If your child photographs a food label, the photo is read <b>on the device</b>. It is never uploaded and never stored.</li>
+        <li>Nothing is sent to us. There is no advertising and no third-party tracking.</li>
+      </ul>
+    </div>
+
+    <div class="gsec">
+      <h3>On this device</h3>
+      <p class="note">Read from this device only. Nobody else can see it, and it is not sent anywhere.</p>
+      <div class="gstats" id="gStats"></div>
+    </div>
+
+    <div class="gsec">
+      <h3>Reading it aloud</h3>
+      <p>Hexi can read things out loud. Turn it on under Settings, or answer &ldquo;Yes, read to me&rdquo; the first time Spike Lab opens. Headphones help in a busy room. Every screen also works with the read-aloud built into the phone, tablet or Chromebook.</p>
+    </div>
+
+    <div class="gsec">
+      <h3>Three things worth asking</h3>
+      <ul>
+        <li>&ldquo;What shape did your lunch make?&rdquo;</li>
+        <li>&ldquo;What could we add to that to flatten it out?&rdquo;</li>
+        <li>&ldquo;Which one keeps you going longer, and how do you know?&rdquo;</li>
+      </ul>
+    </div>
+
+    <p class="healthnote">Spike Lab is a teaching game, not medical advice. If your child has diabetes, food allergies or another health need, follow your care team&rsquo;s plan. If thinking about food ever makes your child worried or upset, step away from it and talk together.</p>
+  </div>
+</div>
+
 <div class="sheet" id="questSheet" hidden>
   <div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="qsTitle">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="qsTitle">Hi, grown-up!</h2><button class="primary" id="qsDone" style="margin-top:0">Done</button></div>
     <div class="parentcard" id="qsBody"></div>
+    <p><button type="button" class="grownlink" data-grown>Read more for grown-ups</button></p>
     <p class="healthnote">Spike Lab teaches kids how food affects their energy. Quests are free, use what you already have, and take a few minutes. Spike Lab collects nothing about your family; your child's progress stays on this device.</p>
   </div>
 </div>
@@ -1165,13 +1252,37 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
 <script>
 (function(){
 
+// ---------- Storage health ----------
+// Every write below used to swallow its own failure. A child in private browsing,
+// with site data blocked, or with a full quota could play a whole session and lose
+// all of it with no signal at all. SOK says whether this browser is really keeping
+// anything; SWHY says which kind of failure it is. Declared here, above everything
+// that writes, because savePrefs() runs before the storage helpers are reached.
+var SOK=true, SWHY='';
+function quotaish(e){
+  return !!e && (e.name==='QuotaExceededError' || e.name==='NS_ERROR_DOM_QUOTA_REACHED' || e.code===22);
+}
+function noteStoreFail(e){
+  SOK=false;
+  if(!SWHY)SWHY=quotaish(e)?'full':'blocked';
+  showStoreWarn();
+}
+(function probeStore(){
+  const k='spikelab-probe';
+  try{
+    localStorage.setItem(k,'1');
+    if(localStorage.getItem(k)!=='1')throw new Error('readback');
+    localStorage.removeItem(k);
+  }catch(e){ SOK=false; SWHY=quotaish(e)?'full':'blocked'; }
+})();
+
 // ---------- Settings (saved only on this device) ----------
 document.documentElement.lang='en';
 const PKEY='spikelab-prefs-v1';
 const PDEF={onboarded:false,band:null,ex:[],fasting:false,showBody:true,read:false,voice:false,voiceAsked:false,seenKey:false,seenLabelIntro:false,look:'day',tips:{}};
 let prefs={...PDEF};
 try{const p=JSON.parse(localStorage.getItem(PKEY));if(p&&typeof p==='object')prefs={...PDEF,...p}}catch(e){}
-function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(prefs))}catch(e){}}
+function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(prefs))}catch(e){noteStoreFail(e)}}
 const EXCL=[{k:'meat',n:'Meat & gelatin'},{k:'egg',n:'Eggs'},{k:'dairy',n:'Milk & dairy'},{k:'peanut',n:'Peanuts'},{k:'wheat',n:'Wheat'}];
 const TAGS={turkey:['meat'],mashed:['dairy'],stuffing:['wheat'],roll:['wheat'],pie:['egg','dairy','wheat'],chocolate:['dairy'],pbcup:['peanut','dairy'],gummies:['meat'],candycorn:['meat'],chicken:['meat'],eggs:['egg'],pancakes:['egg','dairy','wheat'],cookie:['egg','dairy','wheat'],milk:['dairy'],cheese:['dairy'],yogurt:['dairy'],pb:['peanut'],whitebread:['wheat'],wheatbread:['wheat']};
 const okId=id=>!(TAGS[id]||[]).some(t=>prefs.ex.includes(t));
@@ -2302,6 +2413,71 @@ $('welcomeVoice').onclick=e=>{
   prefs.voiceAsked=true;prefs.voice=on;savePrefs();renderPrefsUI();
   if(on){vLoad().then(()=>vSay(['intro_hi'])).catch(()=>{})}else{vStop()}
 };
+
+// ---- For grown-ups -------------------------------------------------------
+// Everything here is read out of this device's own storage at render time and
+// goes nowhere. It is the whole of Spike Lab's reporting: a child shows it to
+// a parent, or a teacher reads it off the screen at the end of a session.
+function gStat(n,label,sub){
+  return `<div class="gstat"><b>${n}</b><span>${label}</span>${sub?`<small>${sub}</small>`:''}</div>`}
+function renderGrown(){
+  const box=$('gStats'); if(!box)return;
+  let out='', warn='';
+  if(!SOK){
+    warn = '<p class="healthnote" style="grid-column:1/-1">'
+      + (SWHY==='full'
+         ? '<b>This device has run out of room to save.</b> Spike Lab still works, but new progress is not being kept. Clearing other site data for this browser usually fixes it.'
+         : '<b>This browser is not saving anything.</b> Private or incognito browsing, blocked site data, or a school device policy will all do this. Spike Lab still works, but progress disappears when the tab closes.')
+      + ' Nothing has been lost from anywhere else, because nothing is ever sent off the device.</p>';
+  }
+  try{
+    const all=[...FOODS.map(f=>f.id),...CANDY.map(c=>c.id)].filter(okId);
+    const got=all.filter(id=>dl.cards.includes(id)).length;
+    const ans=Object.values(dl.ans||{});
+    const right=ans.filter(a=>a&&a.ok).length;
+    const stars=Object.values((ds()||{}).stars||{}).reduce((a,b)=>a+(b||0),0);
+    const tricks=((typeof mev!=='undefined'&&mev.tricks)||[]).length;
+    const tamed=((typeof ev!=='undefined'&&ev.tamed)||[]).length;
+    const exps=(typeof xp!=='undefined'&&xp.done)||0;
+    out+=gStat(`${got}/${all.length}`,'Food cards found','Each one comes from solving a daily puzzle.');
+    out+=gStat(ans.length,ans.length===1?'Day played':'Days played',
+      ans.length?`${right} first guess${right===1?'':'es'} right.`:'No puzzles answered yet.');
+    out+=gStat(stars,stars===1?'Detective star':'Detective stars','Out of 9 across the three levels.');
+    if(tricks)out+=gStat(tricks,tricks===1?'Brake trick learned':'Brake tricks learned','Ways to flatten a big meal.');
+    if(tamed)out+=gStat(tamed,tamed===1?'Treat tamed':'Treats tamed','Pairing a sweet with a brake.');
+    if(exps)out+=gStat(exps,exps===1?'Experiment finished':'Experiments finished','Tested on their own body over several days.');
+    if(!ans.length&&!got)out='<p class="note">Nothing yet &mdash; this fills in once your child has played. Start with the daily puzzle on Today.</p>';
+  }catch(err){
+    out='<p class="note">Progress could not be read from this browser. Nothing is lost; private browsing can cause it.</p>';
+  }
+  box.innerHTML=warn+out;
+}
+// The bar can only be shown, never remembered as dismissed: the thing that is
+  // broken is remembering. So it appears once per load, and stays gone after a tap.
+  let storeWarnShown=false;
+  function showStoreWarn(){
+    if(SOK||storeWarnShown)return;
+    const box=$('storeWarn'), txt=$('storeWarnText');
+    if(!box||!txt)return;
+    storeWarnShown=true;
+    txt.textContent = SWHY==='full'
+      ? 'You can still play everything. This device is out of room to save, so your food cards will not be here next time. That is the device, not you.'
+      : 'You can still play everything. This browser will not let Spike Lab remember your cards, so they will not be here next time. That is the browser, not you.';
+    box.hidden=false;
+  }
+  function openGrown(){lastFocus=document.activeElement;renderGrown();$('grownSheet').hidden=false;$('gsDone').focus()}
+function closeGrown(){$('grownSheet').hidden=true;if(lastFocus)lastFocus.focus()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#forGrownups')||e.target.closest('[data-grown]')){
+    if(!$('questSheet').hidden)$('questSheet').hidden=true;
+    openGrown();
+  }
+});
+$('gsDone').onclick=closeGrown;
+const _sw=$('storeWarnOk'); if(_sw)_sw.onclick=()=>{$('storeWarn').hidden=true};
+showStoreWarn();
+$('grownSheet').onclick=e=>{if(e.target===$('grownSheet'))closeGrown()};
+document.addEventListener('keydown',e=>{if(!$('grownSheet').hidden&&e.key==='Escape')closeGrown()});
 // A second viewing is not a first run: re-opening must not restart the tour.
 let welcomeReopened=false;
 document.addEventListener('click',e=>{
@@ -2359,7 +2535,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b||!c
 
 // ---------- Storage helpers ----------
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){noteStoreFail(e)}};
 
 // ---------- Candy Pairing Lab (seasonal) ----------
 const CANDY=[

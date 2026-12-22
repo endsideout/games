@@ -92,4 +92,40 @@ test.describe("Spike Lab", () => {
     await expect(page).toHaveURL(/\/spike-lab\/index\.html$/);
     await expect(page.getByRole("heading", { name: "Spike Lab", level: 1 })).toBeVisible();
   });
+  // Storage failure used to be silent: every write swallowed its own error, so a
+  // child in private browsing could play a whole session and lose it with no
+  // signal. These two pin the signal in place, because the failure mode is by
+  // definition invisible without a test.
+  test("says so when the browser will not save anything", async ({ page }) => {
+    await page.addInitScript(() => {
+      const denied = () => {
+        throw new DOMException("denied", "SecurityError");
+      };
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        get: () => ({
+          getItem: denied, setItem: denied, removeItem: denied,
+          key: () => null, clear: () => {}, length: 0,
+        }),
+      });
+    });
+    await page.goto(LAB);
+
+    const warn = page.locator("#storeWarn");
+    await expect(warn).toBeVisible();
+    await expect(warn).toContainText(/will not let Spike Lab remember/i);
+
+    // The lab still has to be playable. A child losing their cards is bad; a
+    // child locked out of the whole app because of it is worse.
+    await expect(page.locator("#dailyBox")).not.toBeEmpty();
+
+    // And it can be dismissed, since nagging cannot be remembered either.
+    await warn.getByRole("button", { name: /got it/i }).click();
+    await expect(warn).toBeHidden();
+  });
+
+  test("says nothing when the browser saves normally", async ({ page }) => {
+    await page.goto(LAB);
+    await expect(page.locator("#storeWarn")).toBeHidden();
+  });
 });
