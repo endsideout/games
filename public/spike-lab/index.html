@@ -1268,6 +1268,22 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
 // to ship.
 var LANG='en', DICT=null;
 function TR(x){ return (DICT && typeof x==='string' && DICT[x]) || x; }
+  // A whole sentence with named {placeholders}, translated as one unit so the
+  // translator controls word order. The English source is the dictionary key, so
+  // an untranslated sentence still reads correctly.
+  function TF(src,vars){
+    const s=TR(src);
+    return s.replace(/\{(\w+)\}/g,function(m,k){
+      return (vars && k in vars) ? vars[k] : m;
+    });
+  }
+  // Count-dependent sentences. Both English forms are dictionary keys in their own
+  // right, because Spanish does not pluralise by appending an s and the split does
+  // not always fall in the same place as English's.
+  function TFN(n,one,other,vars){
+    const v=Object.assign({n:n},vars||{});
+    return TF(n===1?one:other,v);
+  }
 // The BCP-47 tag each language is presented as: to assistive technology via
 // <html lang>, and to SpeechSynthesis when reading aloud. The short code (es)
 // stays the dictionary and sprite key; the full tag (es-US) is what the outside
@@ -1484,15 +1500,15 @@ function verdict(m){
 function tips(ids,m){
   if(!m)return['Tap a meal on the left to start your experiment.'];
   const out=[];const has=id=>ids.includes(id);
-  if(has('soda')||has('juice'))out.push('Swap <b>soda or juice</b> for water or milk. Drinks with sugar hit your blood fastest.');
-  if(m.t.p<4&&m.peak>=35)out.push('Add a <b>protein</b> like eggs, yogurt, cheese or peanut butter. Protein is a strong brake.');
-  if(m.t.fi<4&&m.peak>=35)out.push('Add <b>fiber</b>: fruit, veggies, beans or whole grains slow sugar down.');
-  if(has('whitebread'))out.push('Try <b>whole wheat bread</b> instead of white. Same taste idea, more fiber.');
-  if(has('whiterice'))out.push('Try <b>brown rice</b>. The outer layer has fiber that acts like a brake.');
-  if(has('sugarcereal'))out.push('Try <b>oatmeal with berries</b> instead of sugary cereal.');
-  if(!out.length)out.push(m.peak<35?'<b>Nice balance!</b> You have gas and brakes working together.':'Add one more <b>brake food</b> and watch the wave flatten.');
+  if(has('soda')||has('juice'))out.push(TR('Swap <b>soda or juice</b> for water or milk. Drinks with sugar hit your blood fastest.'));
+  if(m.t.p<4&&m.peak>=35)out.push(TR('Add a <b>protein</b> like eggs, yogurt, cheese or peanut butter. Protein is a strong brake.'));
+  if(m.t.fi<4&&m.peak>=35)out.push(TR('Add <b>fiber</b>: fruit, veggies, beans or whole grains slow sugar down.'));
+  if(has('whitebread'))out.push(TR('Try <b>whole wheat bread</b> instead of white. Same taste idea, more fiber.'));
+  if(has('whiterice'))out.push(TR('Try <b>brown rice</b>. The outer layer has fiber that acts like a brake.'));
+  if(has('sugarcereal'))out.push(TR('Try <b>oatmeal with berries</b> instead of sugary cereal.'));
+  if(!out.length)out.push(m.peak<35?TR('<b>Nice balance!</b> You have gas and brakes working together.'):TR('Add one more <b>brake food</b> and watch the wave flatten.'));
   const res=out.slice(0,2);
-  if(m.peak>=35)res.push('<span class="free">Free</span>Eat the veggies or protein on your plate <b>first</b>, then the bread, rice or treat. It can make the wave gentler. A short walk after eating helps too.');
+  if(m.peak>=35)res.push(TR('<span class="free">Free</span>Eat the veggies or protein on your plate <b>first</b>, then the bread, rice or treat. It can make the wave gentler. A short walk after eating helps too.'));
   return res;
 }
 
@@ -1533,7 +1549,7 @@ $('guessOpts').onclick=e=>{const b=e.target.closest('[data-guess]');if(!b||!gues
   const v=verdict(model(plate));const ok=b.dataset.guess===v.k;guesses.total++;if(ok)guesses.right++;
   const names={steady:'Steady Cruise',hill:'Gentle Hill',spike:'Rollercoaster'};
   const msg=$('guessMsg');msg.hidden=false;
-  msg.innerHTML=(ok?`<span style="color:var(--steady)">You got it! It's a ${v.name}.</span>`:`<span style="color:var(--spike)">Surprise! You guessed ${names[b.dataset.guess]}, but it's a ${v.name}.</span> Look at the gas and brakes below to see why.`)+` <span class="note">Your guesses: ${guesses.right} of ${guesses.total} right.</span>`;
+  msg.innerHTML=(ok?`<span style="color:var(--steady)">${TF("You got it! It's a {shape}.",{shape:v.name})}</span>`:`<span style="color:var(--spike)">${TF("Surprise! You guessed {guess}, but it's a {shape}.",{guess:names[b.dataset.guess],shape:v.name})}</span> ${TR('Look at the gas and brakes below to see why.')}`)+` <span class="note">${TF('Your guesses: {right} of {total} right.',{right:guesses.right,total:guesses.total})}</span>`;
   guessPending=false;reveal=true;renderPlate();reveal=false};
 const groups=[...new Set(FOODS.map(f=>f.g))];
 function renderGroups(){$('groups').innerHTML=groups.map(g=>`<div class="group"><h3>${g}</h3><div class="foods">${FOODS.filter(f=>f.g===g&&okId(f.id)).map(f=>`<button class="food" data-id="${f.id}" aria-label="Add ${f.n}"><span class="em" aria-hidden="true">${fi(f.id)}</span>${f.n}<span class="ct" hidden></span></button>`).join('')}</div></div>`).join('')}
@@ -1645,7 +1661,7 @@ const VICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
   +'<path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/>'
   +'<path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
 function vButton(label){
-  return '<button class="vbtn" type="button" data-vsay aria-pressed="false" aria-label="'+label+'">'+VICON+'</button>';
+  return '<button class="vbtn" type="button" data-vsay hidden aria-pressed="false" aria-label="'+label+'">'+VICON+'</button>';
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-vsay]'); if(!b)return;
@@ -1656,6 +1672,11 @@ document.addEventListener('click',e=>{
 // Which clips say the current caption. Returns [] where no audio exists yet,
 // and the button then stays hidden rather than lying about what it can read.
 const VSLOT={bfast:'cap_bfast',snack1:'cap_snack',lunch:'cap_lunch',snack2:'cap_snack',dinner:'cap_dinner'};
+const SLOTCAP={bfast:'Hexi’s ride for this breakfast: {shape}. {detail}',
+  snack1:'Hexi’s ride for this snack: {shape}. {detail}',
+  lunch:'Hexi’s ride for this lunch: {shape}. {detail}',
+  snack2:'Hexi’s ride for this snack: {shape}. {detail}',
+  dinner:'Hexi’s ride for this dinner: {shape}. {detail}'};
 // Keyed by the verdict's own voice key, never by the words on screen, so that
   // translating the wave names cannot break Hexi's voice.
   const VNAME={flat:'v_flat',steady:'v_steady',hill:'v_hill',spike:'v_spike'};
@@ -1684,8 +1705,8 @@ function setCap(svg,text,short,say){
   b.dataset.ids=(Array.isArray(say)?say.filter(Boolean):[]).join(',');
   vSyncButtons();
 }
-const KEY_MEAL='<b>What is this?</b> The track is Hexi’s energy. The ride starts at your first bite on the left and ends a few hours later on the right.',
-      KEY_DAY='<b>What is this?</b> The track is Hexi’s energy for a whole day — morning on the left, bedtime on the right. Each sign is a part of the day.';
+const KEY_MEAL=TR('<b>What is this?</b> The track is Hexi’s energy. The ride starts at your first bite on the left and ends a few hours later on the right.'),
+      KEY_DAY=TR('<b>What is this?</b> The track is Hexi’s energy for a whole day — morning on the left, bedtime on the right. Each sign is a part of the day.');
 function setChartKey(day){
   const el=document.getElementById('chartKeyTxt');if(!el)return;
   el.innerHTML=day?KEY_DAY:KEY_MEAL;
@@ -1777,7 +1798,7 @@ function renderPlate(){
   drawRide($('chart'),{v:m?u=>rv(m,u*180):null,hide,color:v&&!hide?COL[v.k]:'var(--post)',posts:15,samples:90,dur:3200,ease:true,
     mood:u=>rideMood(m,u*180),fin:v?endMood(v.k):'steady',
     marks:[{u:0,href:'f-'+(plate[0]||'apple'),label:SHORT[curSlot]},{u:.5,href:mk[0][1],label:mk[0][0]},{u:1,href:mk[1][1],label:mk[1][0]}]});
-  setCap($('chart'),hide?'Hexi’s ride is hidden until you guess.':m?`Hexi’s ride for this ${SHORT[curSlot].toLowerCase()}: ${v.name}. ${m.dip?'Up a big hill, then down below the start.':m.peak>=35?'Up a hill, then back down.':'A smooth, steady ride.'}`:'Hexi is waiting at the start. Add food to make a ride.',
+  setCap($('chart'),hide?TR('Hexi’s ride is hidden until you guess.'):m?TF(SLOTCAP[curSlot]||SLOTCAP.lunch,{shape:v.name,detail:m.dip?TR('Up a big hill, then down below the start.'):m.peak>=35?TR('Up a hill, then back down.'):TR('A smooth, steady ride.')}):TR('Hexi is waiting at the start. Add food to make a ride.'),
     null, hide?['cap_hidden']:m?vCapIds(curSlot,v,m):['cap_waiting']);
   if(m&&!hide)queueRide();else{ridePending=false;updateJump()}
   const g=m?m.gas:0,br=m?m.brake:0,mx=Math.max(14,g,br);
@@ -1850,7 +1871,8 @@ function newGame(l){if(l)dlv=l;if(!lvOpen(dlv))dlv=1;const L=LV[dlv];
 $('dLevels').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b||b.disabled)return;newGame(+b.dataset.lv)};
 function descIds(ids){const g=sum(ids,gasOf),br=sum(ids,brakeOf);if(br<1.5)return 'all gas, no brakes';
   const fib=ids.reduce((t,id)=>t+BY[id].fi*1.2,0),pro=ids.reduce((t,id)=>t+BY[id].p*.8,0),fat=ids.reduce((t,id)=>t+BY[id].fa*.6,0);
-  const top=fib>=pro&&fib>=fat?'fiber':pro>=fat?'protein':'fat';return g>br*1.6?`lots of gas, a little ${top}`:top==='fat'?'fat slows it a little':`${top} puts on the brakes`}
+  const top=fib>=pro&&fib>=fat?'fiber':pro>=fat?'protein':'fat';const tn=TR({fiber:'fiber',protein:'protein',fat:'fat'}[top]);
+  return g>br*1.6?TF('lots of gas, a little {what}',{what:tn}):top==='fat'?TR('fat slows it a little'):TF('{what} puts on the brakes',{what:tn})}
 let raceRAF=0;
 function raceMarkup(sides){const lane=(ids,i)=>{const base=i?268:128;return `<g data-lane="${i}"><text x="18" y="${base-92}" stroke="none" style="font:800 20px var(--body);fill:var(--ink)">${names(ids)}</text></g>`};
   return `<svg class="race art" id="raceSvg" viewBox="0 0 720 290" role="img" aria-label="Two rides side by side"><rect width="720" height="290" rx="18" fill="var(--sky)" stroke="none"/>${sides.map(lane).join('')}<g id="raceTracks"></g><use id="rh0" href="#hx-steady" width="54" height="57"/><use id="rh1" href="#hx-steady" width="54" height="57"/></svg>`}
@@ -1912,7 +1934,7 @@ function showFix(c){
     if(rm)plate2.splice(+rm.dataset.rm,1);else plate2.push(ad.dataset.add);moves--;
     const m=model(plate2),win=m&&m.peak<c.goal&&plate2.some(x=>c.base.includes(x));
     if(win||moves===0){over=true;draw();$('stage').onclick=null;
-      if(win){const bonus=moves*25;explain(true,c.why+(bonus?` Bonus: ${bonus} points for moves left.`:''),'Meal fixed!');award(true,150+bonus)}
+      if(win){const bonus=moves*25;explain(true,c.why+(bonus?TF(' Bonus: {pts} points for moves left.',{pts:bonus}):''),'Meal fixed!');award(true,150+bonus)}
       else{explain(false,c.why,'Out of moves.');award(false,0)}}
     else draw()};
 }
@@ -1923,7 +1945,7 @@ function showSpot(c){
   $('stage').querySelector('.spot').onclick=e=>{const b=e.target.closest('.card');if(!b||answered)return;answered=true;const ok=b.dataset.id===ans;
     $('stage').querySelectorAll('.card').forEach(cd=>{cd.disabled=true;cd.querySelector('.clue').hidden=false;if(cd.dataset.id===ans)cd.classList.add('right');else if(cd===b)cd.classList.add('wrong');
       if(cd===b)cd.querySelector('.reveal').innerHTML='<span class="picked-label">Your pick</span>'});
-    explain(ok,c.ask==='gas'?`${BY[ans].n} has the most fast sugar and starch. Biggest gas!`:`${BY[ans].n} has the most fiber, protein or fat. Strongest brake!`);award(ok,100)};
+    explain(ok,c.ask==='gas'?TF('{food} has the most fast sugar and starch. Biggest gas!',{food:BY[ans].n}):TF('{food} has the most fiber, protein or fat. Strongest brake!',{food:BY[ans].n}));award(ok,100)};
 }
 
 function finish(){const n=game.length,st=solved>=n-1?3:solved>=Math.ceil(n*.6)?2:solved>=Math.ceil(n*.35)?1:0;
@@ -2000,7 +2022,7 @@ function renderJourney(){
   $('jSteps').innerHTML=STAGES.map((s,i)=>`<li><button data-s="${i}" class="${i<jStep?'done':''}" ${i===jStep?'aria-current="step"':''}>${i+1}. ${s.short}</button></li>`).join('');
   $('jName').textContent=st.name;
   let line=f.say[st.k];
-  if(st.k==='small'&&jGuess)line+=jGuess==='Small intestine'?' You guessed right!':` You guessed ${jGuess.toLowerCase()}. Good try!`;
+  if(st.k==='small'&&jGuess)line+=jGuess==='Small intestine'?TR(' You guessed right!'):TF(' You guessed {guess}. Good try!',{guess:TR(jGuess).toLowerCase()});
   $('jSay').innerHTML=`${hexi(JM(f,st.k),52)}<p>${line}</p>`+(f.vk?vButton('Hear Hexi at this stop'):'');
   if(f.vk){
     const jb=$('jSay').querySelector('[data-vsay]');
@@ -2014,7 +2036,7 @@ function renderJourney(){
     drawRide($('jRide'),{v:u=>rv(m,u*180),color:COL[v.k],posts:15,samples:90,dur:2000,ease:true,mood:u=>rideMood(m,u*180),fin:endMood(v.k),
       marks:[{u:0,href:'f-'+f.ids[0],label:'Eat'},{u:.5,href:'i-pencil',label:'Class'},{u:1,href:'i-home',label:'Later'}]})}
   {const m=model(f.ids),x=st.t;placeHexi(Math.min(1,x/180),x>=180?endMood(verdict(m).k):x<1?'steady':rideMood(m,x),$('jRide'));
-   const v=rv(m,x);setCap($('jRide'),`Hexi’s ride from your ${f.n.toLowerCase()} at the ${st.short.toLowerCase()} stop: ${v>=55?'high and rising fast':v>=20?'rising':v<=-6?'dipping below the start':'near the start'}.`)}
+   const v=rv(m,x);setCap($('jRide'),TF('Hexi’s ride from your {food} at the {stop} stop: {level}.',{food:TR(f.n).toLowerCase(),stop:TR(st.short).toLowerCase(),level:v>=55?TR('high and rising fast'):v>=20?TR('rising'):v<=-6?TR('dipping below the start'):TR('near the start')}))}
   $('jTry').hidden=st.k!=='large';$('jTryText').textContent=TRY;
   $('jPrev').disabled=jStep===0;$('jNext').textContent=jStep<STAGES.length-1?'Next stop':'Start over';
   playStage();
@@ -2179,12 +2201,19 @@ function labelHTML(p){
   <div class="nf-bar thick"></div>
   ${showDV()?`<button class="nf-row nf-foot${rowCls('dv')}" data-k="dv">* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</button>`:''}`}
 const SUGAR_RE=/(high fructose corn syrup|corn syrup|apple juice concentrate|cane sugar|dextrose|maltose|honey|sugar)/gi;
-function keyNow(p,k){const s=lServ;const x=v=>s>1?` × ${s} servings = ${+(v*s).toFixed(1)} g`:'';
-  return {serving:`This label: ${p.size}. You're eating ${s} serving${s>1?'s':''}.`,calories:'',fat:`This label: ${p.fat} g${x(p.fat)}.`,sod:'',
-   carb:`This label: ${p.carb} g${x(p.carb)}.`,fib:`This label: ${p.fib} g${x(p.fib)}. ${p.fib>=3?'Good brakes!':'Not much brake here.'}`,
-   sug:`This label: ${p.sug} g${x(p.sug)}. ${p.sug-p.add>0?`${p.sug-p.add} g of it is natural sugar.`:''}`,
-   add:`This label: ${p.add} g per serving (${pct(p.add,DV.add)} DV)${x(p.add)}. ${p.add/DV.add>=0.2?'That is HIGH.':p.add/DV.add<=0.05?'That is LOW.':'That is in the middle.'}`,
-   pro:`This label: ${p.pro} g${x(p.pro)}. ${p.pro>=5?'Good brakes!':'Not much brake here.'}`,dv:`Added sugars here: ${pct(p.add,DV.add)} DV.`}[k]}
+function keyNow(p,k){const s=lServ;
+  // Each tail and verdict is its own translatable fragment, so a translator can
+  // move it inside the sentence rather than having English word order imposed.
+  const x=v=>s>1?TF(' × {n} servings = {total} g',{n:s,total:+(v*s).toFixed(1)}):'';
+  const brake=ok=>ok?TR('Good brakes!'):TR('Not much brake here.');
+  return {serving:TFN(s,"This label: {size}. You're eating {n} serving.","This label: {size}. You're eating {n} servings.",{size:p.size}),calories:'',
+   fat:TF('This label: {g} g{more}.',{g:p.fat,more:x(p.fat)}),sod:'',
+   carb:TF('This label: {g} g{more}.',{g:p.carb,more:x(p.carb)}),
+   fib:TF('This label: {g} g{more}. {brake}',{g:p.fib,more:x(p.fib),brake:brake(p.fib>=3)}),
+   sug:TF('This label: {g} g{more}. {nat}',{g:p.sug,more:x(p.sug),nat:p.sug-p.add>0?TF('{g} g of it is natural sugar.',{g:p.sug-p.add}):''}),
+   add:TF('This label: {g} g per serving ({dv} DV){more}. {level}',{g:p.add,dv:pct(p.add,DV.add),more:x(p.add),level:p.add/DV.add>=0.2?TR('That is HIGH.'):p.add/DV.add<=0.05?TR('That is LOW.'):TR('That is in the middle.')}),
+   pro:TF('This label: {g} g{more}. {brake}',{g:p.pro,more:x(p.pro),brake:brake(p.pro>=5)}),
+   dv:TF('Added sugars here: {dv} DV.',{dv:pct(p.add,DV.add)})}[k]}
 const FINDS=[
  {k:'serving',n:'Serving size',ask:'Find the serving size.',hint:'Look near the top, under Nutrition Facts.'},
  {k:'add',n:'Added sugar',ask:'Find the added sugar.',hint:'Look for the words “Added Sugars.”'},
@@ -2194,11 +2223,11 @@ const FINDS=[
 const EXPLAIN={serving:'All the numbers are for one serving.',calories:'How much energy. Spike Lab looks at how fast it arrives.',fat:'Fat is a small brake.',sod:'Sodium is salt. It doesn’t change the wave.',carb:'All the sugar, starch and fiber together.',fib:'Fiber is a brake. It slows sugar down.',sug:'All the sugar: natural plus added.',add:'Sugar put in while making the food.',pro:'Protein is a brake.',dv:'20% or more is a lot. 5% or less is a little.'};
 const tsp=g=>Math.round(g/4*2)/2;
 function rewardFor(k,p){const s=lServ;
-  if(k==='serving')return p.mine?'All the numbers are for one serving.':`One serving is ${p.size}. All numbers are for one serving.`;
-  if(k==='add')return p.add>0?`${p.add} g added sugar. That’s about ${tsp(p.add)} teaspoons!`:'No added sugar! Any sugar here is natural.';
-  if(k==='fib')return p.fib>=3?`${p.fib} g fiber. A good brake!`:p.fib>0?`${p.fib} g fiber. A small brake.`:'No fiber. No brake here.';
-  if(k==='carb')return `${p.carb} g carbs. About ${starchOf(p)} g is starch: hidden gas!`;
-  if(k==='pro')return p.pro>=5?`${p.pro} g protein. A strong brake!`:p.pro>0?`${p.pro} g protein. A small brake.`:'No protein. No brake here.';}
+  if(k==='serving')return p.mine?TR('All the numbers are for one serving.'):TF('One serving is {size}. All numbers are for one serving.',{size:p.size});
+  if(k==='add')return p.add>0?TF('{g} g added sugar. That’s about {tsp} teaspoons!',{g:p.add,tsp:tsp(p.add)}):TR('No added sugar! Any sugar here is natural.');
+  if(k==='fib')return p.fib>=3?TF('{g} g fiber. A good brake!',{g:p.fib}):p.fib>0?TF('{g} g fiber. A small brake.',{g:p.fib}):TR('No fiber. No brake here.');
+  if(k==='carb')return TF('{g} g carbs. About {starch} g is starch: hidden gas!',{g:p.carb,starch:starchOf(p)});
+  if(k==='pro')return p.pro>=5?TF('{g} g protein. A strong brake!',{g:p.pro}):p.pro>0?TF('{g} g protein. A small brake.',{g:p.pro}):TR('No protein. No brake here.');}
 const EAT=[{k:'steady',t:'Yes, it’s a steady ride'},{k:'treat',t:'Yes, as a treat sometimes'},{k:'brake',t:'Yes, if I add a brake'},{k:'no',t:'Not my favorite'}];
 function renderThink(p,lm,v0){
   const bumpy=v0.k!=='steady';
@@ -2326,7 +2355,7 @@ function renderLabel(){
     $('lCubes').innerHTML=cubes.join('')||'<span class="note">Almost no sugar!</span>';
     $('lCubeNote').innerHTML=`${k>1?k+' servings: ':''}about <b>${tsp(p.sug*k)} teaspoons</b> of sugar. <span><i class="sw add"></i>added</span> <span><i class="sw nat"></i>natural</span>`;
     const addG=p.add*k,frac=addG/25;$('lLimit').style.width=Math.min(100,frac*100)+'%';$('lLimit').style.background=frac>=1?'var(--spike)':frac>=0.5?'var(--hill)':'var(--steady)';
-    $('lLimitNote').textContent=addG===0?'No added sugar.':frac>=1?`${+addG.toFixed(1)} g. More than a whole day’s added sugar.`:`${+addG.toFixed(1)} g. About ${Math.round(frac*100)}% of the day’s limit.`}
+    $('lLimitNote').textContent=addG===0?TR('No added sugar.'):frac>=1?TF('{g} g. More than a whole day’s added sugar.',{g:+addG.toFixed(1)}):TF('{g} g. About {pct}% of the day’s limit.',{g:+addG.toFixed(1),pct:Math.round(frac*100)})}
   // ride + ingredients when all found
   const lm=labelModel(p,k),bm=lBrake?model([lBrake]):null,m=bm?modelGB(lm.gas+bm.gas,lm.brake+bm.brake):lm,v=verdict(m),v0=verdict(lm);
   $('lPredict').hidden=!done;$('lPredOpts').hidden=!!lPred;
@@ -2338,14 +2367,14 @@ function renderLabel(){
     $('lVerdict').innerHTML=`<span class="pill ${v.k}">${v.name}</span><p>${k>1?`${k} servings. `:''}${lBrake?`With ${BY[lBrake].n.toLowerCase()} added. ${m.peak<lm.peak-5?'Smoother!':'A little smoother.'}`:p.add===0&&p.sug>15&&p.fib<2?'No added sugar, but no brakes either. The sugar still rushes in.':v.txt}</p><button class="chip again" type="button" data-lagain>Ride again</button>`;
     drawRide($('lChart'),{v:u=>rv(m,u*180),hide:false,color:COL[v.k],posts:15,samples:90,dur:3200,ease:true,mood:u=>rideMood(m,u*180),fin:endMood(v.k),
       marks:[{u:0,href:'f-'+(lBrake||LSYM[lIdx]||'apple'),label:'Eat'},{u:.5,href:'i-pencil',label:'Class'},{u:1,href:'i-home',label:'Later'}]});
-    setCap($('lChart'),`Hexi’s ride for ${k} serving${k>1?'s':''} of ${p.n.toLowerCase()}: ${v.name}.`);
+    setCap($('lChart'),TFN(k,'Hexi’s ride for {n} serving of {food}: {shape}.','Hexi’s ride for {n} servings of {food}: {shape}.',{food:TR(p.n).toLowerCase(),shape:v.name}));
     const rk=`${lIdx}|${k}|${lBrake}`;if(!$('p-label').hidden&&rk!==lRideKey){lRideKey=rk;playRide($('lChart'))}else placeHexi(1,endMood(v.k),$('lChart'));
     if(!p.ing){$('lIng').textContent='Check the ingredients on your photo.';$('lIngNote').textContent='Sugar hides under names like syrup, honey and words ending in -ose.'}
     else if(lExpert){const toks=p.ing.split(/,\s*/),sug=toks.map((t,i)=>new RegExp(SUGAR_RE.source,'i').test(t)?i:-1).filter(i=>i>=0);
       $('lIng').innerHTML=toks.map((t,i)=>`<button type="button" class="ingtok${lIngHit.has(i)?' hit':''}" data-ing="${i}">${esc(t)}</button>`).join('');
-      const all=sug.every(i=>lIngHit.has(i));$('lIngNote').textContent=!sug.length?'No added sugar here. Nothing to find!':all?'All sugars found! First on the list means most.':`${lIngMsg?lIngMsg+' ':''}Tap every sugar name. ${[...lIngHit].length} of ${sug.length} found.`}
+      const all=sug.every(i=>lIngHit.has(i));$('lIngNote').textContent=!sug.length?TR('No added sugar here. Nothing to find!'):all?TR('All sugars found! First on the list means most.'):(lIngMsg?lIngMsg+' ':'')+TF('Tap every sugar name. {found} of {total} found.',{found:[...lIngHit].length,total:sug.length})}
     else{const seen=new Set();$('lIng').innerHTML=p.ing.replace(SUGAR_RE,mm=>{seen.add(mm.toLowerCase());return `<mark>${mm}</mark>`});
-      $('lIngNote').textContent=seen.size?`Sugar hiding here: ${[...seen].join(', ')}. First on the list means most.`:'No added sugar in the ingredients.'}
+      $('lIngNote').textContent=seen.size?TF('Sugar hiding here: {names}. First on the list means most.',{names:[...seen].join(', ')}):TR('No added sugar in the ingredients.')}
   }
 }
 const okLabel=i=>!LTAGS[i].some(t=>prefs.ex.includes(t));
@@ -2375,7 +2404,7 @@ $('lMode').onclick=e=>{if(!e.target.closest('#lExpertBtn'))return;lExpert=!lExpe
 $('lCmp').onclick=e=>{const b=e.target.closest('[data-cmp]');if(!b||lCmpQ>=2)return;const i=+b.dataset.cmp,j=+b.dataset.j,pair=[LABELS[lIdx],LABELS[j]],Q=CMPQ[lCmpQ];
   const a=Q.val(pair[i]),o=Q.val(pair[1-i]);lCmpPick=i;
   if(a>o){lCmpMsg=`Yes! ${pair[i].n}: ${a}${Q.u}. ${pair[1-i].n}: ${o}${Q.u}.`;lCmpQ++;lCmpPick=null}
-  else lCmpMsg=`Look again at the ${Q.line} lines.`;renderLabel()};
+  else lCmpMsg=TF('Look again at the {line} lines.',{line:TR(Q.line)});renderLabel()};
 $('lIng').onclick=e=>{const b=e.target.closest('[data-ing]');if(!b)return;const i=+b.dataset.ing;
   if(new RegExp(SUGAR_RE.source,'i').test(b.textContent)){lIngHit.add(i);lIngMsg='Got one!'}else lIngMsg='Not a sugar. Try another!';renderLabel()};
 $('lTurnNext').onclick=()=>{const ids=LABELS.map((_,i)=>i).filter(i=>i!==MY&&okLabel(i));lIdx=ids[(ids.indexOf(lIdx)+1)%ids.length];lServ=1;resetFinds();renderLabel();$('nf').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})};
@@ -2524,8 +2553,8 @@ function renderGrown(){
   if(!SOK){
     warn = '<p class="healthnote" style="grid-column:1/-1">'
       + (SWHY==='full'
-         ? '<b>This device has run out of room to save.</b> Spike Lab still works, but new progress is not being kept. Clearing other site data for this browser usually fixes it.'
-         : '<b>This browser is not saving anything.</b> Private or incognito browsing, blocked site data, or a school device policy will all do this. Spike Lab still works, but progress disappears when the tab closes.')
+         ? TR('<b>This device has run out of room to save.</b> Spike Lab still works, but new progress is not being kept. Clearing other site data for this browser usually fixes it.')
+         : TR('<b>This browser is not saving anything.</b> Private or incognito browsing, blocked site data, or a school device policy will all do this. Spike Lab still works, but progress disappears when the tab closes.'))
       + ' Nothing has been lost from anywhere else, because nothing is ever sent off the device.</p>';
   }
   try{
@@ -2539,7 +2568,7 @@ function renderGrown(){
     const exps=(typeof xp!=='undefined'&&xp.done)||0;
     out+=gStat(`${got}/${all.length}`,'Food cards found','Each one comes from solving a daily puzzle.');
     out+=gStat(ans.length,ans.length===1?'Day played':'Days played',
-      ans.length?`${right} first guess${right===1?'':'es'} right.`:'No puzzles answered yet.');
+      ans.length?TFN(right,'{n} first guess right.','{n} first guesses right.'):TR('No puzzles answered yet.'));
     out+=gStat(stars,stars===1?'Detective star':'Detective stars','Out of 9 across the three levels.');
     if(tricks)out+=gStat(tricks,tricks===1?'Brake trick learned':'Brake tricks learned','Ways to flatten a big meal.');
     if(tamed)out+=gStat(tamed,tamed===1?'Treat tamed':'Treats tamed','Pairing a sweet with a brake.');
@@ -2711,15 +2740,15 @@ function renderMeal(){
   if(justTamed)mSpiked=false;
   if(tame){const tr=mTricksNow();let ch=false;tr.forEach(t=>{if(!mev.tricks.includes(t)){mev.tricks.push(t);ch=true}});
     if(m.ids.includes('pie')&&!mev.scarf){mev.scarf=true;ch=true;toast('Cozy scarf unlocked for Hexi!')}if(ch)store(MKEY,mev)}
-  $('mVerdict').innerHTML=`${hexi(tame?(mev.scarf?'scarf':MOOD[v.k]):MOOD[v.k],46)}<span class="pill ${v.k}">${v.name}</span><p>${justTamed?'<b>Tamed!</b> Your big-meal wave is out of the spike zone.':tame?'Out of the spike zone. Nice plate!':'Big plate, big wave! Try a brake trick: add a veggie or protein, eat them first, or take a walk.'}</p>`;
+  $('mVerdict').innerHTML=`${hexi(tame?(mev.scarf?'scarf':MOOD[v.k]):MOOD[v.k],46)}<span class="pill ${v.k}">${v.name}</span><p>${justTamed?TR('<b>Tamed!</b> Your big-meal wave is out of the spike zone.'):tame?'Out of the spike zone. Nice plate!':'Big plate, big wave! Try a brake trick: add a veggie or protein, eat them first, or take a walk.'}</p>`;
   $('mChart').innerHTML=fixChart(m,60).replace('Goal: stay under this line','Tame it: stay under this line');
-  setCap($('mChart'),`Energy wave for your big-meal plate: ${v.name}.`);
+  setCap($('mChart'),TF('Energy wave for your big-meal plate: {shape}.',{shape:v.name}));
   const why=[],has=id=>m.ids.includes(id),st=['mashed','stuffing','roll','sweetpotato','corn'].filter(has);
-  const pr=['turkey','beans'].filter(has);if(pr.length)why.push(`${pr.map(id=>MBY[id].n).join(' and ')} add${pr.length>1?'':'s'} protein brakes.`);
-  const vg=['greenbeans','salad'].filter(has);if(vg.length)why.push(`${vg.map(id=>MBY[id].n).join(' and ')} add${vg.length>1?'':'s'} fiber brakes.`);
+  const pr=['turkey','beans'].filter(has);if(pr.length)why.push(TFN(pr.length,'{foods} adds protein brakes.','{foods} add protein brakes.',{foods:pr.map(id=>TR(MBY[id].n)).join(TR(' and '))}));
+  const vg=['greenbeans','salad'].filter(has);if(vg.length)why.push(TFN(vg.length,'{foods} adds fiber brakes.','{foods} add fiber brakes.',{foods:vg.map(id=>TR(MBY[id].n)).join(TR(' and '))}));
   if(mSel.first==='brakes')why.push('Eating veggies and protein first gets the brakes ready before the gas arrives.');
   if(mSel.after==='walk')why.push('A walk after eating lets your muscles use some of the sugar.');
-  if(st.length>=2)why.push(`${st.map(id=>MBY[id].n).join(', ')}: starches. They turn into sugar.`);
+  if(st.length>=2)why.push(TF('{foods}: starches. They turn into sugar.',{foods:st.map(id=>TR(MBY[id].n)).join(', ')}));
   if(has('cranberry'))why.push('Cranberry sauce is sweet, so it is fast gas.');
   if(has('pie'))why.push('Pie is a treat, and treats are part of celebrating!');
   $('mWhy').innerHTML=why.slice(0,5).map(t=>`<li>${t}</li>`).join('');
@@ -2751,16 +2780,16 @@ function renderCandy(){
   if(justTamed&&!ev.tamed.includes(c.id)){ev.tamed.push(c.id);if(ev.tamed.length>=need&&need&&!ev.hat){ev.hat=true;toast('Pumpkin hat unlocked for Hexi!')}store(EKEY,ev)}
   $('cVerdict').innerHTML=`${hexi(tame?(ev.hat?'pumpkin':MOOD[v.k]):MOOD[v.k],46)}<span class="pill ${v.k}">${v.name}</span><p>${justTamed?`<b>Tamed!</b> You pulled your ${c.n.toLowerCase()} out of the spike zone.`:tame?`Already out of the spike zone. Try more pieces and see what happens.`:`Your ${c.n.toLowerCase()} is in the spike zone. Try a brake food, after dinner, or fewer pieces.`}</p>`;
   $('cChart').innerHTML=fixChart(m,60).replace('Goal: stay under this line','Tame it: stay under this line');
-  setCap($('cChart'),`Energy wave for ${cSel.pieces} ${c.n.toLowerCase()}${cSel.when==='dinner'?' after dinner':''}${cSel.pairs.length?' with '+cSel.pairs.map(id=>BY[id].n.toLowerCase()).join(' and '):''}: ${v.name}.`);
+  setCap($('cChart'),TF('Energy wave for {n} {candy}{when}{withWhat}: {shape}.',{n:cSel.pieces,candy:TR(c.n).toLowerCase(),when:cSel.when==='dinner'?TR(' after dinner'):'',withWhat:cSel.pairs.length?TF(' with {foods}',{foods:cSel.pairs.map(id=>TR(BY[id].n).toLowerCase()).join(TR(' and '))}):'',shape:v.name}));
   const why=[c.why];
-  if(cSel.pieces>1)why.push(`${cSel.pieces} pieces means ${cSel.pieces} times the gas.`);
+  if(cSel.pieces>1)why.push(TF('{n} pieces means {n} times the gas.',{n:cSel.pieces}));
   if(cSel.when==='dinner')why.push('After dinner, your stomach is already busy with protein, fat and fiber. They slow the candy down.');
   const br=cSel.pairs.filter(id=>brakeOf(id)>=3);if(br.length)why.push(`${br.map(id=>BY[id].n).join(' and ')} add${br.length>1?'':'s'} brakes.`);
   if(cSel.pairs.includes('apple'))why.push('Apple has fiber, but also its own sugar, so it is a small brake.');
   if(cSel.pairs.includes('water'))why.push('Water is great, but it has no brakes.');
   $('cWhy').innerHTML=why.map(t=>`<li>${t}</li>`).join('');
   $('cTamed').innerHTML=allowed.map(x=>`<span class="${ev.tamed.includes(x.id)?'ok':''}">${fi(x.id,'sm')} ${x.n}${ev.tamed.includes(x.id)?' ✓':''}</span>`).join('');
-  $('cHat').innerHTML=ev.hat?`${hexi('pumpkin',40)} <b>Pumpkin hat unlocked!</b> Hexi will wear it on the Today banner.`:need?`Pull ${Math.max(0,need-ev.tamed.length)} more candy wave${need-ev.tamed.length===1?'':'s'} out of the spike zone to unlock Hexi's pumpkin hat.`:'';
+  $('cHat').innerHTML=ev.hat?`${hexi('pumpkin',40)} <b>Pumpkin hat unlocked!</b> Hexi will wear it on the Today banner.`:need?TFN(need-ev.tamed.length,"Pull {n} more candy wave out of the spike zone to unlock Hexi's pumpkin hat.","Pull {n} more candy waves out of the spike zone to unlock Hexi's pumpkin hat.",{n:Math.max(0,need-ev.tamed.length)}):'';
   renderBanner();
 }
 function renderBanner(){const e=evDefault,live=isLive(e);$('t-event').textContent=e.tab;$('bannerGo').textContent='Play '+e.title;
@@ -2845,7 +2874,7 @@ function renderExp(){
   if(!c&&!xDraft){box.innerHTML=`<div class="eyebrow">Run a body experiment</div><p style="margin:0"><b>A fair test:</b> change one thing, try each way for 3 days, then compare. Your body, your results. ${xp.done?`You've finished ${xp.done} experiment${xp.done>1?'s':''}.`:''}</p>
     <div class="tplcards">${TPL.map(t=>`<button class="tplcard" data-tpl="${t.id}">${t.q}<small>3 days each · 1 tap a day</small></button>`).join('')}</div>`;return}
   if(xDraft){const t=TPL.find(x=>x.id===xDraft.tpl);
-    const sel=(side)=>t.slot?`<select id="xSel${side}" aria-label="Option ${side}">${slotOpts(t.slot).map(o=>`<option ${xDraft[side]===o.n?'selected':''}>${o.n}</option>`).join('')}</select>`:`<p style="margin:0;font-weight:700">${t[side.toLowerCase()]}</p>`;
+    const sel=(side)=>t.slot?`<select id="xSel${side}" aria-label="${TF('Option {side}',{side:side})}">${slotOpts(t.slot).map(o=>`<option ${xDraft[side]===o.n?'selected':''}>${o.n}</option>`).join('')}</select>`:`<p style="margin:0;font-weight:700">${t[side.toLowerCase()]}</p>`;
     box.innerHTML=`<div class="eyebrow">Set up your experiment</div><h3 style="font-size:1.3rem">${t.q}</h3>
     <div class="abrow"><div class="abcol"><h3>Option A</h3>${sel('A')}</div><div class="abcol"><h3>Option B</h3>${sel('B')}</div></div>
     <div><p style="margin:0 0 6px;font-weight:800">Your prediction: which will feel better?</p><div class="opts" id="xPred">${['A','B','Not sure'].map(p=>`<button class="chip" data-pred="${p}" aria-pressed="${xDraft.pred===p}">${p==='Not sure'?p:'Option '+p}</button>`).join('')}</div></div>
@@ -2862,7 +2891,7 @@ function renderExp(){
     const strong=sd=>c.log.filter(x=>x.side===sd&&x.feel===2).length;
     h+=`<div class="resbar"><span>A: ${c.A}</span><div class="track" aria-hidden="true"><div class="fill" style="width:${a/6*100}%;background:var(--accent)"></div></div><span>${a} of 6</span></div>
      <div class="resbar"><span>B: ${c.B}</span><div class="track" aria-hidden="true"><div class="fill" style="width:${b/6*100}%;background:var(--accent)"></div></div><span>${b} of 6</span></div>
-     <div class="verdict">${hexi(win?'happy':'steady',46)}<p>${win?`<b>Option ${win} felt better for you.</b> You felt strong ${strong(win)} of 3 days with ${c[win].toLowerCase()}.`:'<b>No clear difference.</b> Your body felt about the same with both. That is a real result too!'} ${c.pred==='Not sure'?'':c.pred===win?'Your prediction was right!':'Surprise! Your prediction was different. Bodies can surprise us.'}</p></div>
+     <div class="verdict">${hexi(win?'happy':'steady',46)}<p>${win?`<b>${TF('Option {side} felt better for you.',{side:win})}</b> ${TF('You felt strong {days} of 3 days with {what}.',{days:strong(win),what:TR(c[win]).toLowerCase()})}`:`<b>${TR('No clear difference.')}</b> ${TR('Your body felt about the same with both. That is a real result too!')}`} ${c.pred==='Not sure'?'':c.pred===win?TR('Your prediction was right!'):TR('Surprise! Your prediction was different. Bodies can surprise us.')}</p></div>
      <p class="note" style="margin:0">One person, six days: a fun clue, not a final answer. Try it again sometime and see if it holds.</p>
      <div><button class="primary" id="xNew" style="margin-top:0">Start a new experiment</button></div>`}
   box.innerHTML=h;
@@ -3002,10 +3031,10 @@ function renderDaily(){
 }
 $('dailyBox').onclick=e=>{const info=puzzleFor(viewDate);if(!info)return;const key=dkey(viewDate);
   const o=e.target.closest('[data-opt]');if(o&&!dl.ans[key]){const ok=o.dataset.opt===correctOf(info);const nc=info.p.cards.filter(okId).filter(addCard);
-    dl.ans[key]={pick:o.dataset.opt,ok,newCards:nc};store(DKEY,dl);renderDaily();renderBook();if(nc.length)toast(`New Food Book card${nc.length>1?'s':''}!`);return}
+    dl.ans[key]={pick:o.dataset.opt,ok,newCards:nc};store(DKEY,dl);renderDaily();renderBook();if(nc.length)toast(TFN(nc.length,'New Food Book card!','New Food Book cards!'));return}
   const d=e.target.closest('[data-day]');if(d){const [y,m,dd]=d.dataset.day.split('-').map(Number);viewDate=new Date(y,m-1,dd,12);renderDaily();return}
   if(e.target.closest('#dToday')){viewDate=new Date(BASE);renderDaily();return}
-  if(e.target.closest('#dShare')){const a=dl.ans[key];const txt=`Spike Lab Daily #${info.n} (${info.theme}): ${a.ok?'I cracked it!':'It surprised me!'} Can you solve it?`;
+  if(e.target.closest('#dShare')){const a=dl.ans[key];const txt=TF('Spike Lab Daily #{n} ({theme}): {verdict} Can you solve it?',{n:info.n,theme:TR(info.theme),verdict:a.ok?TR('I cracked it!'):TR('It surprised me!')});
     const fallback=()=>{const out=$('dShareOut');out.hidden=false;out.value=txt;out.focus();out.select();toast('Select and copy the text to share.')};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Copied! Paste it to share.'),fallback)}catch(err){fallback()}return}
   if(e.target.closest('#dClass')){cvReveal=false;lastFocus=document.activeElement;renderClassView();$('classView').hidden=false;$('cvDone').focus()}};
