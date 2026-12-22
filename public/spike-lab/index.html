@@ -1149,6 +1149,13 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
       <div class="bandrow" id="prefLook"></div>
     </section>
     <section>
+      <h3>Language</h3>
+      <div class="bandrow" id="prefLang">
+        <button class="chip" type="button" data-lang="en" aria-pressed="true">English</button>
+        <button class="chip" type="button" data-lang="es" aria-pressed="false">Español</button>
+      </div>
+    </section>
+    <section>
       <h3>Foods I don't eat</h3>
       <div class="checks" id="prefFoods"></div>
       <p class="promise" style="margin:0">These foods are hidden from every activity.</p>
@@ -1252,6 +1259,60 @@ footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
 <script>
 (function(){
 
+// ---------- Language ----------
+// Spike Lab ships English in the markup and the data tables. A second language
+// arrives as lang/<code>.json, a flat map of English string -> translated string,
+// and is applied in two passes: once over the static markup, once over the data
+// tables every screen renders from. Anything the dictionary does not cover stays
+// in English rather than breaking, which is what makes a partial translation safe
+// to ship.
+var LANG='en', DICT=null;
+function TR(x){ return (DICT && typeof x==='string' && DICT[x]) || x; }
+
+// Walks text nodes and the three attributes that carry readable text.
+function translateDOM(root){
+  if(!DICT)return;
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode(t){
+    const p=t.parentElement;
+    if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='TEXTAREA')return NodeFilter.FILTER_REJECT;
+    return t.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  const nodes=[]; while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(t=>{
+    const raw=t.nodeValue, k=raw.trim(), hit=DICT[k];
+    if(hit)t.nodeValue=raw.replace(k,hit);
+  });
+  root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(el=>{
+    ['aria-label','placeholder','title'].forEach(a=>{
+      const v=el.getAttribute(a);
+      if(v&&DICT[v.trim()])el.setAttribute(a,DICT[v.trim()]);
+    });
+  });
+}
+
+// Rewrites the data tables in place. Only an exact dictionary hit is replaced,
+// and the dictionary holds nothing but vetted user-facing text, so an id or a
+// key cannot be caught by accident. Object keys are never touched.
+function translateData(o,depth){
+  if(!DICT||o==null||depth>6)return o;
+  if(Array.isArray(o)){
+    for(let i=0;i<o.length;i++){
+      const v=o[i];
+      if(typeof v==='string'){ if(DICT[v])o[i]=DICT[v]; }
+      else if(v&&typeof v==='object')translateData(v,depth+1);
+    }
+    return o;
+  }
+  if(typeof o==='object'){
+    for(const key in o){
+      const v=o[key];
+      if(typeof v==='string'){ if(DICT[v])o[key]=DICT[v]; }
+      else if(v&&typeof v==='object')translateData(v,depth+1);
+    }
+  }
+  return o;
+}
+
 // ---------- Storage health ----------
 // Every write below used to swallow its own failure. A child in private browsing,
 // with site data blocked, or with a full quota could play a whole session and lose
@@ -1279,7 +1340,7 @@ function noteStoreFail(e){
 // ---------- Settings (saved only on this device) ----------
 document.documentElement.lang='en';
 const PKEY='spikelab-prefs-v1';
-const PDEF={onboarded:false,band:null,ex:[],fasting:false,showBody:true,read:false,voice:false,voiceAsked:false,seenKey:false,seenLabelIntro:false,look:'day',tips:{}};
+const PDEF={lang:'en',onboarded:false,band:null,ex:[],fasting:false,showBody:true,read:false,voice:false,voiceAsked:false,seenKey:false,seenLabelIntro:false,look:'day',tips:{}};
 let prefs={...PDEF};
 try{const p=JSON.parse(localStorage.getItem(PKEY));if(p&&typeof p==='object')prefs={...PDEF,...p}}catch(e){}
 function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(prefs))}catch(e){noteStoreFail(e)}}
@@ -1396,10 +1457,10 @@ function model(ids){
 function at(m,x){if(!m)return 0;return m.peak*Math.exp(-(((x-m.pt)/m.w)**2))-m.dip*Math.exp(-(((x-(m.pt+m.w+40))/30)**2))}
 function verdict(m){
   if(!m)return null;
-  if(m.peak<1)return{k:'steady',name:'Flat line',txt:'Nothing here to turn into blood sugar. Add some food to see a wave.'};
-  if(m.peak<35)return{k:'steady',name:'Steady Cruise',txt:'Steady wave! Energy that lasts.'};
-  if(m.peak<60)return{k:'hill',name:'Gentle Hill',txt:'Small hill. Add a brake to smooth it?'};
-  return{k:'spike',name:'Rollercoaster',txt:'Big wave! You might feel tired soon.'+(m.dip?' See the dip?':'')};
+  if(m.peak<1)return{k:'steady',vk:'flat',name:TR('Flat line'),txt:'Nothing here to turn into blood sugar. Add some food to see a wave.'};
+  if(m.peak<35)return{k:'steady',vk:'steady',name:TR('Steady Cruise'),txt:TR('Steady wave! Energy that lasts.')};
+  if(m.peak<60)return{k:'hill',vk:'hill',name:TR('Gentle Hill'),txt:TR('Small hill. Add a brake to smooth it?')};
+  return{k:'spike',vk:'spike',name:TR('Rollercoaster'),txt:'Big wave! You might feel tired soon.'+(m.dip?' See the dip?':'')};
 }
 function tips(ids,m){
   if(!m)return['Tap a meal on the left to start your experiment.'];
@@ -1566,10 +1627,12 @@ document.addEventListener('click',e=>{
 // Which clips say the current caption. Returns [] where no audio exists yet,
 // and the button then stays hidden rather than lying about what it can read.
 const VSLOT={bfast:'cap_bfast',snack1:'cap_snack',lunch:'cap_lunch',snack2:'cap_snack',dinner:'cap_dinner'};
-const VNAME={'Flat line':'v_flat','Steady Cruise':'v_steady','Gentle Hill':'v_hill','Rollercoaster':'v_spike'};
+// Keyed by the verdict's own voice key, never by the words on screen, so that
+  // translating the wave names cannot break Hexi's voice.
+  const VNAME={flat:'v_flat',steady:'v_steady',hill:'v_hill',spike:'v_spike'};
 function vCapIds(slot,v,m){
   if(!v||!m)return [];
-  const pre=VSLOT[slot],nm=VNAME[v.name];
+  const pre=VSLOT[slot],nm=VNAME[v.vk];
   if(!pre||!nm)return [];
   return [pre,nm, m.dip?'sh_dip':(m.peak>=35?'sh_hill':'sh_smooth')];
 }
@@ -2932,6 +2995,47 @@ function renderToday(){
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;show(g.dataset.go);window.scrollTo(0,0)});
 
+  // ---------- Apply the chosen language ----------
+  // Every data table that holds words a child reads. Listed by name rather than
+  // discovered, so adding a table is a deliberate act and nothing is translated
+  // by accident.
+  function langTables(){
+    return [FOODS,CANDY,JFOODS,PUZ,FACTS,DECODE,LABELS,SIGS,SLOTS,QUESTS,SNAPQ,
+            PRESETS,WAVES,EXPLAIN,TRICKS,FEELS,TPL,CASES,FINDS,STAGES,THEMES,
+            TIPS,EAT,FIXES,CARBF,LINTRO,CMPQ,EXCL,MEAL,ETIP,BANDS,CAL,EVENTS,
+            FEEL,GUESS,LABS,LOOKS,LTAGS,MROWS,PIE,SHORT,TRY,TYPE,SCENES,MOOD,
+            DAY_PRESETS,MEAL_MARKS,KEY_MEAL].filter(Boolean);
+  }
+  function applyLang(){
+    if(!DICT)return;
+    langTables().forEach(t=>translateData(t,0));
+    translateDOM(document.body);
+    document.documentElement.lang=LANG;
+  }
+  function loadLang(code){
+    return fetch('lang/'+code+'.json')
+      .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+      .then(d=>{ DICT=d; LANG=code; });
+  }
+  // The chooser reloads rather than re-rendering: the data tables are rewritten
+  // in place, so going back to English would need the originals kept alongside.
+  // A reload is one line and always right; switching language is rare.
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('#prefLang [data-lang]'); if(!b)return;
+    const code=b.dataset.lang;
+    if(code===(prefs.lang||'en'))return;
+    prefs.lang=code; savePrefs();
+    location.reload();
+  });
+  { const want=prefs.lang||'en';
+    const marks=document.querySelectorAll('#prefLang [data-lang]');
+    marks.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===want)));
+  }
+
+// Everything that paints the first screen, in one place. For English it runs at
+// once. For any other language it waits for the dictionary, so a child never sees
+// a flash of English and no screen is left holding text from before the swap.
+function boot(){
 // start with a realistic example
 loadDay(0);
 renderPlate();newGame();
@@ -2939,6 +3043,16 @@ renderEvent();renderExp();renderQuest();
 renderDaily();renderBook();renderToday();
 renderPrefsUI();
 document.body.dataset.tab='today';TABS.forEach(tipBar);if(prefs.onboarded)tipFor('today');(function(){const q=new URLSearchParams(location.search).get('season');if(q&&/^(halloween|autumn|winter|spring|summer)$/.test(q)){document.body.dataset.season=q;return}const dq=new URLSearchParams(location.search).get('date'),d0=dq&&/^\d{4}-\d{2}-\d{2}$/.test(dq)?new Date(dq+'T12:00'):new Date(),d=isNaN(d0)?new Date():d0,m=d.getMonth(),n=d.getDate();document.body.dataset.season=(m===9&&n>=15)||(m===10&&n<=2)?'halloween':(m>=8&&m<=10)?'autumn':(m===11||m<=1)?'winter':(m<=4)?'spring':'summer'})();const h=(location.hash||'').slice(1);if(TABS.includes(h))show(h);else if(h==='day'||h==='body')show(h==='body'?'body':'plate');
+}
+if((prefs.lang||'en')==='en'){
+  boot();
+}else{
+  loadLang(prefs.lang)
+    .then(()=>{ applyLang(); })      // data tables and static markup, before any render
+    .catch(()=>{ /* dictionary missing or unreadable: fall back to English */ })
+    .then(()=>{ boot(); applyLang(); });  // again after render, for markup drawn by boot
+}
+
 })();
 </script>
 
