@@ -1363,6 +1363,84 @@ function noteStoreFail(e){
   if(!SWHY)SWHY=quotaish(e)?'full':'blocked';
   showStoreWarn();
 }
+// ---- Local usage measures -------------------------------------------------
+// Requirements 2, 3, 5a and the abandonment half of 7 from the analytics doc.
+// Everything here stays in localStorage on this one device and is shown only on
+// the For grown-ups page. Nothing is transmitted, so the promise the app makes to
+// the child on screen -- "Everything you do stays on this device" -- stays true.
+// No identifier of any kind is created: these are counts, not a record of a person.
+var UKEY='spikelab-use-v1';
+var UDEF={tabs:{},opens:{},touched:{},secs:0,scans:{ok:0,bad:0},dev:'',
+  walkStart:0,walkDone:0,walkMax:0,errs:[],errN:0};
+var USE=UDEF;
+(function loadUse(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(UKEY)||'{}');
+    USE=Object.assign({},UDEF,raw);
+    USE.tabs=raw.tabs||{}; USE.opens=raw.opens||{}; USE.touched=raw.touched||{};
+    USE.scans=Object.assign({ok:0,bad:0},raw.scans||{});
+    USE.errs=Array.isArray(raw.errs)?raw.errs.slice(-5):[];
+  }catch(e){ USE=Object.assign({},UDEF); }
+})();
+function saveUse(){ try{ localStorage.setItem(UKEY,JSON.stringify(USE)) }catch(e){ noteStoreFail(e) } }
+// Coarse device class, for "Label Lab fails on Chromebooks" rather than "Label Lab
+// fails". Engineering context, not a profile: one of five words, nothing else.
+function devClass(){
+  try{
+    const u=navigator.userAgent||'';
+    if(/CrOS/.test(u))return 'chromebook';
+    if(/Android/.test(u))return 'android';
+    if(/iPhone|iPad|iPod/.test(u))return 'ios';
+    if(/Windows|Macintosh|Linux/.test(u))return 'desktop';
+  }catch(e){}
+  return 'other';
+}
+var errBusy=false;
+function noteErr(msg,where){
+  if(errBusy)return;                       // a throw inside this handler must not recurse
+  errBusy=true;
+  try{
+    USE.errN=(USE.errN||0)+1;
+    const line=String(msg||'').slice(0,160)+(where?(' @ '+String(where).split('/').pop()).slice(0,60):'');
+    USE.errs=(USE.errs||[]).filter(e=>e!==line).concat(line).slice(-5);
+    saveUse();
+  }catch(e){}
+  errBusy=false;
+}
+window.addEventListener('error',e=>{ try{ noteErr(e.message, e.filename?e.filename+':'+e.lineno:'') }catch(_){}; });
+window.addEventListener('unhandledrejection',e=>{ try{ noteErr('promise: '+(e.reason&&e.reason.message||e.reason)) }catch(_){}; });
+function noteScan(ok){
+  USE.scans[ok?'ok':'bad']=(USE.scans[ok?'ok':'bad']||0)+1;
+  if(!ok&&!USE.dev)USE.dev=devClass();
+  saveUse();
+}
+// Active time only. The clock runs while the page is visible AND the child has
+// touched something in the last minute, so a tab left open on a classroom cart
+// does not read as an hour of deep engagement.
+var uLastAct=Date.now(), uTab='', uTouched=false;
+(function trackUse(){
+  const bump=()=>{ uLastAct=Date.now(); };
+  ['pointerdown','keydown','touchstart'].forEach(ev=>
+    document.addEventListener(ev,e=>{
+      bump();
+      // A tap on the tab bar belongs to the tab being opened, not the one being left.
+      // Match the bar itself, never [data-tab]: body carries data-tab as the current
+      // tab, so closest('[data-tab]') matches for every element on the page.
+      if(uTab&&!uTouched&&!(e.target&&e.target.closest&&e.target.closest('.tabs'))){
+        uTouched=true;
+        USE.touched[uTab]=(USE.touched[uTab]||0)+1;
+        saveUse();
+      }
+    },{passive:true,capture:true}));
+  document.addEventListener('visibilitychange',()=>{ bump(); saveUse(); });
+  window.addEventListener('pagehide',saveUse);
+  setInterval(()=>{
+    if(document.visibilityState!=='visible')return;
+    if(Date.now()-uLastAct>60000)return;          // idle
+    USE.secs=(USE.secs||0)+5;
+    if(USE.secs%30===0)saveUse();                 // write twice a minute, not every tick
+  },5000);
+})();
 (function probeStore(){
   const k='spikelab-probe';
   try{
@@ -2317,12 +2395,15 @@ function snapNext(){const q=SNAPQ[snapI],raw=$('sf-step').value.trim().replace('
       if(q.k==='add'&&n>snapV.sug){snapMsgT='Added Sugars is part of Total Sugars. Check again?';return renderGuide()}
       if(ocrState==='done'&&ocrVals[q.k]!=null&&Math.abs(ocrVals[q.k]-n)>0.4&&!ocrAsked[q.k]){ocrAsked[q.k]=true;snapCheck={k:q.k,typed:n,seen:ocrVals[q.k]};return renderGuide()}
       snapV[q.k]=n}}
-  if(snapI<SNAPQ.length-1){snapI++;return renderGuide()}
+  if(snapI<SNAPQ.length-1){snapI++;USE.walkMax=Math.max(USE.walkMax||0,snapI+1);saveUse();return renderGuide()}
+  USE.walkDone=(USE.walkDone||0)+1;USE.walkMax=SNAPQ.length;saveUse();
   const spc=snapV.spc>0?String(snapV.spc):'?';
   LABELS[MY]={n:(snapV.n||'My label'),size:'see your photo',spc,cal:null,fat:snapV.fat,sod:null,carb:snapV.carb,fib:snapV.fib,sug:snapV.sug,add:snapV.add,pro:snapV.pro,ing:null,mine:true};
   lIdx=MY;lServ=1;resetFinds();lStep=F().length;lMsg='You read your own label!';snapI=-1;snapV={};renderGuide();renderLFoods();renderLabel();
   document.querySelector('#p-label .labgrid').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})}
-function openSnap(){const box=$('snapBox');box.hidden=false;snapI=-1;renderGuide();const b=$('lFoods').querySelector('[data-l="snap"]');if(b)b.setAttribute('aria-pressed','true');box.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})}
+function openSnap(){const box=$('snapBox');box.hidden=false;snapI=-1;
+  USE.walkStart=(USE.walkStart||0)+1;saveUse();
+  renderGuide();const b=$('lFoods').querySelector('[data-l="snap"]');if(b)b.setAttribute('aria-pressed','true');box.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})}
 const CARBF={k:'carb',n:'Starch',ask:'Find the Total Carbohydrate.',hint:'It’s just above fiber and sugars.'};
 const starchOf=p=>Math.max(0,p.carb-p.fib-p.sug);
 let lExpert=false,lExpertOn=false,lOrderK=null,lCmpQ=0,lCmpMsg='',lCmpPick=null,lIngHit=new Set(),lIngMsg='';
@@ -2370,6 +2451,7 @@ async function readPhoto(file){const run=++ocrRun;ocrState='reading';ocrVals={};
     if(!lines.length&&d.text)lines=d.text.split('\n').map(t=>({t,c:d.confidence||0}));
     ocrVals=parseLabel(lines);ocrState=Object.keys(ocrVals).length?'done':'unclear';window.__ocrDebug={lines,vals:ocrVals}}
   catch(e){if(run===ocrRun){ocrState='unclear';window.__ocrDebug={error:String(e)}}}
+  if(run===ocrRun)noteScan(ocrState==='done');
   ocrStatus()}
 function resetFinds(){lCmpQ=0;lCmpMsg='';lCmpPick=null;lIngHit=new Set();lIngMsg='';if(lExpert)shuffleOrder();else lOrderK=null;lRideKey='';lStep=0;lMiss=0;lKey='';lMsg='';lPred=null;lEat=null;lBrake=null}
 function renderLabel(){
@@ -2505,7 +2587,10 @@ document.addEventListener('click',e=>{
   const t=bar.id.slice(4);
   if(o)bar.setAttribute('data-open','1');else closeTip(t);
 });
-function show(t){if(t==='body'){show('plate');setTimeout(()=>{const b=$('bodyBox');if(b&&!b.hidden)b.scrollIntoView({block:'start'})},0);return}document.body.dataset.tab=t;TABS.forEach(x=>{$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});if(t==='label'&&!prefs.seenLabelIntro&&$('lIntro').hidden)openIntro();if(t==='journey')playStage();if(t!=='label'&&!$('lIntro').hidden){stopOtherVoice()}if(t==='today'&&typeof renderToday==='function'){renderToday();renderDaily();renderBook()}vStop();tipFor(t)}
+function show(t){if(t==='body'){show('plate');setTimeout(()=>{const b=$('bodyBox');if(b&&!b.hidden)b.scrollIntoView({block:'start'})},0);return}document.body.dataset.tab=t;
+  USE.tabs[t]=(USE.tabs[t]||0)+1; USE.opens[t]=(USE.opens[t]||0)+1;
+  uTab=t; uTouched=false; saveUse();
+  TABS.forEach(x=>{$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});if(t==='label'&&!prefs.seenLabelIntro&&$('lIntro').hidden)openIntro();if(t==='journey')playStage();if(t!=='label'&&!$('lIntro').hidden){stopOtherVoice()}if(t==='today'&&typeof renderToday==='function'){renderToday();renderDaily();renderBook()}vStop();tipFor(t)}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)};
 
 
@@ -2608,11 +2693,81 @@ function renderGrown(){
     if(tricks)out+=gStat(tricks,tricks===1?'Brake trick learned':'Brake tricks learned','Ways to flatten a big meal.');
     if(tamed)out+=gStat(tamed,tamed===1?'Treat tamed':'Treats tamed','Pairing a sweet with a brake.');
     if(exps)out+=gStat(exps,exps===1?'Experiment finished':'Experiments finished','Tested on their own body over several days.');
-    if(!ans.length&&!got)out='<p class="note">Nothing yet &mdash; this fills in once your child has played. Start with the daily puzzle on Today.</p>';
+    if(!ans.length&&!got)out='<p class="note">'+(useHTML()
+      ? TR('No puzzles solved yet, though Spike Lab has been opened. Start with the daily puzzle on Today.')
+      : TR('Nothing yet &mdash; this fills in once your child has played. Start with the daily puzzle on Today.'))+'</p>';
   }catch(err){
     out='<p class="note">Progress could not be read from this browser. Nothing is lost; private browsing can cause it.</p>';
   }
-  box.innerHTML=warn+out;
+  box.innerHTML=warn+out+useHTML();
+}
+// How the app has been used on this device. Separate from the tiles above, which
+// are the child's achievements -- these are about the app, not about them, and are
+// the honest answer to "which parts work". Buckets, not minutes: see the analytics
+// doc on why precision here would be false.
+const TABNAME={today:'Today',plate:'Hexi\u2019s Day',label:'Label Lab',
+  journey:'Food Journey',quiz:'Food Detective',event:'Candy Lab'};
+// Each carries its own article so the sentence reads correctly in both languages.
+const DEVNAME={chromebook:'a Chromebook',android:'an Android device',
+  ios:'an iPhone or iPad',desktop:'a computer',other:'another device'};
+function useBucket(sec){
+  const m=sec/60;
+  if(m<2)return TR('under 2 minutes');
+  if(m<5)return TR('2 to 5 minutes');
+  if(m<15)return TR('5 to 15 minutes');
+  return TR('over 15 minutes');
+}
+function useHTML(){
+  try{
+    const tabs=Object.keys(USE.tabs||{}).filter(k=>TABNAME[k]);
+    const opens=tabs.reduce((a,k)=>a+(USE.tabs[k]||0),0);
+    const scans=(USE.scans&&(USE.scans.ok||0)+(USE.scans.bad||0))||0;
+    const picksN=Object.keys((typeof dl!=='undefined'&&dl.ans)||{}).length;
+    if(!opens&&!scans&&!picksN&&!USE.walkStart&&!USE.errN&&!(USE.secs>60))return '';
+    let h='<div class="usebox" style="grid-column:1/-1"><h4>'
+      + TR('How Spike Lab has been used on this device')+'</h4><ul class="note">';
+    if(USE.secs>30)
+      h+='<li>'+TF('Time actually spent playing: <b>{bucket}</b>.',{bucket:useBucket(USE.secs)})
+        +' '+TR('Counted only while the app was on screen and being touched, so a tab left open does not count.')+'</li>';
+    if(opens){
+      const top=tabs.slice().sort((a,b)=>USE.tabs[b]-USE.tabs[a]).slice(0,3)
+        .map(k=>TR(TABNAME[k])+' ('+USE.tabs[k]+')').join(', ');
+      h+='<li>'+TF('Most visited: <b>{list}</b>.',{list:top})+'</li>';
+      // Opened, then left without touching anything inside -- the clearest signal
+      // that a part of the app is not landing.
+      const left=tabs.reduce((a,k)=>a+Math.max(0,(USE.tabs[k]||0)-(USE.touched[k]||0)),0);
+      if(left)h+='<li>'+TFN(left,'Opened and left without trying anything: <b>{n} visit</b> of {total}.',
+        'Opened and left without trying anything: <b>{n} visits</b> of {total}.',{total:opens})+'</li>';
+    }
+    // The within-child learning signal: the same child, the same kind of question,
+    // over time. Stated as a count, not a trend -- each day's puzzle has its own
+    // theme and difficulty, so a rising or falling line here would be an artefact.
+    const picks=Object.values((typeof dl!=='undefined'&&dl.ans)||{});
+    if(picks.length){
+      const right=picks.filter(a=>a&&a.ok).length;
+      h+='<li>'+TF('Daily puzzles: first guess right <b>{right} of {total}</b>.',{right,total:picks.length})
+        +' '+TR('Each day has its own kind of puzzle, so this is a tally rather than a trend.')+'</li>';
+    }
+    // Where children give up in the photo walkthrough.
+    if(USE.walkStart){
+      h+='<li>'+TF('Label guide: opened <b>{started}</b>, finished <b>{done}</b>.',
+          {started:USE.walkStart||0,done:USE.walkDone||0});
+      if((USE.walkStart||0)>(USE.walkDone||0)&&USE.walkMax)
+        h+=' '+TF('Furthest step reached: {step} of {total}.',{step:USE.walkMax,total:SNAPQ.length});
+      h+='</li>';
+    }
+    if(scans){
+      h+='<li>'+TF('Label photos read: <b>{ok} of {total}</b> worked.',{ok:USE.scans.ok||0,total:scans});
+      if((USE.scans.bad||0)&&USE.dev)
+        h+=' '+TF('Failures were on {device}.',{device:TR(DEVNAME[USE.dev]||DEVNAME.other)});
+      h+='</li>';
+    }
+    if(USE.errN)
+      h+='<li>'+TFN(USE.errN,'Something went wrong <b>once</b> on this device.',
+        'Something went wrong <b>{n} times</b> on this device.')
+        +' '+TR('Spike Lab keeps the last few messages here so they can be looked at if it keeps happening.')+'</li>';
+    return h+'</ul><p class="note">'+TR('None of this leaves the device. It is here so a grown-up can see which parts of Spike Lab are being used.')+'</p></div>';
+  }catch(e){ return ''; }
 }
 // The bar can only be shown, never remembered as dismissed: the thing that is
   // broken is remembering. So it appears once per load, and stays gone after a tap.
@@ -2689,6 +2844,7 @@ $('clearData').onclick=()=>{$('clearRow').hidden=true;$('confirmRow').hidden=fal
 $('clearNo').onclick=()=>{$('confirmRow').hidden=true;$('clearRow').hidden=false;$('clearData').focus()};
 $('clearYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('spikelab-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   ev={tamed:[],hat:false};xp={cur:null,done:0};dl={ans:{},cards:[]};viewDate=new Date(BASE);xDraft=null;qs={week:weekId(),idx:(+weekId().split('-')[1])%QUESTS.length,done:0};renderQuest();
+  USE=Object.assign({},UDEF,{tabs:{},opens:{},touched:{},scans:{ok:0,bad:0}});uTab='';uTouched=false;
   prefs={...PDEF};dsave0=null;applyPrefs();try{localStorage.removeItem(PKEY)}catch(e){}closePrefs();show('today');window.scrollTo(0,0);toast('Your data is cleared from this device.')};
 document.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b||!canSpeak)return;const sc=b.closest('[data-say-scope]');if(!sc)return;
   const c=sc.cloneNode(true);c.querySelectorAll('.say,svg,select,.sr-skip').forEach(x=>x.remove());const text=c.textContent.replace(/\s+/g,' ').trim();
