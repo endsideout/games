@@ -1,5 +1,4 @@
 /* © 2026 EndsideOut, Inc. All rights reserved. */
-import { getAppEnvironment } from "./environment";
 import type { GameTrackingEvent } from "../context/GameUserContext";
 
 export interface LmsResponse {
@@ -26,11 +25,16 @@ export function resetLmsTrackingState(): void {
   finishedTokens.clear();
 }
 
+const PRODUCTION_GAME_HOST = "endsideoutgames.netlify.app";
+const PRODUCTION_LMS_HOST = "classroom.endsideout.org";
+const STAGING_LMS_HOST = "staging-classroom.endsideout.org";
+
 /**
- * Determines the LMS host to target based on:
+ * Determines the LMS host to target:
  * 1. Explicit VITE_LMS_HOST environment variable override
- * 2. Current window hostname matching
- * 3. App environment (staging vs production)
+ * 2. The production LMS only when the game runs on the production game host
+ * 3. The staging LMS everywhere else (staging, deploy previews, localhost),
+ *    so test plays never reach the production LMS by accident.
  */
 export function getLmsHost(): string {
   const envHost = import.meta.env.VITE_LMS_HOST?.trim();
@@ -40,20 +44,12 @@ export function getLmsHost(): string {
 
   if (typeof window !== "undefined") {
     const hostname = window.location.hostname.toLowerCase();
-    if (hostname === "endsideoutgames.netlify.app") {
-      return "classroom.endsideout.org";
-    }
-    if (
-      hostname === "staging--endsideout-games.netlify.app" ||
-      hostname.includes("staging")
-    ) {
-      return "staging-classroom.endsideout.org";
+    if (hostname === PRODUCTION_GAME_HOST) {
+      return PRODUCTION_LMS_HOST;
     }
   }
 
-  return getAppEnvironment() === "production"
-    ? "classroom.endsideout.org"
-    : "staging-classroom.endsideout.org";
+  return STAGING_LMS_HOST;
 }
 
 /**
