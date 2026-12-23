@@ -3297,7 +3297,10 @@ renderPlate();newGame();
 renderEvent();renderExp();renderQuest();
 renderDaily();renderBook();renderToday();
 renderPrefsUI();
-document.body.dataset.tab='today';TABS.forEach(tipBar);if(prefs.onboarded)tipFor('today');(function(){const q=new URLSearchParams(location.search).get('season');if(q&&/^(halloween|autumn|winter|spring|summer)$/.test(q)){document.body.dataset.season=q;return}const dq=new URLSearchParams(location.search).get('date'),d0=dq&&/^\d{4}-\d{2}-\d{2}$/.test(dq)?new Date(dq+'T12:00'):new Date(),d=isNaN(d0)?new Date():d0,m=d.getMonth(),n=d.getDate();document.body.dataset.season=(m===9&&n>=15)||(m===10&&n<=2)?'halloween':(m>=8&&m<=10)?'autumn':(m===11||m<=1)?'winter':(m<=4)?'spring':'summer'})();const h=(location.hash||'').slice(1);if(TABS.includes(h))show(h);else if(h==='day'||h==='body')show(h==='body'?'body':'plate');
+document.body.dataset.tab='today';
+USE.tabs.today=(USE.tabs.today||0)+1; USE.opens.today=(USE.opens.today||0)+1;
+uTab='today'; uTouched=false; saveUse();
+TABS.forEach(tipBar);if(prefs.onboarded)tipFor('today');(function(){const q=new URLSearchParams(location.search).get('season');if(q&&/^(halloween|autumn|winter|spring|summer)$/.test(q)){document.body.dataset.season=q;return}const dq=new URLSearchParams(location.search).get('date'),d0=dq&&/^\d{4}-\d{2}-\d{2}$/.test(dq)?new Date(dq+'T12:00'):new Date(),d=isNaN(d0)?new Date():d0,m=d.getMonth(),n=d.getDate();document.body.dataset.season=(m===9&&n>=15)||(m===10&&n<=2)?'halloween':(m>=8&&m<=10)?'autumn':(m===11||m<=1)?'winter':(m<=4)?'spring':'summer'})();const h=(location.hash||'').slice(1);if(TABS.includes(h))show(h);else if(h==='day'||h==='body')show(h==='body'?'body':'plate');
 }
 if((prefs.lang||'en')==='en'){
   boot();
